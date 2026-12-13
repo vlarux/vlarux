@@ -45,6 +45,9 @@ export const DemoPage: React.FC<DemoPageProps> = ({ dict }) => {
               <div>
                 <h2>{current.vendor}</h2>
                 <p className="kk-detail-sub">{current.robot}</p>
+                <span className="kk-source-tag" data-kind={current.sourceKind}>
+                  {dict.demo.sourceBadges[current.sourceKind]}
+                </span>
               </div>
               <div className="kk-detail-actions">
                 <button
@@ -61,6 +64,10 @@ export const DemoPage: React.FC<DemoPageProps> = ({ dict }) => {
             </div>
 
             <dl className="kk-spec-grid">
+              <div>
+                <dt>{dict.demo.sourceLabel}</dt>
+                <dd>{dict.demo.sourceBadges[current.sourceKind]}</dd>
+              </div>
               <div>
                 <dt>{dict.demo.formatLabel}</dt>
                 <dd>{current.format}</dd>

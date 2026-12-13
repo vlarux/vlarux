@@ -196,6 +196,9 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onLightChange, onOpenC
               <div className="kk-hover-caption">
                 <strong>{activeVendor.vendor}</strong>
                 <span>{activeVendor.format} · {activeVendor.dof} DoF · {activeVendor.fps} Hz</span>
+                <span className="kk-source-tag" data-kind={activeVendor.sourceKind}>
+                  {dict.demo.sourceBadges[activeVendor.sourceKind]}
+                </span>
               </div>
             </aside>
           </div>

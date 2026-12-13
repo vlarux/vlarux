@@ -38,7 +38,7 @@ export const en = {
       "Ceramic and brushed-titanium robotic hand paused millimeters above a brass cube on an ultramarine concrete plinth",
     archiveTitle: "Verified Embodiment Archive",
     archiveLead:
-      "Six real robotics ecosystems rendered natively in the browser without backend installation.",
+      "Four real physical robot datasets plus two simulation suites rendered natively in the browser without backend installation.",
     archiveOpenAction: "Inspect",
     archivePreviewAction: "Preview All",
     proofHeading: "Measured under CPU load",
@@ -82,11 +82,17 @@ export const en = {
   },
   demo: {
     eyebrow: "Offline Browser Oscilloscope",
-    title: "Six real vendor ecosystems, ready to inspect.",
+    title: "Four real hardware datasets + two simulation suites.",
     lead:
-      "Select any production robotics stack below to launch its compact 1-episode offline WebCodecs inspector directly inside this frame or in a full window.",
+      "Select any physical robot dataset or simulation regression below to launch its compact offline WebCodecs inspector directly inside this frame or in a full window.",
     loadBtn: "Load Live Oscilloscope Here",
     openFullTab: "Open Fullscreen Tab",
+    sourceLabel: "Provenance",
+    sourceBadges: {
+      "real-hardware": "Real Hardware · Upstream Dataset",
+      "sim-regression": "MuJoCo Closed-Loop · A/B Regression",
+      "sim-benchmark": "Sim Benchmark · Upstream Dataset",
+    },
     formatLabel: "Format",
     kinematicsLabel: "Kinematics",
     camerasLabel: "Optical Streams",
