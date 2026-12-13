@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend (Vite + TypeScript)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install, Test & Build SPA
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Upload built static assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlarux-static
+          path: src/vlarux/static/
+
+  python:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    needs: frontend
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clear checked-out static assets before downloading fresh build
+        shell: bash
+        run: rm -rf src/vlarux/static
+      - uses: actions/download-artifact@v4
+        with:
+          name: vlarux-static
+          path: src/vlarux/static/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install package + dev deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Ruff lint
+        run: ruff check src tests examples
+      - name: Mypy typecheck
+        run: mypy src/vlarux
+      - name: Pytest suite
+        run: pytest -v
+
+  package:
+    name: Wheel & sdist Verification (PEP 639 + Zero-Node Smoke)
+    needs: [frontend, python]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clear checked-out static assets before downloading fresh build
+        shell: bash
+        run: rm -rf src/vlarux/static
+      - uses: actions/download-artifact@v4
+        with:
+          name: vlarux-static
+          path: src/vlarux/static/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build wheel & sdist and verify with twine
+        run: |
+          pip install hatch twine
+          hatch build
+          twine check --strict dist/*
+      - name: Verify prebuilt SPA assets inside wheel & zero-Node install smoke
+        run: |
+          python -c "
+          import glob, zipfile
+          whl = glob.glob('dist/vlarux-*.whl')[0]
+          with zipfile.ZipFile(whl) as zf:
+              names = zf.namelist()
+          assert any(n.endswith('vlarux/static/index.html') for n in names), 'Missing static/index.html in wheel'
+          assert any('vlarux/static/assets/' in n and n.endswith('.js') for n in names), 'Missing JS bundle in wheel'
+          print('Wheel verified cleanly:', whl)
+          "
+          python -m venv /tmp/vlarux_smoke
+          /tmp/vlarux_smoke/bin/pip install dist/vlarux-*.whl
+          /tmp/vlarux_smoke/bin/vlarux --version
+          /tmp/vlarux_smoke/bin/vlarux diff --help > /dev/null
+          /tmp/vlarux_smoke/bin/vlarux probe --help > /dev/null

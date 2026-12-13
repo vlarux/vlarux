@@ -1,0 +1,82 @@
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import type { Dict } from "../i18n/en";
+
+interface PortalModalProps {
+  open: boolean;
+  onClose: () => void;
+  copy: Dict["modal"];
+}
+
+export const PortalModal: React.FC<PortalModalProps> = ({ open, onClose, copy }) => {
+  const [mounted, setMounted] = useState(false);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open || !mounted || typeof document === "undefined") {
+    return null;
+  }
+
+  const handleCopy = async (code: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedIdx(idx);
+      window.setTimeout(() => setCopiedIdx(null), 1600);
+    } catch {
+      setCopiedIdx(idx);
+    }
+  };
+
+  return createPortal(
+    <div
+      className="kk-portal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.title}
+      onClick={onClose}
+    >
+      <div className="kk-portal-dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="kk-portal-head">
+          <div>
+            <h3>{copy.title}</h3>
+            <p>{copy.subtitle}</p>
+          </div>
+          <button type="button" className="kk-portal-close" onClick={onClose} aria-label={copy.closeLabel}>
+            ×
+          </button>
+        </div>
+
+        <div className="kk-cmd-list">
+          {copy.commands.map((item, idx) => (
+            <div key={item.label} className="kk-cmd-row">
+              <div>
+                <span className="kk-cmd-label">{item.label}</span>
+                <code className="kk-cmd-code">{item.code}</code>
+              </div>
+              <button
+                type="button"
+                className="kk-cmd-copy"
+                onClick={() => handleCopy(item.code, idx)}
+              >
+                {copiedIdx === idx ? copy.copiedLabel : copy.copyLabel}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};

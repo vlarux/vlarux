@@ -1,0 +1,354 @@
+:root {
+  color-scheme: dark;
+  --klein: #0b228f;
+  --klein-deep: #061356;
+  --gesso: #f5f2eb;
+  --chalk: #f5f3ee;
+  --gold: #f0b96b;
+  --sky-muted: #c9d4f2;
+  --syne: "Syne", system-ui, sans-serif;
+  --sans: "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--klein-deep);
+  color: var(--gesso);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.kk-brand {
+  position: fixed;
+  top: 28px;
+  left: 48px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--gesso);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  transition: color 220ms ease;
+}
+
+.kk-brand.on-light {
+  color: var(--klein);
+}
+
+.kk-dock {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgba(6, 17, 74, 0.78);
+  border: 1px solid rgba(240, 185, 107, 0.28);
+  backdrop-filter: blur(14px);
+}
+
+.kk-dock a {
+  color: rgba(245, 242, 235, 0.86);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  transition: color 180ms ease;
+}
+
+.kk-dock a:hover {
+  color: var(--gold);
+}
+
+.kk-lang {
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(245, 242, 235, 0.2);
+  padding: 0 0 0 18px;
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.kk-hero {
+  position: relative;
+  height: 100vh;
+  min-height: 700px;
+  padding: 112px 48px 104px;
+  display: flex;
+  overflow: hidden;
+  background: radial-gradient(circle at 66% 42%, #1130b8 0%, #0b228f 42%, #061356 100%);
+}
+
+.kk-canvas-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.kk-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    98deg,
+    rgba(6, 18, 82, 0.84) 0%,
+    rgba(6, 18, 82, 0.36) 36%,
+    rgba(6, 18, 82, 0) 64%
+  );
+}
+
+.kk-hero-content {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kk-hero-content h1 {
+  margin: 0;
+  font-family: var(--syne);
+  font-weight: 500;
+  font-size: clamp(54px, 6.8vw, 96px);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  color: var(--gesso);
+}
+
+.kk-hero-foot {
+  max-width: 390px;
+}
+
+.kk-hero-foot p {
+  margin: 0 0 24px;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--sky-muted);
+}
+
+.kk-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(240, 185, 107, 0.65);
+  color: var(--gesso);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+
+.kk-cta span {
+  color: var(--gold);
+}
+
+.kk-monograph {
+  background: var(--klein-deep);
+  padding: 108px 48px;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.kk-mono-frame {
+  height: 540px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.kk-mono-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+}
+
+.kk-mono-copy {
+  padding-right: 24px;
+}
+
+.kk-mono-copy h2 {
+  margin: 0 0 22px;
+  font-family: var(--syne);
+  font-weight: 500;
+  font-size: clamp(38px, 4.2vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--gesso);
+}
+
+.kk-mono-copy p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--sky-muted);
+}
+
+.kk-archive {
+  background: var(--chalk);
+  color: #0b1b6b;
+  padding: 108px 48px 112px;
+}
+
+.kk-archive-head,
+.kk-list,
+.kk-waitlist,
+.kk-footer {
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.kk-archive-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: 44px;
+}
+
+.kk-archive-head h2 {
+  margin: 0;
+  font-family: var(--syne);
+  font-weight: 500;
+  font-size: clamp(30px, 3.3vw, 46px);
+  letter-spacing: -0.025em;
+}
+
+.kk-archive-head p {
+  margin: 0;
+  max-width: 390px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #394b94;
+}
+
+.kk-list {
+  border-top: 1px solid rgba(11, 34, 143, 0.16);
+}
+
+.kk-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1.2fr auto;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 6px;
+  border-bottom: 1px solid rgba(11, 34, 143, 0.16);
+  color: #0b1b6b;
+  text-decoration: none;
+  transition: background 180ms ease;
+}
+
+.kk-row:hover {
+  background: rgba(11, 34, 143, 0.05);
+}
+
+.kk-row-vendor {
+  font-family: var(--syne);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.kk-row-robot {
+  font-size: 14px;
+  color: #465799;
+}
+
+.kk-row-go {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--klein);
+}
+
+.kk-waitlist {
+  margin-top: 68px;
+  padding: 40px 0;
+  border-top: 1px solid rgba(11, 34, 143, 0.16);
+  border-bottom: 1px solid rgba(11, 34, 143, 0.16);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.kk-waitlist h3 {
+  margin: 0 0 6px;
+  font-family: var(--syne);
+  font-weight: 500;
+  font-size: 24px;
+}
+
+.kk-waitlist p {
+  margin: 0;
+  font-size: 14px;
+  color: #465799;
+}
+
+.kk-form {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.kk-form input {
+  width: 280px;
+  height: 44px;
+  padding: 0 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(11, 34, 143, 0.34);
+  color: #0b1b6b;
+  font-family: var(--sans);
+  font-size: 14px;
+  outline: none;
+}
+
+.kk-form button {
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--klein);
+  color: var(--gesso);
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kk-footer {
+  margin-top: 36px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #5363a3;
+}

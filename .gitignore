@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-sim/
+.venv-clean-test/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Web
+web/node_modules/
+web/.vite/
+
+# Local fixtures & caches
+.vlarux_cache/
+fixtures_real/
+*.mp4
+!demo/*.mp4
+*.sqlite
+*.sqlite-journal
+*.pt
+*.pth
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Website & Browser MCP automation logs (never commit)
+site/node_modules/
+site/dist/
+site/dist-ssr/
+site/qa/
+site/.env*
+!site/.env.example
+.playwright-mcp/

@@ -1,0 +1,35 @@
+{
+  "name": "vlarux-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4173",
+    "preview": "vite preview --port 4373",
+    "tokens": "node scripts/build-tokens.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint:gates": "node scripts/check-figures.mjs && node scripts/check-copy.mjs && node scripts/check-antireskin.mjs",
+    "build": "vite build",
+    "build:ssr": "vite build --ssr src/entry-server.tsx",
+    "prerender": "node scripts/prerender.mjs",
+    "budget": "node scripts/check-budget.mjs",
+    "build:all": "npm run tokens && npm run typecheck && npm run lint:gates && npm run build && npm run build:ssr && npm run prerender && npm run budget"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "gsap": "^3.12.7",
+    "lenis": "^1.2.3",
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.51.1",
+    "subset-font": "^2.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6"
+  }
+}
