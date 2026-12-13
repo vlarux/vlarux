@@ -342,7 +342,7 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
               >
                 {dict.nav.brand}
               </a>
-              <a href="https://github.com/EgalitarianX/vlarux" target="_blank" rel="noreferrer">
+              <a href="https://github.com/vlarux/vlarux" target="_blank" rel="noreferrer">
                 GitHub ↗
               </a>
               <a href="https://pypi.org/project/vlarux/" target="_blank" rel="noreferrer">
