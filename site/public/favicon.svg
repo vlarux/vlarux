@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <rect x="2.5" y="2.5" width="19" height="19" rx="2" fill="#0A0C10" stroke="#E6EDF7" stroke-width="1.5"/>
-  <line x1="12" y1="2.5" x2="12" y2="21.5" stroke="#93A1B5" stroke-width="1.2" stroke-dasharray="2 2"/>
-  <polyline points="5.5,14 9,14 11.5,8.5 14.5,16.5 17,11 19,11" stroke="#14B8A6" stroke-width="2" stroke-linejoin="miter"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="10" fill="#060914" />
+  <polygon points="10,12 22,12 34,50 24,50" fill="#F2F5FF" />
+  <polygon points="42,12 54,12 45,34 35,34" fill="#F2F5FF" />
+  <polygon points="39,34 49,34 40,54 31,54" fill="#3B6BFF" />
+  <rect x="29" y="31" width="6" height="2" fill="#3B6BFF" />
 </svg>

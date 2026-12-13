@@ -1,22 +1,13 @@
 import { useEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
-let registered = false;
-
 /**
- * Initializes Lenis inertial smooth scrolling synchronized with GSAP ScrollTrigger.
+ * Lightweight inertial smooth scrolling via Lenis.
  * Automatically bypassed during SSR and when prefers-reduced-motion: reduce is active.
  */
 export function useSmoothScroll(routeKey: string): void {
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!registered) {
-      gsap.registerPlugin(ScrollTrigger);
-      registered = true;
-    }
-
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
@@ -26,16 +17,15 @@ export function useSmoothScroll(routeKey: string): void {
       smoothWheel: true,
     });
 
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const onTick = (time: number) => {
-      lenis.raf(time * 1000);
+    let raf = 0;
+    const onFrame = (time: number) => {
+      lenis.raf(time);
+      raf = requestAnimationFrame(onFrame);
     };
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
+    raf = requestAnimationFrame(onFrame);
 
     return () => {
-      gsap.ticker.remove(onTick);
+      cancelAnimationFrame(raf);
       lenis.destroy();
     };
   }, [routeKey]);

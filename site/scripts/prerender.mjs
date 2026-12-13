@@ -18,6 +18,9 @@ const ROUTES = [
   "/standard",
   "/en/standard",
   "/zh/standard",
+  "/brand",
+  "/en/brand",
+  "/zh/brand",
 ];
 
 for (const route of ROUTES) {
@@ -30,7 +33,7 @@ for (const route of ROUTES) {
   let pageHtml = template
     .replace('<html lang="en">', `<html lang="${lang}">`)
     .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
-    .replace("<!--app-html-->", html);
+    .replace('<div id="root"><!--app-html--></div>', `<div id="root" data-ssr-route="${route}">${html}</div>`);
 
   const stripped = pageHtml
     .replace(/<script[\s\S]*?<\/script>/gi, "")

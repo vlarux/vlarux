@@ -17,11 +17,13 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
+    "@types/three": "^0.187.0",
     "gsap": "^3.12.7",
     "lenis": "^1.2.3",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",

@@ -41,33 +41,38 @@ export const PortalModal: React.FC<PortalModalProps> = ({ open, onClose, copy })
 
   return createPortal(
     <div
-      className="kk-portal-backdrop"
+      className="vx-portal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label={copy.title}
       onClick={onClose}
     >
-      <div className="kk-portal-dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="kk-portal-head">
+      <div className="vx-portal-dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="vx-portal-head">
           <div>
             <h3>{copy.title}</h3>
             <p>{copy.subtitle}</p>
           </div>
-          <button type="button" className="kk-portal-close" onClick={onClose} aria-label={copy.closeLabel}>
+          <button
+            type="button"
+            className="vx-portal-close"
+            onClick={onClose}
+            aria-label={copy.closeLabel}
+          >
             ×
           </button>
         </div>
 
-        <div className="kk-cmd-list">
+        <div className="vx-cmd-list">
           {copy.commands.map((item, idx) => (
-            <div key={item.label} className="kk-cmd-row">
-              <div>
-                <span className="kk-cmd-label">{item.label}</span>
-                <code className="kk-cmd-code">{item.code}</code>
+            <div key={item.label} className="vx-cmd-row">
+              <div className="vx-cmd-meta">
+                <span className="vx-cmd-label">{item.label}</span>
+                <code className="vx-cmd-code">{item.code}</code>
               </div>
               <button
                 type="button"
-                className="kk-cmd-copy"
+                className="vx-btn-outline vx-btn-sm"
                 onClick={() => handleCopy(item.code, idx)}
               >
                 {copiedIdx === idx ? copy.copiedLabel : copy.copyLabel}

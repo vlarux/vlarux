@@ -787,8 +787,20 @@ export const App: React.FC = () => {
           </button>
 
           <div className="brand-mark">
-            <span className="brand-dot" />
-            <span style={{ letterSpacing: "0.06em" }}>VLARUX</span>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 64 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <polygon points="8,10 21,10 34,54 23,54" fill="currentColor" />
+              <polygon points="43,10 56,10 46,35 35,35" fill="currentColor" />
+              <polygon points="40,35 51,35 41,58 31,58" fill="var(--brand-accent)" />
+              <rect x="29" y="31" width="6" height="2" fill="var(--brand-accent)" />
+            </svg>
+            <span style={{ letterSpacing: "0.14em" }}>VLARUX</span>
           </div>
 
           <span className="run-pill run-a mono">

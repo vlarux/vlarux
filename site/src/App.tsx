@@ -4,6 +4,7 @@ import { PortalModal } from "./components/PortalModal";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 import { en, type Dict } from "./i18n/en";
 import { zh } from "./i18n/zh";
+import { BrandPage } from "./pages/BrandPage";
 import { DemoPage } from "./pages/DemoPage";
 import { HomePage } from "./pages/HomePage";
 import { StandardPage } from "./pages/StandardPage";
@@ -27,6 +28,9 @@ export function resolveRoute(pathname: string): RouteMeta {
   if (clean === "/standard" || clean === "/en/standard" || clean === "/zh/standard") {
     return { locale: isZh ? "zh" : "en", page: "standard", title: dict.meta.standardTitle };
   }
+  if (clean === "/brand" || clean === "/en/brand" || clean === "/zh/brand") {
+    return { locale: isZh ? "zh" : "en", page: "brand", title: dict.meta.brandTitle };
+  }
   return { locale: isZh ? "zh" : "en", page: "home", title: dict.meta.homeTitle };
 }
 
@@ -39,24 +43,15 @@ export const App: React.FC<AppProps> = ({ initialPath = "/" }) => {
     typeof window !== "undefined" ? window.location.pathname : initialPath,
   );
   const [cliOpen, setCliOpen] = useState(false);
-  const [homeOnLight, setHomeOnLight] = useState(false);
-  const [onPhotoBand, setOnPhotoBand] = useState(false);
 
   const route = resolveRoute(pathname);
   const dict: Dict = route.locale === "zh" ? zh : en;
-  const onLightHeader = route.page !== "home" || homeOnLight;
   useSmoothScroll(pathname);
 
   useEffect(() => {
     const onPop = () => setPathname(window.location.pathname);
-    const onScroll = () => setOnPhotoBand(window.scrollY > (window.innerHeight || 800) * 0.45);
-    onScroll();
     window.addEventListener("popstate", onPop);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("popstate", onPop);
-      window.removeEventListener("scroll", onScroll);
-    };
+    return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   useEffect(() => {
@@ -72,27 +67,24 @@ export const App: React.FC<AppProps> = ({ initialPath = "/" }) => {
   }, []);
 
   return (
-    <>
+    <div className="vx-shell">
       <DockNav
         dict={dict}
         page={route.page}
-        onLightHeader={onLightHeader}
-        onPhotoBand={route.page === "home" && onPhotoBand}
         onNavigate={navigate}
+        onOpenCli={() => setCliOpen(true)}
       />
 
       {route.page === "home" && (
-        <HomePage
-          dict={dict}
-          onLightChange={setHomeOnLight}
-          onOpenCli={() => setCliOpen(true)}
-          onNavigate={navigate}
-        />
+        <HomePage dict={dict} onOpenCli={() => setCliOpen(true)} onNavigate={navigate} />
       )}
       {route.page === "demo" && <DemoPage dict={dict} />}
-      {route.page === "standard" && <StandardPage dict={dict} onOpenCli={() => setCliOpen(true)} />}
+      {route.page === "standard" && (
+        <StandardPage dict={dict} onOpenCli={() => setCliOpen(true)} />
+      )}
+      {route.page === "brand" && <BrandPage dict={dict} />}
 
       <PortalModal open={cliOpen} onClose={() => setCliOpen(false)} copy={dict.modal} />
-    </>
+    </div>
   );
 };

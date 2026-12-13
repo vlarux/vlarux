@@ -1,7 +1,7 @@
 export type DeepString<T> = T extends string
   ? string
   : T extends readonly (infer U)[]
-    ? T extends readonly [any, ...any[]]
+    ? T extends readonly [unknown, ...unknown[]]
       ? { [K in keyof T]: DeepString<T[K]> }
       : readonly DeepString<U>[]
     : T extends object
@@ -11,80 +11,115 @@ export type DeepString<T> = T extends string
 export const en = {
   locale: "en",
   meta: {
-    homeTitle: "VLARUX · Motion, Made Visible",
+    homeTitle: "VLARUX · Split Trajectories at the Exact Seam",
     demoTitle: "VLARUX · Verified Embodiment Archive",
-    standardTitle: "VLARUX · Trajectory Standard v1",
+    standardTitle: "VLARUX · Open Trajectory Standard v1",
+    brandTitle: "VLARUX · Brand Architecture & Design System",
   },
   nav: {
     home: "Kinetic",
     archive: "Archive",
     standard: "Standard",
+    brand: "Brand",
     langToggle: "中文",
     langTarget: "/zh",
+    cliLabel: "pip install vlarux",
+    copied: "COPIED",
+    copy: "COPY",
   },
   home: {
-    heroLine1: "Motion,",
-    heroLine2: "made visible.",
-    heroLead: "An intimate window into how embodied machines learn, hesitate, and recover.",
-    heroCta: "Witness Real Rollouts",
-    specimenTag: "REAL ARCHIVE · 06",
-    specimenAction: "Open Oscilloscope",
-    specimenAlt: "Unitree G1 bimanual dexterous humanoid hands in real dataset sequence",
-    monographLine1: "Truth lives inside",
-    monographLine2: "the trajectory.",
-    monographBody:
-      "Before a policy falters in physical space, subtle asymmetries ripple through every joint, torque boundary, and optical frame.",
-    monographAlt:
-      "Ceramic and brushed-titanium robotic hand paused millimeters above a brass cube on an ultramarine concrete plinth",
-    archiveTitle: "Verified Embodiment Archive",
+    heroKicker: "OPEN EMBODIED TRAJECTORY STANDARD · APACHE-2.0",
+    heroLine1: "Split trajectories",
+    heroLine2: "at the exact seam.",
+    heroLead:
+      "Zero PyTorch, zero code edits. Pair closed-loop robot policies, pinpoint the exact divergence frame across actuators, and catch silent checkpoint normalization drift in milliseconds.",
+    heroCtaPrimary: "Launch Real Oscilloscope",
+    heroCtaSecondary: "Audit a Checkpoint Now",
+    telemetry: {
+      shearLabel: "KINEMATIC PHASE",
+      divergenceLabel: "DIVERGENCE PIN",
+      tapLabel: "OPENPI WIRE-TAP",
+      driftLabel: "ACTION MEAN DRIFT",
+    },
+    chronoKicker: "CLOSED-LOOP TRAJECTORY BIFURCATION",
+    chronoTitle: "Every physical failure leaves a quiet seam frames earlier.",
+    chronoBody:
+      "Scrub the synchronized closed-loop sequence below. Long before an arm clips a cube or drops a grasp, action-chunk seams and normalization shifts pull baseline and candidate trajectories apart.",
+    chronoRunA: "Run A · Baseline Policy (SO100-Clean)",
+    chronoRunB: "Run B · Regressed Candidate (Open-Loop Chunk)",
+    chronoPinNote: "Bifurcation threshold crossed at frame f37 — elbow divergence reaches +0.342 rad.",
+    chronoAlt:
+      "Chronophotography glass sculpture of an articulated robotic arm sweeping left to right and bifurcating midway into ice-white and cobalt trajectories",
+    auditorKicker: "CLIENT-SIDE BINARY INSPECTOR · ZERO UPLOAD",
+    auditorTitle: "Browser Checkpoint Contract Auditor",
+    auditorLead:
+      "Drop local HuggingFace config.json or .safetensors weight files straight into browser memory, or run verified real-world regressions below. Parses binary DataView headers up to 64 MB without uploading a single byte.",
+    auditorDropTitle: "Drop .safetensors or config.json here",
+    auditorDropHint: "Supports F32 / F16 / BF16 / F64 norm_stats tensors locally in browser RAM",
+    auditorPickA: "Load File for Run A",
+    auditorPickB: "Load File for Run B",
+    auditorRunALabel: "RUN A · BASELINE CONTRACT / HEADER",
+    auditorRunBLabel: "RUN B · CANDIDATE CONTRACT / HEADER (OPTIONAL)",
+    auditorClearB: "Single Check Mode",
+    auditorAddB: "Compare Against Run B",
+    auditorCliLabel: "EQUIVALENT CLI COMMAND",
+    auditorEmptyOk: "Contract clean — zero open-loop chunk traps, zero zero-std dims, and aligned normalization means.",
+    auditorParsedPrefix: "Parsed local binary",
+    archiveKicker: "VERIFIED EMBODIMENT ARCHIVE · 6 ECOSYSTEMS",
+    archiveTitle: "Four real hardware datasets + two simulation suites.",
     archiveLead:
-      "Four real physical robot datasets plus two simulation suites rendered natively in the browser without backend installation.",
-    archiveOpenAction: "Inspect",
-    archivePreviewAction: "Preview All",
-    proofHeading: "Measured under CPU load",
+      "Inspect real physical robot rollouts and closed-loop MuJoCo regressions directly in WebCodecs without installing a backend.",
+    archiveOpenAction: "Open Fullscreen",
+    archiveInspectAction: "Inspect in Archive",
+    proofKicker: "SINGLE-MACHINE CPU BENCHMARKS",
+    proofTitle: "Measured on desktop hardware, never estimated.",
     proofCards: [
       {
-        label: "Paired Rollout Sweep",
+        label: "1,000 Paired Rollouts",
         unit: "s",
-        detail: "paired 32-DoF episodes (100,000 step rows) analyzed directly on desktop CPU.",
+        detail: "32-DoF episodes (100,000 step rows) indexed, aligned, and ranked directly on CPU.",
       },
       {
         label: "Zero-Copy Wire Tap",
         unit: "ms",
-        detail: "median OpenPI WebSocket roundtrip overhead across concurrent camera frames with zero drops.",
+        detail: "Median OpenPI WebSocket proxy overhead across 900 concurrent camera frames with zero drops.",
       },
       {
-        label: "Checkpoint Contract",
+        label: "Checkpoint Diff",
         unit: "ms",
-        detail: "byte-range safetensors norm_stats verification catching silent open-loop mismatches.",
+        detail: "Byte-range safetensors norm_stats contract check flagging silent open-loop mismatches.",
       },
     ],
+    tiersHeading: "Three-tier zero-code ingestion",
+    benchKicker: "HARDWARE-AGNOSTIC ARCHITECTURE",
     benchTitle: "Designed to travel with any robot.",
     benchBody:
-      "From desktop single-arm kits to 28-DoF dexterous humanoids, keep the visual record and kinematics bound into one open format.",
+      "From desktop SO-ARM100 kits to 28-DoF dexterous humanoids, bind optical streams, joint trajectories, and latency telemetry into one open neutral artifact.",
     benchAlt:
-      "Serene three-quarter profile of a matte ceramic dual-arm laboratory robot before a chalk plaster gallery wall",
-    benchCtaCli: "Open CLI Quickstart",
-    benchCtaSpec: "Read .vlarux v1 Standard",
+      "Minimalist matte white porcelain articulated robotic arm wrapped in flowing translucent Yves Klein Blue aerodynamic silk streamlines",
+    benchCtaCli: "CLI Quickstart",
+    benchCtaSpec: "Read .vlarux v1 Spec",
+    benchCtaBrand: "Explore Brand System",
+    waitlistKicker: "HOSTED TEAM REGRESSION WALLS",
     waitlistTitle: "Private Studio Preview",
     waitlistLead:
-      "Local tooling remains Apache-2.0 open source. Leave your address for hosted team regression walls.",
+      "Local CLI and oscilloscope remain Apache-2.0 open source forever. Leave your address for hosted GitHub PR regression walls and team archive hosting.",
     waitlistEmailPlaceholder: "research@robotics-studio.org",
-    waitlistOrgPlaceholder: "Lab or team (optional)",
-    waitlistSubmit: "Join Waitlist",
+    waitlistOrgPlaceholder: "Lab or robotics team (optional)",
+    waitlistSubmit: "Join Studio List",
     waitlistSubmitting: "Saving...",
-    waitlistSuccess: "Registered. You are on the early studio list.",
+    waitlistSuccess: "Registered. You are on the early studio preview list.",
     waitlistUnconfigured:
-      "Waitlist table SQL is staged cleanly; cloud sync activates as soon as Supabase env keys are bound.",
-    waitlistError: "Unable to submit right now. Please verify your email format.",
+      "Waitlist RPC is staged cleanly; cloud sync activates as soon as Supabase environment keys are bound.",
+    waitlistError: "Unable to submit right now. Please verify your email address.",
     footerLeft: "VLARUX · Open Embodied Trajectory Standard",
-    footerRight: "Apache-2.0 · pip install vlarux",
+    footerRight: "Apache-2.0 · hello@vlarux.com",
   },
   demo: {
-    eyebrow: "Offline Browser Oscilloscope",
+    eyebrow: "OFFLINE WEBCODECS OSCILLOSCOPE",
     title: "Four real hardware datasets + two simulation suites.",
     lead:
-      "Select any physical robot dataset or simulation regression below to launch its compact offline WebCodecs inspector directly inside this frame or in a full window.",
+      "Select any verified physical robot dataset or closed-loop regression below to launch its self-contained 60fps WebCodecs oscilloscope right inside this workspace or fullscreen.",
     loadBtn: "Load Live Oscilloscope Here",
     openFullTab: "Open Fullscreen Tab",
     sourceLabel: "Provenance",
@@ -100,19 +135,19 @@ export const en = {
     findingLabel: "Empirical Finding",
     sizeLabel: "Offline Bundle",
     loadedBanner: "Live 60fps WebCodecs inspector active below",
-    idleHint: "Paused until selected so your GPU stays quiet while browsing.",
+    idleHint: "Paused until launched so your GPU stays quiet while browsing.",
   },
   standard: {
-    eyebrow: "Specification & Tooling",
+    eyebrow: "OPEN SPECIFICATION · .VLARUX V1",
     title: "One neutral record for every physical stack.",
     lead:
-      "VLARUX separates embodied observation cleanly from model frameworks so every team can archive, diff, and replay rollouts identically.",
+      "VLARUX decouples embodied evaluation records from training frameworks so hardware, policy, and QA teams share one deterministic frame-level diff contract.",
     tiersTitle: "Three-Tier Adapter Pipeline",
     tiers: [
       {
         tier: "Tier 1 · Native Trace",
         formats: ".vlarux v1 directory",
-        summary: "Short-GOP H.264 cameras aligned with Parquet kinematics and latency counters.",
+        summary: "Short-GOP H.264 cameras aligned with Parquet kinematics and latency quantiles.",
       },
       {
         tier: "Tier 2 · Upstream Datasets",
@@ -121,7 +156,7 @@ export const en = {
       },
       {
         tier: "Tier 3 · Raw MP4 Folders",
-        formats: "Any synced front/wrist video pairs",
+        formats: "Any synced front / wrist video pairs",
         summary: "Generates synchronized dual-pane frame diffs straight from raw camera recordings.",
       },
     ],
@@ -136,9 +171,44 @@ export const en = {
     cliHeading: "Local Quickstart",
     cliButton: "Copy Commands",
   },
+  brand: {
+    eyebrow: "BRAND ARCHITECTURE · IDENTITY MANUAL V1",
+    title: "Precision metrology in Midnight Klein.",
+    lead:
+      "Every proportion in VLARUX derives from one physical gesture: two closed-loop trajectories splitting along an 18-degree shear plane.",
+    markHeading: "V-Split Vernier Monogram",
+    markBody:
+      "Constructed on a strict 64x64 architectural grid. The right lower bar shears 18 degrees from the datum spine, paired with a 6x2 vernier calibration bridge. Flat 2D vector geometry holds optical sharpness from 16px favicons to exhibition prints.",
+    toggleGridOn: "Hide 64x64 Blueprint Grid",
+    toggleGridOff: "Show 64x64 Blueprint Grid",
+    downloadSvg: "Download SVG",
+    lockupDark: "Midnight Klein Primary",
+    lockupLight: "Alabaster Light",
+    lockupKlein: "Archival Klein Poster",
+    paletteHeading: "Single-Source Color Tokens",
+    paletteLead: "All production surfaces compile directly from src/tokens/tokens.json. Click any token to copy its CSS variable.",
+    typeHeading: "Typography & Tabular Discipline",
+    typeLead:
+      "Display headlines pair medium-weight Space Grotesk (400–600, tight negative tracking) with JetBrains Mono tabular numerals so live frame indices and joint deltas never jitter.",
+    rulesHeading: "Visual Guardrails",
+    dosTitle: "What Belongs in VLARUX",
+    dontsTitle: "What We Explicitly Reject",
+    dos: [
+      "Flowing Yves Klein Blue sculptural forms evoking embodied kinematic motion chains.",
+      "Exact 1px hairline rule grids, tabular telemetry numerals, and honest measured metrics.",
+      "Flat geometric V-Split monogram on clean negative space with generous clear zones.",
+      "High-contrast midnight indigo surfaces alternating cleanly with crisp architectural alabaster.",
+    ],
+    donts: [
+      "Literal humanoid robot hands, anthropomorphic faces, or bolted industrial parts catalogs.",
+      "Heavy 800–900 poster bold typefaces or generic glowing purple cyberpunk prisms.",
+      "Decorative eyebrow plates, fake clocks, or unverified marketing superlatives.",
+      "Dropping gradients, drop shadows, or distortion filters onto the V-Split monogram.",
+    ],
+  },
   modal: {
     title: "Run VLARUX Locally",
-    subtitle: "Inspect offline bundles or diff rollout folders on CPU in seconds.",
+    subtitle: "Zero PyTorch dependencies. Inspect bundles or diff rollouts on CPU in seconds.",
     closeLabel: "Close",
     copyLabel: "Copy",
     copiedLabel: "Copied",

@@ -1,47 +1,49 @@
 :root,
 [data-theme="dark"] {
-  --bg-canvas: #0b0e14;
-  --bg-surface: #111621;
-  --bg-elevated: #171e2d;
-  --bg-hover: #1e273a;
-  --border-subtle: #232d42;
-  --border-strong: #33415c;
-  --text-primary: #e6edf7;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --bg-canvas: #060914;
+  --bg-surface: #0c1224;
+  --bg-elevated: #121b33;
+  --bg-hover: #182444;
+  --border-subtle: rgba(214, 226, 255, 0.14);
+  --border-strong: rgba(214, 226, 255, 0.28);
+  --text-primary: #f2f5ff;
+  --text-secondary: #93a2c6;
+  --text-muted: #6e7fa6;
+  --brand-accent: #3b6bff;
 
-  --run-a: #14b8a6;
-  --run-a-text: #2dd4bf;
-  --run-a-soft: rgba(20, 184, 166, 0.16);
-  --run-a-soft-hover: rgba(20, 184, 166, 0.26);
+  --run-a: #3b6bff;
+  --run-a-text: #7ba3ff;
+  --run-a-soft: rgba(59, 107, 255, 0.16);
+  --run-a-soft-hover: rgba(59, 107, 255, 0.26);
   --run-b: #f59e0b;
   --run-b-soft: rgba(245, 158, 11, 0.16);
-  --coral: #f43f5e;
-  --coral-soft: rgba(244, 63, 94, 0.16);
-  --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.16);
-  --indigo: #818cf8;
-  --indigo-soft: rgba(129, 140, 248, 0.22);
-  --grid-line: rgba(148, 163, 184, 0.12);
-  --plot-bg: #0e131d;
-  --shadow-popover: 0 18px 42px rgba(0, 0, 0, 0.55);
+  --coral: #ff5b45;
+  --coral-soft: rgba(255, 91, 69, 0.16);
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, 0.16);
+  --indigo: #7ba3ff;
+  --indigo-soft: rgba(123, 163, 255, 0.22);
+  --grid-line: rgba(147, 162, 198, 0.12);
+  --plot-bg: #090e1d;
+  --shadow-popover: 0 18px 42px rgba(0, 0, 0, 0.58);
 }
 
 [data-theme="light"] {
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f3f5fa;
   --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-hover: #e2e8f0;
-  --border-subtle: #cbd5e1;
-  --border-strong: #94a3b8;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --bg-elevated: #e8ecf6;
+  --bg-hover: #dce3f2;
+  --border-subtle: rgba(11, 16, 32, 0.14);
+  --border-strong: rgba(11, 16, 32, 0.28);
+  --text-primary: #0b1020;
+  --text-secondary: #4d5874;
+  --text-muted: #6c7794;
+  --brand-accent: #0b2eff;
 
-  --run-a: #0d9488;
-  --run-a-text: #115e59;
-  --run-a-soft: rgba(13, 148, 136, 0.14);
-  --run-a-soft-hover: rgba(13, 148, 136, 0.22);
+  --run-a: #0b2eff;
+  --run-a-text: #0b2eff;
+  --run-a-soft: rgba(11, 46, 255, 0.12);
+  --run-a-soft-hover: rgba(11, 46, 255, 0.2);
   --run-b: #d97706;
   --run-b-soft: rgba(217, 119, 6, 0.14);
   --coral: #e11d48;
