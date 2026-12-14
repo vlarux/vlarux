@@ -37,7 +37,7 @@ The [SO100 example](https://vlarux.com/demos/vlarux_so100_demo.html) uses inject
 
 We offer a paid, hands-on evaluation review for teams comparing LeRobot or LIBERO runs regularly. We review one past comparison and one new comparison in your environment. You receive a written report, a review meeting and a prioritized list of reruns. We agree the scope and fee before starting.
 
-Contact [support@vlarux.com](mailto:support@vlarux.com) with your evaluation stack and frequency. Keep private data and credentials out of email and [public issues](https://github.com/vlarux/vlarux/issues). The CLI is open source under [Apache-2.0](https://github.com/vlarux/vlarux/blob/main/LICENSE).
+Contact [hello@vlarux.com](mailto:hello@vlarux.com) with your evaluation stack and frequency. Keep private data and credentials out of email and [the public pilot thread](https://github.com/vlarux/vlarux/issues/2). The CLI is open source under [Apache-2.0](https://github.com/vlarux/vlarux/blob/main/LICENSE).
 
 ## Further reading
 
