@@ -11,6 +11,9 @@ interface Props {
   onClose: () => void;
 }
 
+const pp = (x: number | null) => x === null ? "—" : `${x.toFixed(1)} pp`;
+const interval = (bounds: [number, number] | null) => bounds?.map(pp).join(" to ") ?? "—";
+
 export function buildMarkdownPrSummary(report: ComparisonReport): string {
   const st = report.stats;
   const lines = [
@@ -18,14 +21,17 @@ export function buildMarkdownPrSummary(report: ComparisonReport): string {
     "",
     "| Metric | Value |",
     "| :--- | :--- |",
-    `| **Run A (\`${st.run_a.label}\`)** | **${(st.run_a.success_rate * 100).toFixed(1)}%** (${st.run_a.n_success}/${st.run_a.n_scored}, 95% Wilson CI ${(st.run_a.wilson_ci_low * 100).toFixed(1)}–${(st.run_a.wilson_ci_high * 100).toFixed(1)}%) |`,
-    `| **Run B (\`${st.run_b.label}\`)** | **${(st.run_b.success_rate * 100).toFixed(1)}%** (${st.run_b.n_success}/${st.run_b.n_scored}, 95% Wilson CI ${(st.run_b.wilson_ci_low * 100).toFixed(1)}–${(st.run_b.wilson_ci_high * 100).toFixed(1)}%) |`,
-    `| **Delta** | **${st.delta_pp >= 0 ? "+" : ""}${st.delta_pp.toFixed(1)} pp** (\`A✓B✓=${st.a_pass_b_pass}\`, \`A✓B✗=${st.a_pass_b_fail}\`, \`A✗B✓=${st.a_fail_b_pass}\`, \`A✗B✗=${st.a_fail_b_fail}\`) |`,
-    `| **Exact McNemar / Stratified p** | \`p = ${st.mcnemar_exact_p.toPrecision(3)}\` / \`p_strat = ${st.stratified_hypergeom_p.toPrecision(3)}\` |`,
-    `| **Verdict** | **${st.verdict_label}** (\`${report.effective_tier}\`) |`,
+    ...[st.run_a, st.run_b].map((run, i) => `| All scored ${i ? "B" : "A"} | ${run.n_scored ? `${run.n_success}/${run.n_scored} (${(100 * run.success_rate).toFixed(1)}%)` : "Unscored"} |`),
+    `| Overall Δ (descriptive) | ${pp(st.overall_delta_pp)} |`,
+    `| Scored task + seed | ${st.n_paired} pairs · excluded A ${st.n_unpaired_a}, B ${st.n_unpaired_b} |`,
+    `| Paired Δ (B − A) | ${pp(st.delta_pp)} · conservative 95% interval ${interval(st.paired_ci95_pp)} |`,
+    `| Flips / exact McNemar | PASS→FAIL ${st.a_pass_b_fail} · FAIL→PASS ${st.a_fail_b_pass} · p=${st.mcnemar_exact_p?.toPrecision(3) ?? "—"} |`,
+    `| Review | ${st.evidence_gaps.join(" ") || "Verify equivalent conditions and independent trials."} |`,
+    `| Paired result | ${st.verdict_label} |`,
+    `| Replay selection | ${report.pairs.length} rows. Statistics use the full comparison. |`,
   ];
 
-  const regs = report.pairs.filter((p) => p.category === "pass_to_fail");
+  const regs = report.pairs.filter((p) => p.category === "pass_to_fail" && p.comparison_basis === "task_seed");
   if (regs.length > 0) {
     lines.push("", `### Top \`PASS→FAIL\` Regressions (${regs.length})`, "| Episode | Task | First Div | Top DoF | Alerts |", "| :--- | :--- | :---: | :--- | :---: |");
     for (const p of regs.slice(0, 8)) {
@@ -110,6 +116,8 @@ export const StatsContractModal: React.FC<Props> = React.memo(({ open, report, h
         </div>
       </div>
 
+      <p>{st.evidence_gaps.join(" ") || "Verify equivalent starting conditions and independent trials before interpreting these statistics."}</p>
+      <p>Scored task + seed pairs {st.n_paired} · Excluded A {st.n_unpaired_a}, B {st.n_unpaired_b} · {report.pairs.length} rows available for replay. Statistics use the full comparison.</p>
       {/* 2x2 Paired Contingency Summary */}
       <div className="stats-grid mono">
         <div className="stat-box">
@@ -131,10 +139,10 @@ export const StatsContractModal: React.FC<Props> = React.memo(({ open, report, h
       </div>
 
       <div className="mono" style={{ fontSize: 11, color: "var(--text-secondary)", display: "flex", gap: 14, flexWrap: "wrap" }}>
-        <span>Run A 95% Wilson CI: {(st.run_a.wilson_ci_low * 100).toFixed(1)}–{(st.run_a.wilson_ci_high * 100).toFixed(1)}%</span>
-        <span>Run B 95% Wilson CI: {(st.run_b.wilson_ci_low * 100).toFixed(1)}–{(st.run_b.wilson_ci_high * 100).toFixed(1)}%</span>
-        <span>McNemar p={st.mcnemar_exact_p.toPrecision(3)}</span>
-        <span>Stratified Hypergeom p={st.stratified_hypergeom_p.toPrecision(3)}</span>
+        {[st.run_a, st.run_b].map((run,i) => <span key={i}>{i ? "B" : "A"} · {run.n_scored ? `${run.n_success}/${run.n_scored} · Wilson 95% ${(run.wilson_ci_low*100).toFixed(1)}–${(run.wilson_ci_high*100).toFixed(1)}%` : "Unscored"}</span>)}
+        <span>All scored Δ {pp(st.overall_delta_pp)}</span>
+        <span>Exact McNemar p={st.mcnemar_exact_p?.toPrecision(3) ?? "—"}</span>
+        <span>Paired Δ {pp(st.delta_pp)} · conservative 95% interval {interval(st.paired_ci95_pp)}</span>
       </div>
 
       {/* Per-Task Breakdown with BH-FDR q-values */}

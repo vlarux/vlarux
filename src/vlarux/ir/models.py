@@ -83,7 +83,7 @@ class ActionChunkRecord(_VlaBaseModel):
     step_index: int
     timestamp_s: float
     chunk: list[list[float]]  # shape [horizon, action_dim]
-    executed_steps: int = 1
+    executed_steps: int | None = None
     seam_l2_jump: float | None = None
 
 
@@ -214,6 +214,7 @@ class EpisodePairSummary(_VlaBaseModel):
     episode_index: int
     seed: int | None = None
     seed_matched: bool = False
+    comparison_basis: Literal["task_seed", "index_only", "unmatched", "conflict"] = "index_only"
     category: PairCategory
     episode_a: EpisodeRecord | None = None
     episode_b: EpisodeRecord | None = None
@@ -264,7 +265,9 @@ class TaskStatRow(_VlaBaseModel):
 class StatisticalVerdict(_VlaBaseModel):
     run_a: RunStatsSummary
     run_b: RunStatsSummary
-    delta_pp: float
+    delta_pp: float | None
+    overall_delta_pp: float | None = None
+    evidence_gaps: list[str] = Field(default_factory=list)
     n_paired: int
     n_unpaired_a: int
     n_unpaired_b: int
@@ -272,8 +275,8 @@ class StatisticalVerdict(_VlaBaseModel):
     a_pass_b_fail: int  # regressions
     a_fail_b_pass: int  # improvements
     a_fail_b_fail: int
-    mcnemar_exact_p: float
-    stratified_hypergeom_p: float
+    mcnemar_exact_p: float | None
+    paired_ci95_pp: tuple[float, float] | None = None
     verdict_label: str  # e.g. "SIGNIFICANT REGRESSION", "NO SIGNIFICANT DIFFERENCE", "SIGNIFICANT IMPROVEMENT"
     duplicate_outcome_warning: bool = False
     per_task: list[TaskStatRow] = Field(default_factory=list)
@@ -294,7 +297,7 @@ class DaggerSlice(_VlaBaseModel):
 
 
 class ComparisonReport(_VlaBaseModel):
-    schema_version: str = "vlarux.comparison.v1"
+    schema_version: str = "vlarux.comparison.v2"
     generated_at_iso: str
     run_a: RunRecord
     run_b: RunRecord

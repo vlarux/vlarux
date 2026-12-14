@@ -34,7 +34,7 @@ export const DemoPage: React.FC<DemoPageProps> = ({ dict }) => {
               >
                 <span className="vx-vtab-name">{v.vendor}</span>
                 <span className="vx-vtab-meta">
-                  {v.dof} DoF · {v.fps} Hz · {v.bundleMb} MB
+                  {v.dof} DoF · {v.fps} Hz · {v.bundleMb} MiB
                 </span>
               </button>
             ))}
@@ -88,11 +88,11 @@ export const DemoPage: React.FC<DemoPageProps> = ({ dict }) => {
               </div>
               <div>
                 <dt>{dict.demo.sizeLabel}</dt>
-                <dd>{current.bundleMb} MB</dd>
+                <dd>{current.bundleMb} MiB</dd>
               </div>
               <div className="vx-spec-wide">
                 <dt>{dict.demo.findingLabel}</dt>
-                <dd>{current.finding}</dd>
+                <dd>{dict.locale==="zh" ? current.findingZh : current.finding}</dd>
               </div>
             </dl>
 
@@ -120,7 +120,7 @@ export const DemoPage: React.FC<DemoPageProps> = ({ dict }) => {
                       className="vx-btn-primary"
                       onClick={() => setLoadedId(current.id)}
                     >
-                      {dict.demo.loadBtn} ({current.bundleMb} MB)
+                      {dict.demo.loadBtn} ({current.bundleMb} MiB)
                     </button>
                   </div>
                 </div>

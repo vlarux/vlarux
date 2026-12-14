@@ -1,8 +1,8 @@
 # Ecosystem Adapters & Format Compatibility Matrix
 
-`vlarux` automatically sniffs the highest-fidelity signal tier available in any folder or file passed to `vlarux diff`, `vlarux bundle`, or `vlarux validate`.
+`vlarux` detects the highest-fidelity signal tier available in any folder or file passed to `vlarux diff`, `vlarux bundle`. Use `vlarux validate` for native trace directories.
 
----
+For a LeRobot comparison, use the evaluation directory containing `eval_info.json`. Prefer `per_task` entries with `task_group`, `task_id` and `metrics.per_episode` rows containing an integer `seed` and boolean `success`. For single-environment `per_episode` records, supply an explicit `task_name`. Unlabeled inputs remain useful for replay. Optional `protocol_id` on the run and `initial_state_id` on a row can expose inconsistent conditions. These are project extensions. See [CI rules](ci-integration.md).
 
 ## Auto-Detection Priority Order
 
@@ -16,7 +16,7 @@
    - Detects LIBERO `N+1` video frames vs `N` step rows and sets `CameraSource.frame_offset = 1` automatically.
    - Gracefully handles actionless benchmarks (SimplerEnv, CALVIN, RoboCasa) by falling back to Visual Divergence + Reward traces.
 4. **Hugging Face LeRobot Eval Directory (`Tier 0B` / `Tier 0A`)** — Directory containing `eval_info.json`:
-   - When `recordings/` sub-datasets (`--eval.recording=true`) exist, merges all LeRobot v3.0 sub-datasets with exact `eval_info.json` outcomes/seeds.
+   - When `recordings/` sub-datasets (`--eval.recording=true`) exist, merges all LeRobot v3.0 sub-datasets using task and episode identifiers to join `eval_info.json` outcomes and seeds.
    - When `recording=False` (default), pairs `eval_info.json` outcomes (`per_task` or `per_episode`) with `videos/{group}_{id}/eval_episode_{k}.mp4` and surfaces a reminder on how to unlock Parquet/Chunk traces.
 5. **Hugging Face LeRobot `v3.0` / `v2.1` & NVIDIA GR00T N1.7 Dataset (`Tier 0B`)** — Directory containing `meta/info.json`:
    - **v3.0**: Reads `meta/episodes/chunk-*/file-*.parquet`, batches sharded `data/` Parquet reads in `O(S)` via PyArrow row-group filters, and slices concatenated per-chunk MP4s cleanly using `from_timestamp` / `to_timestamp`.
@@ -36,8 +36,8 @@
 
 | Ecosystem | Files Read | Signals Checked |
 | :--- | :--- | :--- |
-| **LeRobot** (`ACT`, `Diffusion`, `SmolVLA`, `Pi0`, `VQ-BeT`) | `config.json`, `policy_preprocessor.json`, `policy_postprocessor.json`, `*.safetensors` | `chunk_size` / Diffusion `horizon`, `n_action_steps == chunk_size` open-loop trap (`lerobot#4614`), `norm_mode` (`MEAN_STD` / `MIN_MAX`), per-DoF mean/std drift (suppressing HF bookkeeping keys like `task_index`) |
-| **OpenPI** (`pi0`, `pi0-fast`, `pi0.5`) | `norm_stats.json`, `assets/*/norm_stats.json` | Bidirectional key aliasing (`actions` ↔ `action`, `state` ↔ `observation.state`), mean/std/quantile drift |
+| **LeRobot** (`ACT`, `Diffusion`, `SmolVLA`, `Pi0`, `VQ-BeT`) | `config.json`, `policy_preprocessor.json`, `policy_postprocessor.json`, `*.safetensors` | `chunk_size` / Diffusion `horizon`, configured `n_action_steps` and observed execution counts when available, `norm_mode` (`MEAN_STD` / `MIN_MAX`), per-DoF mean/std drift (suppressing HF bookkeeping keys like `task_index`) |
+| **OpenPI** (`pi0`, `pi0-fast`, `pi0.5`) | `norm_stats.json`, `assets/*/norm_stats.json` | Bidirectional key aliasing (`actions` ↔ `action`, `state` ↔ `observation.state`), mean/std drift and normalization mode |
 | **NVIDIA GR00T N1.7** | `processor_config.json`, `statistics.json`, `embodiment_id.json` | 4-level embodiment statistics (`embodiment -> modality -> joint_group -> stat`), `max_action_horizon`, `max_action_dim`/`max_state_dim`, and embodiment tag |
 
 ---

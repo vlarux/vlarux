@@ -21,6 +21,8 @@ from vlarux.adapters.base import (
     clean_float_or,
     load_json_tolerant,
     parse_telemetry_float,
+    recorded_seed,
+    recorded_success,
     safe_resolve_under,
 )
 from vlarux.adapters.checkpoint import inspect_checkpoint
@@ -337,7 +339,7 @@ def _load_lerobot_v3_dataset(
                 if raw_e is None:
                     continue
                 ei = int(raw_e)
-                if succ_col is not None:
+                if succ_col is not None and isinstance(succ_col[i],bool):
                     acc_succ[ei] = acc_succ.get(ei, False) or bool(succ_col[i])
                 if rew_col is not None:
                     rv = clean_float(rew_col[i])
@@ -786,6 +788,15 @@ def load_lerobot_dataset(dataset_root: Path, label: str, run_id: str) -> tuple[R
     return _load_lerobot_v21_dataset(dataset_root, label, run_id)
 
 
+def _eval_success(pe: dict[str, Any], outcomes: list[object], index: int) -> bool | None:
+    if index >= len(outcomes):
+        return recorded_success(pe.get("success"))
+    summary = recorded_success(outcomes[index])
+    if "success" in pe and recorded_success(pe["success"]) != summary:
+        return None
+    return summary
+
+
 def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[RunRecord, TelemetryLoader]:
     """Read HuggingFace `lerobot-eval` output (`eval_info.json` CLI or API shape + `videos/` or `recordings/` v3.0)."""
     eval_info = load_json_tolerant(eval_root / "eval_info.json")
@@ -797,20 +808,26 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
             task_descs = {str(k): str(v) for k, v in raw_td.items()}
 
     # If `--eval.recording=true`, recordings/<group>_<id>/ contains full LeRobot v3.0 datasets!
+    meta = {"protocol_id":eval_info.get("protocol_id"), "control_hz":eval_info.get("control_hz")} if isinstance(eval_info,dict) else {}
     recordings_dir = eval_root / "recordings"
     if recordings_dir.is_dir():
         sub_datasets = sorted(p.parent.parent for p in recordings_dir.rglob("meta/info.json"))
         if sub_datasets:
+            initial_states: dict[tuple[str,int],str|int|None] = {}
             # Build lookup of eval outcomes from eval_info.json
             outcome_map: dict[tuple[str, int], tuple[bool | None, int | None, float | None, float | None]] = {}
             for pt in eval_info.get("per_task", []) if isinstance(eval_info, dict) else []:
                 t_key = f"{pt.get('task_group', 'default')}_{pt.get('task_id', 0)}"
                 t_name = task_descs.get(t_key, t_key)
                 metrics = pt.get("metrics", {})
-                for pe in metrics.get("per_episode", []):
-                    outcome_map[(t_name, int(pe.get("episode_ix", 0)))] = (
-                        bool(pe["success"]) if pe.get("success") is not None else None,
-                        int(pe["seed"]) if pe.get("seed") is not None else None,
+                for index, pe in enumerate(metrics.get("per_episode", [])):
+                    key = (t_name, int(pe.get("episode_ix", index)))
+                    if key in outcome_map:
+                        raise ValueError(f"Duplicate evaluation index: {key}")
+                    initial_states[key] = pe.get("initial_state_id")
+                    outcome_map[key] = (
+                        _eval_success(pe,metrics.get("successes",[]),index),
+                        recorded_seed(pe.get("seed")),
                         clean_float(pe.get("sum_reward")),
                         clean_float(pe.get("max_reward")),
                     )
@@ -834,6 +851,7 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
                         dup_n += 1
                     if uid != orig_uid:
                         ep = ep.model_copy(update={"episode_uid": uid})
+                    ep.source_meta["initial_state_id"] = initial_states.get((t_name,ep.episode_index))
                     all_episodes.append(ep)
                     loaders[uid] = (sub_loader, orig_uid)
 
@@ -851,6 +869,7 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
                     run_id=run_id,
                     label=label,
                     source_path=str(eval_root.resolve()),
+                    metadata=meta,
                     detected_format=RunFormat.LEROBOT_V3,
                     tier=IngestionTier.TIER_0B_STRUCTURED,
                     episodes=all_episodes,
@@ -897,7 +916,7 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
             grp = str(pt.get("task_group", "default"))
             tid = int(pt.get("task_id", 0))
             gkey = f"{grp}_{tid}"
-            task_name = task_descs.get(gkey, gkey)
+            task_name = task_descs.get(gkey, gkey) if pt.get("task_group") and "task_id" in pt else "default"
             metrics = pt.get("metrics", {})
             per_ep = metrics.get("per_episode", [])
             vpaths = metrics.get("video_paths", [])
@@ -909,9 +928,8 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
             for i in range(count):
                 pe = per_ep[i] if i < len(per_ep) else {}
                 ep_ix = int(pe.get("episode_ix", i))
-                succ_raw = pe.get("success", successes[i] if i < len(successes) else None)
-                succ = bool(succ_raw) if succ_raw is not None else None
-                seed = int(pe["seed"]) if pe.get("seed") is not None else None
+                succ = _eval_success(pe,successes,i)
+                seed = recorded_seed(pe.get("seed"))
                 s_rew = clean_float(pe.get("sum_reward", sum_rews[i] if i < len(sum_rews) else None))
                 m_rew = clean_float(pe.get("max_reward", max_rews[i] if i < len(max_rews) else None))
 
@@ -952,6 +970,7 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
                         task_id=tid,
                         episode_index=ep_ix,
                         seed=seed,
+                        source_meta={"initial_state_id":pe.get("initial_state_id")},
                         prompt=task_descs.get(gkey),
                         outcome=(
                             EpisodeOutcome.SUCCESS
@@ -972,8 +991,10 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
         vpaths = eval_info.get("video_paths", [])
         for i, pe in enumerate(eval_info.get("per_episode", [])):
             ep_ix = int(pe.get("episode_ix", i))
-            succ = bool(pe["success"]) if pe.get("success") is not None else None
-            seed = int(pe["seed"]) if pe.get("seed") is not None else None
+            succ = _eval_success(pe,eval_info.get("successes",[]),i)
+            task = pe.get("task_name") or eval_info.get("task_name")
+            name = task.strip() if isinstance(task,str) and task.strip() else "default"
+            seed = recorded_seed(pe.get("seed"))
             cameras = []
             n_frames = 0
             fps = 30.0
@@ -994,7 +1015,7 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
                 )
                 n_frames = pr.frame_count
                 fps = pr.fps
-            pair_key = f"default::seed{seed}" if seed is not None else f"default::ep{ep_ix:04d}"
+            pair_key = f"{name}::seed{seed}" if seed is not None else f"{name}::ep{ep_ix:04d}"
             base_uid = f"{run_id}::{pair_key}"
             ep_uid = base_uid
             dup_n = 1
@@ -1006,9 +1027,10 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
                 EpisodeRecord(
                     episode_uid=ep_uid,
                     pair_key=pair_key,
-                    task_name="default",
+                    task_name=name,
                     episode_index=ep_ix,
                     seed=seed,
+                    source_meta={"initial_state_id":pe.get("initial_state_id")},
                     outcome=(
                         EpisodeOutcome.SUCCESS
                         if succ is True
@@ -1040,6 +1062,7 @@ def load_lerobot_eval_dir(eval_root: Path, label: str, run_id: str) -> tuple[Run
             run_id=run_id,
             label=label,
             source_path=str(eval_root.resolve()),
+                    metadata=meta,
             detected_format=RunFormat.LEROBOT_EVAL,
             tier=IngestionTier.TIER_0A_VIDEO,
             episodes=episodes,

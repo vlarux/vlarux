@@ -678,7 +678,7 @@ export const VideoComparator: React.FC<Props> = ({
             data-testid="video-engine-tier"
           >
             {activeTier === "webcodecs"
-              ? "WebCodecs 60fps"
+              ? "WebCodecs"
               : activeTier === "video_blob"
                 ? "Blob+rVFC"
                 : "PyAV WebP"}

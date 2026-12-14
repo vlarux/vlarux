@@ -751,7 +751,7 @@ export const App: React.FC = () => {
 
   const st = report.stats;
   const isUnscored = st.run_a.n_scored === 0 && st.run_b.n_scored === 0;
-  const deltaClass = st.delta_pp < -0.5 ? "neg" : st.delta_pp > 0.5 ? "pos" : "neutral";
+  const deltaClass = (st.delta_pp ?? 0) < -0.5 ? "neg" : (st.delta_pp ?? 0) > 0.5 ? "pos" : "neutral";
 
   const renderInlineCode = (text: string) =>
     text.split(/(`[^`]+`)/g).map((part, i) =>
@@ -807,7 +807,7 @@ export const App: React.FC = () => {
             <span className="swatch swatch-a" />
             <span className="run-pill-label">{st.run_a.label}</span>
             <strong className="run-pill-sr">
-              {isUnscored ? `${st.run_a.n_total}ep` : `${(st.run_a.success_rate * 100).toFixed(1)}%`}
+              {!st.run_a.n_scored ? `${st.run_a.n_total}ep` : `${(st.run_a.success_rate * 100).toFixed(1)}%`}
             </strong>
           </span>
           <span style={{ color: "var(--text-muted)", fontSize: 11 }}>vs</span>
@@ -815,28 +815,23 @@ export const App: React.FC = () => {
             <span className="swatch swatch-b" />
             <span className="run-pill-label">{st.run_b.label}</span>
             <strong className="run-pill-sr">
-              {isUnscored ? `${st.run_b.n_total}ep` : `${(st.run_b.success_rate * 100).toFixed(1)}%`}
+              {!st.run_b.n_scored ? `${st.run_b.n_total}ep` : `${(st.run_b.success_rate * 100).toFixed(1)}%`}
             </strong>
           </span>
-          {!isUnscored ? (
+          {st.evidence_gaps.length > 0 && (
+            <span className="delta-badge mono neutral" title={st.evidence_gaps.join(" ")}>
+              {isUnscored ? "Unscored" : "Incomplete"} · Review
+            </span>
+          )}
+          {st.delta_pp !== null && st.mcnemar_exact_p !== null && (
             <>
               <span className={`delta-badge mono ${deltaClass}`}>
-                {st.delta_pp >= 0 ? "+" : ""}
-                {st.delta_pp.toFixed(1)}pp
+                Paired {st.delta_pp >= 0 ? "+" : ""}{st.delta_pp.toFixed(1)}pp
               </span>
-              <span
-                className="stat-chip mono"
-                title={`Stratified Hypergeom p=${st.stratified_hypergeom_p.toExponential(2)} | ${st.verdict_label}`}
-              >
-                McNemar p=
-                {st.mcnemar_exact_p < 0.001
-                  ? st.mcnemar_exact_p.toExponential(1)
-                  : st.mcnemar_exact_p.toFixed(3)}{" "}
-                · A✓B✗={st.a_pass_b_fail}
+              <span className="stat-chip mono" title={st.verdict_label}>
+                n={st.n_paired} · McNemar p={st.mcnemar_exact_p.toPrecision(3)} · A✓B✗={st.a_pass_b_fail}
               </span>
             </>
-          ) : (
-            <span className="delta-badge mono neutral">Visual Diff</span>
           )}
         </div>
 

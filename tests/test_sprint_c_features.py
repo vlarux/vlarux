@@ -250,19 +250,20 @@ def test_cli_ci_gate_version_errors_and_bundle_redaction(tmp_path: Path) -> None
         cli_app,
         ["diff", str(run_a), str(run_b), "--ci-gate", "--md-out", str(md_out)],
     )
-    assert res_fail.exit_code == 2
+    assert res_fail.exit_code == 3
+    assert "INSUFFICIENT" in res_fail.output
     assert "[visual_sensor]" in res_fail.output  # Rich must NOT swallow literal category brackets!
     assert md_out.exists()
     md_text = md_out.read_text(encoding="utf-8")
     assert "## vlarux Regression Diff" in md_text
     assert "PASS→FAIL" in md_text
 
-    # Clean self-comparison with --no-fail-on-critical MUST pass with exit code 0
+    # Self-comparison must never satisfy a release check
     res_ok = runner.invoke(
         cli_app,
         ["diff", str(run_a), str(run_a), "--ci-gate", "--no-fail-on-critical"],
     )
-    assert res_ok.exit_code == 0
+    assert res_ok.exit_code == 3
 
     # 5. Unscored visual diff prints "Unscored" instead of "0.0% (0/0)"
     u_a = tmp_path / "u_a.mp4"

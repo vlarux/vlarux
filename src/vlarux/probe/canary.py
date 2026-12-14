@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import math
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -213,9 +214,14 @@ async def run_live_server_probe(cfg: ProbeConfig) -> ProbeReport:
             _ = await _recv_with_timeout(ws)
 
         # Run visual canary probes
-        for key in ("nominal", "black", "white", "noise", "bgr_swapped", "rot_180"):
+        for key in np.random.default_rng(31).permutation(["nominal", "black", "white", "noise", "bgr_swapped", "rot_180"]):
             arr, _ = await _infer_once(ws, probes[key], state_vec)
             outputs[key] = arr
+
+        # Randomized repeats distinguish image response from drift between calls.
+        repeats: dict[str, np.ndarray] = {}
+        for key in np.random.default_rng(9).permutation(list(outputs)):
+            repeats[str(key)], _ = await _infer_once(ws, probes[str(key)], state_vec)
 
         # Second call with tiny state perturbation for 2-chunk continuity check
         arr_next, _ = await _infer_once(ws, probes["nominal"], state_vec + 0.01)
@@ -252,6 +258,7 @@ async def run_live_server_probe(cfg: ProbeConfig) -> ProbeReport:
             )
         )
 
+    vis_sens = d_bgr = d_rot = 0.0
     # Canary 2: Vision-Tower Silent Bypass Canary (`openvla#346`)
     if (
         outputs["black"].shape != nom.shape
@@ -291,10 +298,10 @@ async def run_live_server_probe(cfg: ProbeConfig) -> ProbeReport:
                 CanaryCheck(
                     check_id="vision_bypass",
                     status="FAIL",
-                    title="CRITICAL: Silent Vision-Tower Bypass Detected (Blind Policy!)",
+                    title="No measurable response to image probes",
                     detail=(
                         f"Max L2 action change across real vs black/white/noise images is {vis_sens:.2e} (<1e-4). "
-                        "Server is ignoring visual inputs (see openvla#346 / transformers version bug)."
+                        "Check visual preprocessing and inference with representative observations."
                     ),
                     metric_value=vis_sens,
                 )
@@ -352,6 +359,17 @@ async def run_live_server_probe(cfg: ProbeConfig) -> ProbeReport:
                     metric_value=round(d_bgr, 5),
                 )
             )
+
+    stable = all(np.isfinite(old).all() and old.shape == repeats[key].shape and np.isfinite(repeats[key]).all()
+                 for key,old in outputs.items() if key in repeats)
+    noise = max(float(np.linalg.norm(outputs[k] - v)) for k,v in repeats.items()) if stable else math.inf
+    for check in checks:
+        if check.check_id in {"vision_bypass","color_orientation_sensitivity"} and check.status == "PASS":
+            response = vis_sens if check.check_id == "vision_bypass" else min(d_bgr, d_rot)
+            if not stable or not math.isfinite(noise) or response <= 2 * noise:
+                check.status = "FAIL"
+                check.title = "Inconclusive image response"
+                check.detail = "Identical inputs vary too much. Reset policy state or fix sampling randomness before retrying."
 
     # Canary 4: 2-Chunk Continuity Check
     if outputs["nominal_next"].shape[1] != nom.shape[1]:

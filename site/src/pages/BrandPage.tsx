@@ -141,11 +141,11 @@ export const BrandPage: React.FC<BrandPageProps> = ({ dict }) => {
           <div className="vx-type-rows">
             <div className="vx-type-row">
               <span>DISPLAY · 500 · -0.042EM</span>
-              <div className="vx-type-display">Split trajectories at f37.</div>
+              <div className="vx-type-display">Review a policy change.</div>
             </div>
             <div className="vx-type-row">
               <span>MONO · TABULAR-NUMS</span>
-              <div className="vx-type-mono">0.081 ms · 3.28 s · 3.96σ · 100,000 rows · 0 drops</div>
+              <div className="vx-type-mono">SO100 · seed 1001 · f32 · 25 Hz · 6 DoF</div>
             </div>
           </div>
         </section>

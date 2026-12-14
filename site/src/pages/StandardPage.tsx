@@ -1,5 +1,5 @@
 import React from "react";
-import { MEASURED_BENCHMARKS } from "../data/metrics";
+import sample from "../data/so100.json";
 import type { Dict } from "../i18n/en";
 
 interface StandardPageProps {
@@ -8,11 +8,7 @@ interface StandardPageProps {
 }
 
 export const StandardPage: React.FC<StandardPageProps> = ({ dict, onOpenCli }) => {
-  const proofValues = [
-    String(MEASURED_BENCHMARKS.scale1000Sec),
-    String(MEASURED_BENCHMARKS.tapOpenpiP50Ms),
-    String(MEASURED_BENCHMARKS.ckptDiffMs),
-  ];
+  const proofValues = [sample.pairs, sample.delta, sample.p];
 
   return (
     <main className="vx-subpage">

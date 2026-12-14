@@ -9,42 +9,27 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build Wheel & sdist
+  version:
+    name: Verify release version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install, Test & Build Web UI
-        working-directory: web
+      - name: Require tag to match the package
         run: |
-          npm ci
-          npm test
-          npm run build
-      - name: Clear checked-out static and build dist
-        shell: bash
-        run: |
-          rm -rf dist
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Build and verify package
-        run: |
-          python -m pip install --upgrade pip build twine
-          python -m build
-          twine check --strict dist/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-dists
-          path: dist/
+          python - <<'PY'
+          import ast, os, pathlib
+          tree = ast.parse(pathlib.Path("src/vlarux/__init__.py").read_text())
+          version = next(n.value.value for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == "__version__")
+          assert os.environ["GITHUB_REF_NAME"] == "v" + version
+          PY
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
 
   pypi-publish:
     name: Publish to PyPI (Trusted Publisher)
-    needs: [build]
+    needs: checks
     runs-on: ubuntu-latest
     environment:
       name: pypi

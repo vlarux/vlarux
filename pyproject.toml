@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "vlarux"
 dynamic = ["version"]
-description = "Zero-instrumentation visual oscilloscope and paired regression git-diff for closed-loop robot policy evaluations."
+description = "Local robot policy evaluation review with matched trials, replay and evidence checks."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

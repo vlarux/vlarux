@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import math
 import struct
 from pathlib import Path
 from typing import Any
@@ -131,15 +130,16 @@ def _flatten_1d_floats(val: Any) -> list[float]:
         arr = arr[:, 0, 0]
     else:
         arr = arr.reshape(-1)
-    # Preserve dimension index alignment even when a single entry is non-finite
-    return [float(x) if np.isfinite(x) else 0.0 for x in arr.tolist()]
+    if not np.isfinite(arr).all() or np.asarray(val).dtype.kind not in "iuf":
+        raise ValueError("Normalization vectors must contain finite numeric values.")
+    return [float(x) for x in arr.tolist()]
 
 
 def _safe_opt_int(val: Any) -> int | None:
     if val is None or isinstance(val, bool):
         return None
     if isinstance(val, (int, float)):
-        if isinstance(val, float) and not math.isfinite(val):
+        if isinstance(val, float) and not val.is_integer():
             return None
         return int(val)
     if isinstance(val, str):
@@ -360,12 +360,6 @@ def inspect_checkpoint(ckpt_dir: str | Path) -> CheckpointContract:
                 }
                 if parsed:
                     norm_stats[str(feat_key)] = _make_norm_summary(str(feat_key), parsed)
-
-    if chunk_size is not None and n_action_steps is not None and n_action_steps >= chunk_size and chunk_size >= 8:
-        warnings.append(
-            f"n_action_steps ({n_action_steps}) == {horizon_field or 'chunk_size'} ({chunk_size}): "
-            "open-loop full-chunk execution risks -20pp to -55pp closed-loop drop (see lerobot#4614, vla-eval#169)."
-        )
 
     return CheckpointContract(
         path=str(root),

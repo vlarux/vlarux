@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { CheckpointAuditor } from "../components/CheckpointAuditor";
 import { ChronoSplitShowcase } from "../components/ChronoSplitShowcase";
 import { FluidRibbonHero } from "../components/FluidRibbonHero";
-import { MEASURED_BENCHMARKS, VENDOR_MATRIX } from "../data/metrics";
+import { VENDOR_MATRIX } from "../data/metrics";
 import type { Dict } from "../i18n/en";
-import { submitWaitlistSignup } from "../lib/supabase";
+import sample from "../data/so100.json";
 
 interface HomePageProps {
   dict: Dict;
@@ -13,43 +13,19 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate }) => {
-  const [tel, setTel] = useState({ deg: 18, frame: 37 });
   const [selectedVendor, setSelectedVendor] = useState(0);
-  const [email, setEmail] = useState("");
-  const [team, setTeam] = useState("");
-  const [waitState, setWaitState] = useState<"idle" | "saving" | "submitted" | "unconfigured" | "error">("idle");
-
   const prefix = dict.locale === "zh" ? "/zh" : "/en";
   const activeVendor = VENDOR_MATRIX[selectedVendor] ?? VENDOR_MATRIX[0];
 
-  const handleWaitlist = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes("@")) {
-      setWaitState("error");
-      return;
-    }
-    setWaitState("saving");
-    const res = await submitWaitlistSignup({
-      email,
-      teamOrOrg: team,
-      locale: dict.locale === "zh" ? "zh" : "en",
-    });
-    if (res.status === "submitted") setWaitState("submitted");
-    else if (res.status === "unconfigured") setWaitState("unconfigured");
-    else setWaitState("error");
-  };
-
-  const proofValues = [
-    String(MEASURED_BENCHMARKS.scale1000Sec),
-    String(MEASURED_BENCHMARKS.tapOpenpiP50Ms),
-    String(MEASURED_BENCHMARKS.ckptDiffMs),
-  ];
+  const proofValues = [sample.pairs, sample.delta, sample.p];
+  const subject = encodeURIComponent(dict.home.pilotSubject);
+  const message = encodeURIComponent(dict.home.pilotMessage);
 
   return (
     <main className="vx-main">
       {/* Fixed WebGL2 Midnight Klein Fluid Kinematic Ribbon backdrop for Act 1 */}
       <div className="vx-hero-stage-bg" aria-hidden="true">
-        <FluidRibbonHero onTelemetry={(deg, frame) => setTel({ deg, frame })} />
+        <FluidRibbonHero />
       </div>
 
       {/* ACT 1 · Midnight Klein Fluid Kinematic Ribbon Hero */}
@@ -65,35 +41,31 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
             <p className="vx-hero-lead">{dict.home.heroLead}</p>
 
             <div className="vx-hero-actions">
-              <button
-                type="button"
-                className="vx-btn-primary"
-                onClick={() => onNavigate(`${prefix}/demo`)}
-              >
+              <a className="vx-btn-primary" href="#pilot">
                 {dict.home.heroCtaPrimary}
-              </button>
-              <a href="#auditor" className="vx-btn-outline">
+              </a>
+              <a href={`${prefix}/demo`} className="vx-btn-outline">
                 {dict.home.heroCtaSecondary}
               </a>
             </div>
           </div>
 
-          <aside className="vx-telemetry-panel" aria-label="Live kinematic telemetry">
+          <aside className="vx-telemetry-panel" aria-label="SO100 · MuJoCo">
             <div className="vx-metric-row">
               <span>{dict.home.telemetry.shearLabel}</span>
-              <strong>{tel.deg}.0°</strong>
+              <strong>{sample.pairs}</strong>
             </div>
             <div className="vx-metric-row">
               <span>{dict.home.telemetry.divergenceLabel}</span>
-              <strong className="accent">f{String(tel.frame).padStart(2, "0")}</strong>
+              <strong className="accent">{sample.flips}</strong>
             </div>
             <div className="vx-metric-row">
               <span>{dict.home.telemetry.tapLabel}</span>
-              <strong>{MEASURED_BENCHMARKS.tapOpenpiP50Ms} ms</strong>
+              <strong>{sample.p}</strong>
             </div>
             <div className="vx-metric-row">
               <span>{dict.home.telemetry.driftLabel}</span>
-              <strong className="accent">3.96σ</strong>
+              <strong className="accent">{sample.replays}</strong>
             </div>
           </aside>
         </div>
@@ -139,7 +111,7 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
           </div>
 
           <div className="vx-archive-grid">
-            <div className="vx-archive-list" role="tablist" aria-label="Verified robot ecosystems">
+            <div className="vx-archive-list" role="tablist" aria-label="Replay examples">
               {VENDOR_MATRIX.map((v, idx) => (
                 <button
                   key={v.id}
@@ -166,7 +138,7 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
               <div className="vx-specimen-frame">
                 <img
                   src={activeVendor.previewImg}
-                  alt={`${activeVendor.vendor} real rollout frame`}
+                  alt={`${activeVendor.vendor} example frame`}
                   loading="lazy"
                 />
                 <span className="vx-specimen-badge" data-kind={activeVendor.sourceKind}>
@@ -176,11 +148,11 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
 
               <div className="vx-specimen-body">
                 <h3>{activeVendor.vendor}</h3>
-                <p>{activeVendor.finding}</p>
+                <p>{dict.locale==="zh" ? activeVendor.findingZh : activeVendor.finding}</p>
                 <div className="vx-specimen-specs">
                   <span>{activeVendor.format}</span>
                   <span>{activeVendor.cameras.join(" · ")}</span>
-                  <span>{activeVendor.bundleMb} MB</span>
+                  <span>{activeVendor.bundleMb} MiB</span>
                 </div>
                 <div className="vx-btn-row">
                   <a
@@ -277,8 +249,8 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
         </div>
       </section>
 
-      {/* ACT 7 · Private Studio Waitlist & Architectural Colophon */}
-      <section id="waitlist" className="vx-band vx-band-void">
+      {/* Local review pilot */}
+      <section id="pilot" className="vx-band vx-band-void">
         <div className="vx-container">
           <div className="vx-waitlist-grid">
             <div>
@@ -287,29 +259,15 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
               <p className="vx-section-lead">{dict.home.waitlistLead}</p>
             </div>
 
-            <form className="vx-waitlist-form" onSubmit={handleWaitlist}>
-              <input
-                type="email"
-                required
-                placeholder={dict.home.waitlistEmailPlaceholder}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                aria-label="Work email"
-              />
-              <input
-                type="text"
-                placeholder={dict.home.waitlistOrgPlaceholder}
-                value={team}
-                onChange={(e) => setTeam(e.target.value)}
-                aria-label="Lab or organization"
-              />
-              <button type="submit" className="vx-btn-primary" disabled={waitState === "saving"}>
-                {waitState === "saving" ? dict.home.waitlistSubmitting : dict.home.waitlistSubmit}
-              </button>
-              {waitState === "submitted" && <p className="vx-form-msg ok">{dict.home.waitlistSuccess}</p>}
-              {waitState === "unconfigured" && <p className="vx-form-msg">{dict.home.waitlistUnconfigured}</p>}
-              {waitState === "error" && <p className="vx-form-msg err">{dict.home.waitlistError}</p>}
-            </form>
+            <div className="vx-waitlist-form">
+              <a href={`mailto:support@vlarux.com?subject=${subject}&body=${message}`} className="vx-btn-primary">
+                {dict.home.pilotAction} ↗
+              </a>
+              <a href="https://github.com/vlarux/vlarux/issues" className="vx-btn-outline">
+                {dict.home.pilotGithub} ↗
+              </a>
+              <p className="vx-form-msg">support@vlarux.com</p>
+            </div>
           </div>
 
           <footer className="vx-footer">

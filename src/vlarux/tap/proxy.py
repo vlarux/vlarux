@@ -189,14 +189,12 @@ class _TraceWriter:
 
             step_idx = len(active.steps)
             rel_ts = max(0.0, item.t_req_mono - active.ep_t0_mono)
-            first_action = ex.actions_chunk[0] if (ex.actions_chunk and len(ex.actions_chunk) > 0) else []
 
             active.steps.append(
                 {
                     "step_index": step_idx,
                     "timestamp_s": round(rel_ts, 5),
                     "state": ex.state or [],
-                    "action": first_action,
                     "reward": 0.0,
                     "done": False,
                     "total_rtt_ms": round(item.rtt_ms, 4),
@@ -211,7 +209,7 @@ class _TraceWriter:
                         "step_index": step_idx,
                         "timestamp_s": round(rel_ts, 5),
                         "chunk": ex.actions_chunk,
-                        "executed_steps": 1,
+                        "executed_steps": None,
                     }
                 )
             if self.cfg.save_videos:
@@ -267,7 +265,7 @@ class _TraceWriter:
             ]
             (active.ep_dir / "chunks.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-        action_dim = next((len(s["action"]) for s in active.steps if s["action"]), 0)
+        action_dim = next((len(c["chunk"][0]) for c in active.chunks if c["chunk"]), 0)
         state_dim = next((len(s["state"]) for s in active.steps if s["state"]), 0)
         self._manifest_episodes.append(
             {

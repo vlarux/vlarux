@@ -50,8 +50,8 @@ const MAX_SINGLE_STAT_TENSOR_BYTES = 64 * 1024;
 export const AUDIT_PRESETS: AuditPreset[] = [
   {
     id: "so100-regression",
-    label: "SO100-Clean vs Regressed",
-    cliCommand: "vlarux ckpt-diff ./so100_clean ./so100_regressed",
+    label: "Synthetic · mean shift",
+    cliCommand: "vlarux ckpt-diff ./baseline ./candidate",
     runAJson: JSON.stringify(
       {
         policy_type: "act",
@@ -87,8 +87,8 @@ export const AUDIT_PRESETS: AuditPreset[] = [
   },
   {
     id: "smolvla-libero",
-    label: "lerobot/smolvla_libero",
-    cliCommand: "vlarux ckpt-diff lerobot/smolvla_libero",
+    label: "Synthetic · 50 steps",
+    cliCommand: "vlarux ckpt-diff ./baseline ./candidate",
     runAJson: JSON.stringify(
       {
         policy_type: "smolvla",
@@ -108,8 +108,8 @@ export const AUDIT_PRESETS: AuditPreset[] = [
   },
   {
     id: "rby1-smolvla",
-    label: "jibaejeong/rby1-smolvla-50k",
-    cliCommand: "vlarux ckpt-diff jibaejeong/rby1-smolvla-50k",
+    label: "Synthetic · zero variance",
+    cliCommand: "vlarux ckpt-diff ./baseline ./candidate",
     runAJson: JSON.stringify(
       {
         policy_type: "smolvla",
@@ -188,6 +188,7 @@ function isStatTensorKey(key: string): { group: string; field: "mean" | "std" | 
  */
 export async function parseLocalCheckpointFile(file: File): Promise<BinaryParseSummary> {
   if (file.name.toLowerCase().endsWith(".json")) {
+    if (file.size > MAX_HEADER_BYTES) throw new Error("JSON exceeds 16 MiB.");
     const text = await file.text();
     const parsed = JSON.parse(text) as Record<string, unknown>;
     return {
@@ -218,7 +219,7 @@ export async function parseLocalCheckpointFile(file: File): Promise<BinaryParseS
   const headerObj = JSON.parse(headerText) as Record<string, unknown>;
 
   const dataBase = 8 + headerLen;
-  const normStats: Record<string, NormVector> = {};
+  const normStats: Record<string, NormVector> = Object.create(null);
   let tensorCount = 0;
   let statTensorsExtracted = 0;
 
@@ -233,7 +234,8 @@ export async function parseLocalCheckpointFile(file: File): Promise<BinaryParseS
 
     const [start, end] = entry.data_offsets;
     const byteSpan = end - start;
-    if (byteSpan <= 0 || byteSpan > MAX_SINGLE_STAT_TENSOR_BYTES || dataBase + end > file.size) continue;
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || byteSpan <= 0 || byteSpan > MAX_SINGLE_STAT_TENSOR_BYTES || dataBase + end > file.size)
+      throw new Error("Invalid or oversized statistics tensor.");
 
     const sliceBuf = await file.slice(dataBase + start, dataBase + end).arrayBuffer();
     const values = decodeTensorValues(entry.dtype, sliceBuf);
@@ -304,108 +306,68 @@ function safeParseContract(raw: string, label: string): { data: CheckpointContra
   }
 }
 
-function inspectSingle(c: CheckpointContract, label: string, out: ContractFinding[]): void {
-  if (typeof c.chunk_size === "number" && typeof c.n_action_steps === "number") {
-    if (c.chunk_size > 1 && c.n_action_steps >= c.chunk_size) {
-      out.push({
-        id: `open-loop-${label}`,
-        rule: "open_loop_chunk",
-        severity: "WARNING",
-        title: `${label}: n_action_steps == chunk_size (${c.n_action_steps}/${c.chunk_size})`,
-        detail:
-          "Executing the entire predicted action horizon open-loop without replanning produces documented -20pp to -55pp physical success drops.",
-      });
-    }
+function validate(c: CheckpointContract, label: string, out: ContractFinding[]) {
+  const valid = new Map<string,{mean:number[];std:number[]}>();
+  const note = (rule:string, title:string, critical=false) => out.push({
+    id: `${label}-${out.length}`, rule, severity: critical ? "CRITICAL" : "INFO",
+    title: `${label} · ${title}`, detail: "Check the input schema and the original normalizer before interpreting this result."
+  });
+  for (const count of [c.chunk_size, c.n_action_steps]) {
+    if (count !== undefined && (!Number.isSafeInteger(count) || count <= 0)) note("invalid_count","Expected a positive integer step count",true);
   }
-
-  if (c.norm_stats) {
-    for (const [group, vec] of Object.entries(c.norm_stats)) {
-      if (!Array.isArray(vec.std)) continue;
-      const zeroDims: number[] = [];
-      vec.std.forEach((v, idx) => {
-        if (typeof v === "number" && Math.abs(v) <= 1e-8) zeroDims.push(idx);
-      });
-      if (zeroDims.length > 0) {
-        out.push({
-          id: `zero-std-${label}-${group}`,
-          rule: "zero_std",
-          severity: "CRITICAL",
-          title: `${label}: zero std in ${group} dim [${zeroDims.join(", ")}]`,
-          detail:
-            "Constant-joint zero standard deviation divides by zero during MEAN_STD normalization and produces silent NaN or clipped actuator commands.",
-        });
+  if (c.chunk_size && c.n_action_steps && c.n_action_steps > c.chunk_size) {
+    out.push({id:label+"-horizon",rule:"horizon",severity:"WARNING",title:label+" · Configured steps exceed chunk length",detail:"Check runtime execution records."});
+  }
+  const stats = c.norm_stats;
+  if (stats && typeof stats === "object" && !Array.isArray(stats)) {
+    for (const [key,v] of Object.entries(stats)) {
+      const group = key === "actions" ? "action" : key === "observation.state" ? "state" : key;
+      if (!Array.isArray(v?.std) || !Array.isArray(v?.mean) || !v.mean.length || v.mean.length !== v.std.length ||
+          !v.mean.every(Number.isFinite) || !v.std.every(x=>Number.isFinite(x) && x>=0) || valid.has(group)) {
+        note("incomplete",group+" · missing, ambiguous or invalid mean/std vectors",true);
+        continue;
       }
+      if (v.std.some(x=>x<1e-7)) note("zero_std",group+" · near-zero standard deviation",true);
+      valid.set(group,{mean:v.mean,std:v.std});
     }
   }
+  if (![...valid.keys()].some(k=>k.toLowerCase().includes("action"))) note("incomplete","No comparable action statistics");
+  return valid;
 }
 
 export function runCheckpointAudit(runARaw: string, runBRaw?: string): ContractFinding[] {
   const findings: ContractFinding[] = [];
-  const parsedA = safeParseContract(runARaw, "Run A");
-  if (parsedA.err) return [parsedA.err];
-  const a = parsedA.data!;
-  inspectSingle(a, "Run A", findings);
-
-  if (runBRaw && runBRaw.trim().length > 0) {
-    const parsedB = safeParseContract(runBRaw, "Run B");
-    if (parsedB.err) {
-      findings.push(parsedB.err);
-      return findings;
-    }
-    const b = parsedB.data!;
-    inspectSingle(b, "Run B", findings);
-
-    if (
-      typeof a.n_action_steps === "number" &&
-      typeof b.n_action_steps === "number" &&
-      a.n_action_steps !== b.n_action_steps
-    ) {
-      findings.push({
-        id: "cadence-mismatch",
-        rule: "n_action_steps_mismatch",
-        severity: "WARNING",
-        title: `Replanning cadence changed (Run A=${a.n_action_steps} vs Run B=${b.n_action_steps})`,
-        detail:
-          "Action chunk boundaries fire at different physical control frequencies across baseline and candidate runs.",
-      });
-    }
-
-    const modeA = readNormMode(a);
-    const modeB = readNormMode(b);
-    if (modeA && modeB && modeA !== modeB) {
-      findings.push({
-        id: "norm-mode-mismatch",
-        rule: "norm_mode_mismatch",
-        severity: "CRITICAL",
-        title: `Normalization mode mismatch (${modeA} vs ${modeB})`,
-        detail:
-          "Switching between MEAN_STD and MIN_MAX/QUANTILE without matching deployment preprocessors breaks physical joint scaling.",
-      });
-    }
-
-    if (a.norm_stats && b.norm_stats) {
-      for (const [group, vecA] of Object.entries(a.norm_stats)) {
-        const vecB = b.norm_stats[group];
-        if (!vecB || !Array.isArray(vecA.mean) || !Array.isArray(vecB.mean)) continue;
-        const stdA = Array.isArray(vecA.std) ? vecA.std : [];
-        const dims = Math.min(vecA.mean.length, vecB.mean.length);
-        for (let i = 0; i < dims; i++) {
-          const denom = Math.max(Math.abs(stdA[i] ?? 1), 1e-6);
-          const z = Math.abs(vecB.mean[i] - vecA.mean[i]) / denom;
-          if (z >= 0.35) {
-            findings.push({
-              id: `mean-drift-${group}-${i}`,
-              rule: "norm_mean_drift",
-              severity: z >= 0.75 ? "CRITICAL" : "WARNING",
-              title: `norm_stats ${group} mean drift at dim ${i} (${z.toFixed(2)}σ)`,
-              detail: `Candidate mean[${i}]=${vecB.mean[i].toFixed(3)} shifted ${z.toFixed(2)}σ relative to baseline ${vecA.mean[i].toFixed(3)} (std=${denom.toFixed(3)}).`,
-            });
-          }
-        }
-      }
-    }
+  const left = safeParseContract(runARaw,"A");
+  if (!left.data) return [left.err!];
+  const a = left.data;
+  const va = validate(a,"A",findings);
+  if (runBRaw === undefined) {
+    return [...findings,{id:"single",rule:"incomplete",severity:"INFO",title:"Single file", detail:"Add a candidate to compare changes."}];
   }
-
+  const right = safeParseContract(runBRaw,"B");
+  if (!right.data) return [...findings,right.err!];
+  const b = right.data;
+  const vb = validate(b,"B",findings);
+  if (a.n_action_steps && b.n_action_steps && a.n_action_steps!==b.n_action_steps)
+    findings.push({id:"steps",rule:"cadence",severity:"WARNING",title:`Configured steps · ${a.n_action_steps} → ${b.n_action_steps}`,detail:"Confirm actual execution in the client log."});
+  if (readNormMode(a) && readNormMode(b) && readNormMode(a)!==readNormMode(b))
+    findings.push({id:"mode",rule:"mode",severity:"CRITICAL",title:"Normalization modes differ",detail:"Check which normalizer the runtime loads."});
+  for (const key of new Set([...va.keys(), ...vb.keys()])) {
+    const x=va.get(key), y=vb.get(key);
+    if (!x || !y || x.mean.length!==y.mean.length) {
+      findings.push({id:key+"-missing",rule:"incomplete",severity:"INFO",title:key+" · incompatible vectors",detail:"Compare matching features and dimensions."});
+      continue;
+    }
+    let z=0, ratio=1, zi=0, ri=0;
+    for (let i=0;i<x.mean.length;i++) {
+      const change=Math.abs(x.mean[i]-y.mean[i])/Math.max(x.std[i],1e-3);
+      const scale=Math.max(x.std[i],1e-6)/Math.max(y.std[i],1e-6);
+      if (change>z) {z=change;zi=i;}
+      if (Math.max(scale,1/scale)>ratio) {ratio=Math.max(scale,1/scale);ri=i;}
+    }
+    if (z>=0.35) findings.push({id:key+"-mean",rule:"mean",severity:z>=0.75?"CRITICAL":"WARNING",title:`${key}[${zi}] · ${z.toFixed(2)}σ`,detail:"Largest mean shift relative to baseline standard deviation."});
+    if (ratio>=1.25) findings.push({id:key+"-std",rule:"scale",severity:ratio>=1.5?"CRITICAL":"WARNING",title:`${key}[${ri}] · ${ratio.toFixed(2)}×`,detail:"Largest standard deviation ratio between the two inputs."});
+  }
   const rank: Record<AuditSeverity, number> = { CRITICAL: 0, WARNING: 1, INFO: 2 };
   findings.sort((x, y) => rank[x.severity] - rank[y.severity]);
   return findings;

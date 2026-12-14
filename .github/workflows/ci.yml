@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_call:
   push:
     branches: [main]
   pull_request:
@@ -14,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Install, Test & Build SPA
@@ -23,6 +24,12 @@ jobs:
           npm ci
           npm test
           npm run build
+      - name: Verify public reports, checkpoint checks and prerendered site
+        working-directory: site
+        run: |
+          npm ci
+          node --test scripts/test-audit.mjs
+          npm run build:all
       - name: Upload built static assets
         uses: actions/upload-artifact@v4
         with:
@@ -82,8 +89,8 @@ jobs:
           python-version: "3.11"
       - name: Build wheel & sdist and verify with twine
         run: |
-          pip install hatch twine
-          hatch build
+          pip install build twine
+          python -m build
           twine check --strict dist/*
       - name: Verify prebuilt SPA assets inside wheel & zero-Node install smoke
         run: |
@@ -101,3 +108,8 @@ jobs:
           /tmp/vlarux_smoke/bin/vlarux --version
           /tmp/vlarux_smoke/bin/vlarux diff --help > /dev/null
           /tmp/vlarux_smoke/bin/vlarux probe --help > /dev/null
+          /tmp/vlarux_smoke/bin/vlarux demo --summary-only --dir /tmp/vlarux_demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-dists
+          path: dist/

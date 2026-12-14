@@ -1,10 +1,10 @@
-"""vlarux: Zero-instrumentation visual oscilloscope & paired regression diff for robot policies."""
+"""vlarux: Local review of robot policy evaluations."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["__version__", "TraceRecorder", "EpisodeRecorder"]
 
 if TYPE_CHECKING:

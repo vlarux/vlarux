@@ -24,14 +24,12 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
   const fileInputARef = useRef<HTMLInputElement | null>(null);
   const fileInputBRef = useRef<HTMLInputElement | null>(null);
 
-  const activePreset = useMemo(
-    () => AUDIT_PRESETS.find((p) => p.id === presetId) ?? AUDIT_PRESETS[0],
-    [presetId],
-  );
+  const loadId = useRef(0);
 
   const selectPreset = (id: string) => {
     const found = AUDIT_PRESETS.find((p) => p.id === id);
     if (!found) return;
+    ++loadId.current;
     setPresetId(id);
     setRunA(found.runAJson);
     setRunB(found.runBJson ?? "");
@@ -40,33 +38,47 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
     setParseErr(null);
   };
 
-  const ingestFile = async (file: File, target: "A" | "B") => {
+  const ingestFiles = async (files: File[], target: "A" | "B") => {
+    if (!files.length) return;
+    const id = ++loadId.current;
     setParseErr(null);
+    setBinaryMeta(null);
+    if (presetId) {
+      setPresetId("");
+      setRunA("");
+      setRunB("");
+    }
+    if (target==="A") setRunA("");
+    if (target==="B" || files.length>1) setRunB("");
+    setCompareMode(target==="B" || files.length>1 || (!presetId && !!runB));
     try {
-      const summary = await parseLocalCheckpointFile(file);
-      setBinaryMeta(summary);
-      if (target === "A") {
-        setRunA(summary.jsonText);
-      } else {
-        setRunB(summary.jsonText);
-        setCompareMode(true);
-      }
+      const [first,second] = await Promise.all(files.slice(0,2).map(parseLocalCheckpointFile));
+      if (id !== loadId.current) return;
+      setBinaryMeta(second ?? first);
+      if (target==="A") setRunA(first.jsonText);
+      if (target==="B" || second) setRunB((second ?? first).jsonText);
     } catch (e) {
-      setParseErr(e instanceof Error ? e.message : "Failed to parse local checkpoint file.");
+      if (id === loadId.current) setParseErr(e instanceof Error ? e.message : "Unable to read file.");
     }
   };
 
   const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
-    const files = Array.from(e.dataTransfer.files);
-    if (files.length === 0) return;
-    if (files.length >= 2) {
-      await ingestFile(files[0], "A");
-      await ingestFile(files[1], "B");
-    } else {
-      await ingestFile(files[0], "A");
+    await ingestFiles(Array.from(e.dataTransfer.files),"A");
+  };
+
+  const editInput = (target:"A"|"B", value:string) => {
+    ++loadId.current;
+    setParseErr(null);
+    setBinaryMeta(null);
+    if (presetId) {
+      setPresetId("");
+      setRunA("");
+      setRunB("");
     }
+    if (target==="A") setRunA(value);
+    else setRunB(value);
   };
 
   const findings = useMemo(
@@ -74,9 +86,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
     [runA, runB, compareMode],
   );
 
-  const cliCmd = binaryMeta
-    ? `vlarux ckpt-diff ./${binaryMeta.fileName}${compareMode ? " ./candidate.safetensors" : ""}`
-    : activePreset.cliCommand;
+  const cliCmd = AUDIT_PRESETS[0].cliCommand;
 
   const copyCli = async () => {
     try {
@@ -84,7 +94,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
       setCopiedCli(true);
       window.setTimeout(() => setCopiedCli(false), 1500);
     } catch {
-      setCopiedCli(true);
+      setCopiedCli(false);
     }
   };
 
@@ -138,7 +148,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
             className="vx-sr-only"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) void ingestFile(f, "A");
+              if (f) void ingestFiles([f], "A");
               e.target.value = "";
             }}
           />
@@ -149,7 +159,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
             className="vx-sr-only"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) void ingestFile(f, "B");
+              if (f) void ingestFiles([f], "B");
               e.target.value = "";
             }}
           />
@@ -185,7 +195,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
               className="vx-json-input"
               spellCheck={false}
               value={runA}
-              onChange={(e) => setRunA(e.target.value)}
+              onChange={(e) => editInput("A", e.target.value)}
             />
           </label>
 
@@ -196,7 +206,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
                 className="vx-json-input"
                 spellCheck={false}
                 value={runB}
-                onChange={(e) => setRunB(e.target.value)}
+                onChange={(e) => editInput("B", e.target.value)}
               />
             </label>
           )}

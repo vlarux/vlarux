@@ -85,7 +85,7 @@ async def test_openpi_tap_protocol_fidelity_and_latency(tmp_path: Path) -> None:
         await ready_ev.wait()
 
         # 1. Verify GET /healthz passthrough
-        async with httpx.AsyncClient() as hc:
+        async with httpx.AsyncClient(trust_env=False) as hc:
             hr = await hc.get(f"http://127.0.0.1:{proxy_port}/healthz")
             assert hr.status_code == 200
             assert "OK" in hr.text
@@ -152,3 +152,5 @@ async def test_openpi_tap_protocol_fidelity_and_latency(tmp_path: Path) -> None:
     assert len(tel.chunks[0].chunk) == 16
     assert len(tel.chunks[0].chunk[0]) == 7
     assert tel.latencies[0].policy_infer_ms == 18.5
+    assert tel.chunks[0].executed_steps is None
+    assert not tel.actions

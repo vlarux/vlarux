@@ -16,7 +16,6 @@
     "build:all": "npm run tokens && npm run typecheck && npm run lint:gates && npm run build && npm run build:ssr && npm run prerender && npm run budget"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
     "@types/three": "^0.187.0",
     "gsap": "^3.12.7",
     "lenis": "^1.2.3",
