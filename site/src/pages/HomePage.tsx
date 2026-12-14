@@ -260,13 +260,13 @@ export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate 
             </div>
 
             <div className="vx-waitlist-form">
-              <a href={`mailto:support@vlarux.com?subject=${subject}&body=${message}`} className="vx-btn-primary">
+              <a href={`mailto:hello@vlarux.com?subject=${subject}&body=${message}`} className="vx-btn-primary">
                 {dict.home.pilotAction} ↗
               </a>
-              <a href="https://github.com/vlarux/vlarux/issues" className="vx-btn-outline">
+              <a href="https://github.com/vlarux/vlarux/issues/2" className="vx-btn-outline">
                 {dict.home.pilotGithub} ↗
               </a>
-              <p className="vx-form-msg">support@vlarux.com</p>
+              <p className="vx-form-msg">hello@vlarux.com</p>
             </div>
           </div>
 

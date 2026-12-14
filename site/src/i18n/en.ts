@@ -97,11 +97,11 @@ export const en = {
     "waitlistTitle": "Review your next policy change.",
     "waitlistLead": "For teams running LeRobot or LIBERO regularly. We review one historical comparison and one new comparison in your environment, deliver a report and agree on reruns. Send only your stack and evaluation frequency. We confirm scope and price before starting.",
     "footerLeft": "VLARUX · Local robot policy review",
-    "footerRight": "CLI · Apache-2.0 · support@vlarux.com",
+    "footerRight": "CLI · Apache-2.0 · hello@vlarux.com",
     "pilotSubject": "Local evaluation review pilot",
     "pilotMessage": "We use ... and compare policies ... times a week. The last release decision we struggled with was ...",
     "pilotAction": "Email the team",
-    "pilotGithub": "Public questions on GitHub"
+    "pilotGithub": "Join the GitHub discussion"
   },
   "demo": {
     "eyebrow": "LOCAL HTML REPORTS",

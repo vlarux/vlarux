@@ -89,11 +89,11 @@ export const zh: Dict = {
     "waitlistTitle": "一起复核下一次策略更新。",
     "waitlistLead": "适合经常用 LeRobot 或 LIBERO 做评测的团队。选一组历史对照和一组新对照，在你们的环境中交付一份差异报告，复盘哪些实验值得补跑。首次联系只需说明评测工具和频次，开始前确认范围与报价。",
     "footerLeft": "VLARUX · 机器人策略本地复核",
-    "footerRight": "CLI · Apache-2.0 · support@vlarux.com",
+    "footerRight": "CLI · Apache-2.0 · hello@vlarux.com",
     "pilotSubject": "咨询本地策略复核试点",
     "pilotMessage": "我们使用的评测工具是……，每周对比约……次。上次最难判断的问题是……",
     "pilotAction": "邮件联系",
-    "pilotGithub": "在 GitHub 公开提问"
+    "pilotGithub": "在 GitHub 回复招募帖"
   },
   "demo": {
     "eyebrow": "本地 HTML 报告",
