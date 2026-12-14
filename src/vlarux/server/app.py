@@ -279,6 +279,7 @@ def create_app(session: ComparisonSession) -> FastAPI:
                 raise HTTPException(status_code=403, detail="Forbidden")
             if candidate.is_file():
                 return FileResponse(candidate)
+            raise HTTPException(status_code=404, detail="Static file not found")
         index_html = static_root / "index.html"
         if index_html.exists():
             return HTMLResponse(index_html.read_text(encoding="utf-8"))

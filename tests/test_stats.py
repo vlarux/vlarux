@@ -61,6 +61,7 @@ def test_compute_verdict_detects_regression_and_duplicate() -> None:
             pair_key=f"task0::ep{i:04d}",
             task_name="task0",
             episode_index=i,
+            seed=i,
             outcome=EpisodeOutcome.SUCCESS,
             success=True,
             num_steps=100,
@@ -73,6 +74,7 @@ def test_compute_verdict_detects_regression_and_duplicate() -> None:
             pair_key=f"task0::ep{i:04d}",
             task_name="task0",
             episode_index=i,
+            seed=i,
             outcome=EpisodeOutcome.FAIL if i < 9 else EpisodeOutcome.SUCCESS,
             success=i >= 9,
             num_steps=100,
@@ -83,6 +85,7 @@ def test_compute_verdict_detects_regression_and_duplicate() -> None:
     run_b = RunRecord(run_id="b", label="B", source_path=".", detected_format=RunFormat.MP4_FOLDER, tier=IngestionTier.TIER_0A_VIDEO, episodes=eps_b_reg)
     pairs = [
         EpisodePairSummary(
+            comparison_basis="task_seed",
             pair_id=f"p{i}",
             pair_key=eps_a[i].pair_key,
             task_name="task0",
@@ -102,6 +105,7 @@ def test_compute_verdict_detects_regression_and_duplicate() -> None:
     # Duplicate check
     pairs_dup = [
         EpisodePairSummary(
+            comparison_basis="task_seed",
             pair_id=f"p{i}",
             pair_key=eps_a[i].pair_key,
             task_name="task0",

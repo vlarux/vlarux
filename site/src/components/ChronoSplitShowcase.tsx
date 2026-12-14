@@ -1,36 +1,20 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import sample from "../data/so100.json";
 import type { Dict } from "../i18n/en";
 
 interface ChronoSplitShowcaseProps {
   dict: Dict;
 }
 
-const JOINT_NAMES = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"] as const;
-
-function computeJointDelta(frame: number, jointIdx: number): number {
-  if (frame <= 32) {
-    return 0.008 + Math.abs(Math.sin(frame * 0.14 + jointIdx)) * 0.011;
-  }
-  const ramp = Math.min(1, (frame - 32) / 54);
-  const weight = jointIdx === 2 ? 0.342 : jointIdx === 1 ? 0.218 : 0.095 + jointIdx * 0.02;
-  return Number((0.012 + Math.pow(ramp, 1.35) * weight).toFixed(3));
-}
-
+const last = sample.differences.length - 1;
+const maxDelta = Math.max(...sample.differences.flat());
 export const ChronoSplitShowcase: React.FC<ChronoSplitShowcaseProps> = ({ dict }) => {
-  const [frame, setFrame] = useState(37);
-
-  const joints = useMemo(
-    () =>
-      JOINT_NAMES.map((name, idx) => ({
-        name,
-        delta: computeJointDelta(frame, idx),
-        alert: frame >= 37 && (idx === 2 || idx === 1),
-      })),
-    [frame],
-  );
-
-  const cursorPct = (frame / 95) * 100;
-  const splitActive = frame >= 37;
+  const [frame, setFrame] = useState(sample.pin);
+  const splitActive = frame >= sample.pin;
+  const joints = sample.names.map((name,i) => ({
+    name, delta:sample.differences[frame][i], alert:splitActive && sample.differences[frame][i] > maxDelta / 2
+  }));
+  const cursorPct = (frame / last) * 100;
 
   return (
     <div className="vx-chrono-wrap">
@@ -63,10 +47,10 @@ export const ChronoSplitShowcase: React.FC<ChronoSplitShowcaseProps> = ({ dict }
       <div className="vx-chrono-controls">
         <div className="vx-scrubber-head">
           <label htmlFor="vx-frame-scrub">
-            FRAME SCRUB · <strong>f{String(frame).padStart(2, "0")} / 95</strong>
+            FRAME SCRUB · <strong>f{String(frame).padStart(2, "0")} / {last}</strong>
           </label>
           <span className={splitActive ? "vx-pin-status alert" : "vx-pin-status"}>
-            {splitActive ? "BIFURCATION ACTIVE (f37+)" : "ALIGNED BASELINE (f00–f36)"}
+            SO100 · seed 1001 · {splitActive ? "≥" : "<"} f{sample.pin}
           </span>
         </div>
 
@@ -74,7 +58,7 @@ export const ChronoSplitShowcase: React.FC<ChronoSplitShowcaseProps> = ({ dict }
           id="vx-frame-scrub"
           type="range"
           min={0}
-          max={95}
+          max={last}
           value={frame}
           onChange={(e) => setFrame(Number(e.target.value))}
           className="vx-range"
@@ -82,7 +66,7 @@ export const ChronoSplitShowcase: React.FC<ChronoSplitShowcaseProps> = ({ dict }
 
         <div className="vx-joint-bars">
           {joints.map((j) => {
-            const pct = Math.min(100, (j.delta / 0.36) * 100);
+            const pct = Math.min(100, (j.delta / maxDelta) * 100);
             return (
               <div key={j.name} className="vx-joint-row">
                 <span className="vx-joint-name">{j.name}</span>
@@ -93,7 +77,7 @@ export const ChronoSplitShowcase: React.FC<ChronoSplitShowcaseProps> = ({ dict }
                   />
                 </div>
                 <span className={j.alert ? "vx-joint-val alert" : "vx-joint-val"}>
-                  +{j.delta.toFixed(3)} rad
+                  {j.delta.toFixed(4)}
                 </span>
               </div>
             );

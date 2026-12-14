@@ -62,9 +62,10 @@ def test_unpaired_and_mismatched_lengths_and_32dof_humanoid(tmp_path: Path) -> N
     lb = load_run_auto(dir_b, run_id="b")
     rep, _ = build_comparison_report(la, lb, media_mgr=MediaProxyManager(cache_dir=tmp_path / "c"))
 
-    assert rep.stats.n_paired == 2
-    assert rep.stats.n_unpaired_a == 1
-    assert rep.stats.a_pass_b_fail == 2
+    assert rep.stats.n_paired == 0
+    assert (rep.stats.n_unpaired_a, rep.stats.n_unpaired_b) == (3, 2)
+    assert rep.stats.a_pass_b_fail == 0
+    assert sum(p.comparison_basis == "index_only" for p in rep.pairs) == 2
     ep0_pair = next(p for p in rep.pairs if p.episode_index == 0)
     ep1_pair = next(p for p in rep.pairs if p.episode_index == 1)
     assert any(a.severity == AlertSeverity.CRITICAL and "NaN" in a.title for a in ep0_pair.alerts)

@@ -2,6 +2,14 @@
 
 All notable changes to `vlarux` are documented in this file.
 
+## [0.2.0] - 2026-12-14
+
+- **Breaking report change** to `vlarux.comparison.v2`. Read `comparison_basis`, `evidence_gaps`, nullable paired effects, intervals and exact p-values. The full-run effect is now `overall_delta_pp`. The old stratified p-value is no longer reported.
+- CI returns 3 for incomplete evidence. Equality at the configured regression tolerance is handled consistently. Rebuild old HTML reports to use these checks.
+- Separate observed commands from predictions. Unknown execution counts are null. A full prediction horizon alone no longer triggers a projected performance penalty.
+- Check signal clocks and channel order, require sustained changes, and compare image probes against repeated identical inputs.
+- Reject unknown local viewer routes. Include the tested viewer and use the CI-built distributions for publishing.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

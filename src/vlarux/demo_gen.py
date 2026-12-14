@@ -444,7 +444,7 @@ def generate_builtin_demo(root: Path, *, force: bool = False) -> DemoWorkspacePa
         _write_demo_checkpoint(
             st_ckpt_b,
             chunk_size=16,
-            n_action_steps=16,  # Triggers open-loop chunk trap warning!
+            n_action_steps=16,
             action_mean=[0.04, 0.12, 0.98, -0.05, 0.01, 0.45],  # 3.32σ mean drift on elbow!
             action_std=[0.35, 0.44, 0.25, 0.20, 0.15, 0.35],  # 1.47x scale drift on shoulder_lift!
         )

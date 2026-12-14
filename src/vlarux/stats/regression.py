@@ -14,7 +14,7 @@ from vlarux.ir.models import (
 
 
 def wilson_ci(successes: int, total: int, z: float = 1.959963984540054) -> tuple[float, float]:
-    """Exact 95% Wilson score confidence interval on [0.0, 1.0]."""
+    """95% Wilson score confidence interval on [0.0, 1.0]."""
     if total <= 0:
         return (0.0, 0.0)
     p = successes / total
@@ -174,45 +174,66 @@ def compute_statistical_verdict(
     run_b: RunRecord,
     pairs: list[EpisodePairSummary],
 ) -> StatisticalVerdict:
-    """Compute exact paired & stratified small-sample statistical regression verdict."""
+    """Compute exact paired small-sample statistical regression verdict."""
     summary_a = _summarize_run(run_a)
     summary_b = _summarize_run(run_b)
-    delta_pp = (summary_b.success_rate - summary_a.success_rate) * 100.0
+    overall_delta = (
+        100 * (summary_b.success_rate - summary_a.success_rate)
+        if summary_a.n_scored and summary_b.n_scored else None
+    )
 
     a_pp_b_pp = 0
     a_pp_b_ff = 0
     a_ff_b_pp = 0
     a_ff_b_ff = 0
     n_paired = 0
-    n_unpaired_a = 0
-    n_unpaired_b = 0
 
     task_buckets: dict[str, list[EpisodePairSummary]] = defaultdict(list)
 
     for pair in pairs:
-        if pair.episode_a is not None and pair.episode_b is not None:
-            n_paired += 1
-            task_buckets[pair.task_name].append(pair)
-            sa = pair.episode_a.success
-            sb = pair.episode_b.success
-            if sa is True and sb is True:
-                a_pp_b_pp += 1
-            elif sa is True and sb is False:
-                a_pp_b_ff += 1
-            elif sa is False and sb is True:
-                a_ff_b_pp += 1
-            elif sa is False and sb is False:
-                a_ff_b_ff += 1
-        elif pair.episode_a is not None:
-            n_unpaired_a += 1
-        elif pair.episode_b is not None:
-            n_unpaired_b += 1
+        ea, eb = pair.episode_a, pair.episode_b
+        if (ea is None or eb is None or ea.success is None or eb.success is None
+                or ea.seed is None or ea.seed != eb.seed
+                or ea.task_name != eb.task_name or pair.comparison_basis != "task_seed"):
+            continue
+        n_paired += 1
+        task_buckets[pair.task_name].append(pair)
+        if ea.success and eb.success:
+            a_pp_b_pp += 1
+        elif ea.success:
+            a_pp_b_ff += 1
+        elif eb.success:
+            a_ff_b_pp += 1
+        else:
+            a_ff_b_ff += 1
 
-    mcnemar_p = exact_mcnemar_p(a_pp_b_ff, a_ff_b_pp)
+    n_unpaired_a = summary_a.n_total - n_paired
+    n_unpaired_b = summary_b.n_total - n_paired
+    delta_pp = 100 * (a_ff_b_pp - a_pp_b_ff) / n_paired if n_paired else None
+    mcnemar_p = exact_mcnemar_p(a_pp_b_ff, a_ff_b_pp) if n_paired else None
+    gaps: list[str] = []
+    if not n_paired:
+        gaps.append("No unique, scored task + seed pairs.")
+    if n_unpaired_a or n_unpaired_b:
+        gaps.append(f"Excluded episodes A={n_unpaired_a}, B={n_unpaired_b}. Check missing scores, duplicate keys, protocols and clocks.")
+    if run_a.source_path == run_b.source_path:
+        gaps.append("Both inputs refer to the same evaluation source.")
+    # Simultaneous 97.5% Clopper-Pearson bounds on each discordance probability.
+    # Bonferroni coverage is at least 95% for their difference under iid pairs.
+    interval = None
+    if n_paired:
+        from scipy.special import betaincinv
 
-    # Build per-task contingency rows + strata for exact conditional hypergeometric test
+        def bounds(k: int) -> tuple[float, float]:
+            lo = float(betaincinv(k, n_paired-k+1, 0.0125)) if k else 0.0
+            hi = float(betaincinv(k+1, n_paired-k, 0.9875)) if k < n_paired else 1.0
+            return lo, hi
+
+        win, loss = bounds(a_ff_b_pp), bounds(a_pp_b_ff)
+        interval = (100 * (win[0]-loss[1]), 100 * (win[1]-loss[0]))
+
+    # Build per-task contingency rows
     raw_task_rows: list[tuple[str, int, int, int, int, int, float, float, float, float]] = []
-    strata: list[tuple[int, int, int, int]] = []
     for task_name in sorted(task_buckets.keys()):
         tpairs = task_buckets[task_name]
         t_pp = sum(
@@ -241,8 +262,6 @@ def compute_statistical_verdict(
         t_delta = (sr_b - sr_a) * 100.0
         t_p = exact_mcnemar_p(t_pf, t_fp)
         raw_task_rows.append((task_name, len(tpairs), t_pp, t_pf, t_fp, t_ff, sr_a, sr_b, t_delta, t_p))
-        if scored_n > 0:
-            strata.append((t_pp + t_pf, scored_n, t_pp + t_fp, scored_n))
 
     fdr_qs = benjamini_hochberg_fdr([row[9] for row in raw_task_rows])
     per_task = [
@@ -264,7 +283,6 @@ def compute_statistical_verdict(
     # Sort tasks with worst regressions first
     per_task.sort(key=lambda r: (-r.a_pass_b_fail, r.delta_pp, r.task_name))
 
-    strat_p = stratified_conditional_hypergeom_p(strata)
 
     # Duplicate-eval fingerprinting (only meaningful when episodes are actually scored!)
     dup_warning = (
@@ -278,6 +296,8 @@ def compute_statistical_verdict(
 
     if summary_a.n_scored == 0 and summary_b.n_scored == 0:
         verdict_label = "UNSCORED VISUAL DIFF"
+    elif mcnemar_p is None:
+        verdict_label = "INSUFFICIENT EVIDENCE"
     elif dup_warning:
         verdict_label = "IDENTICAL OUTCOMES (CHECK DUPLICATE RUN)"
     elif mcnemar_p < 0.05 and a_pp_b_ff > a_ff_b_pp:
@@ -305,7 +325,9 @@ def compute_statistical_verdict(
         a_fail_b_pass=a_ff_b_pp,
         a_fail_b_fail=a_ff_b_ff,
         mcnemar_exact_p=mcnemar_p,
-        stratified_hypergeom_p=strat_p,
+        overall_delta_pp=overall_delta,
+        paired_ci95_pp=interval,
+        evidence_gaps=gaps,
         verdict_label=verdict_label,
         duplicate_outcome_warning=dup_warning,
         per_task=per_task,

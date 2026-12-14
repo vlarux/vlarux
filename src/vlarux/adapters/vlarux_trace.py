@@ -11,6 +11,7 @@ from vlarux.adapters.base import (
     clean_float_or,
     load_json_tolerant,
     parse_telemetry_float,
+    recorded_seed,
     safe_resolve_under,
 )
 from vlarux.adapters.checkpoint import inspect_checkpoint
@@ -43,6 +44,7 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
     """
     manifest = load_json_tolerant(trace_root / "vlarux_manifest.json")
     manifest_dict = manifest if isinstance(manifest, dict) else {}
+    prediction_only = manifest_dict.get("producer") == "vlarux-tap"
     ep_entries = manifest_dict.get("episodes", [])
     if not isinstance(ep_entries, list):
         ep_entries = []
@@ -64,6 +66,8 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
     episodes: list[EpisodeRecord] = []
     ep_dirs: dict[str, Path] = {}
     warnings: list[str] = []
+    if prediction_only:
+        warnings.append("Tap records predictions per request. Client execution and outcomes are unknown.")
 
     for idx, entry in enumerate(ep_entries):
         if not isinstance(entry, dict):
@@ -76,14 +80,8 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
             continue
         task_name = str(entry.get("task_name") or "default")
         ep_idx = _safe_int(entry.get("episode_index"), idx)
-        raw_seed = entry.get("seed")
-        seed: int | None = None
-        if raw_seed is not None and not isinstance(raw_seed, bool):
-            try:
-                seed = int(raw_seed)
-            except (TypeError, ValueError):
-                seed = None
-        succ = bool(entry["success"]) if entry.get("success") is not None else None
+        seed = recorded_seed(entry.get("seed"))
+        succ = entry["success"] if isinstance(entry.get("success"), bool) else None
         outcome = (
             EpisodeOutcome.SUCCESS
             if succ is True
@@ -165,6 +163,7 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
                 task_name=task_name,
                 episode_index=ep_idx,
                 seed=seed,
+                source_meta={"initial_state_id":entry.get("initial_state_id")},
                 prompt=str(entry["prompt"]) if entry.get("prompt") else None,
                 outcome=outcome,
                 success=succ,
@@ -174,7 +173,7 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
                 fps=fps,
                 duration_s=(num_steps / fps) if fps > 0 else 0.0,
                 cameras=cameras,
-                has_actions=action_dim > 0,
+                has_actions=action_dim > 0 and not prediction_only,
                 has_states=state_dim > 0,
                 has_chunks=has_chunks,
                 has_latency=has_latency,
@@ -212,7 +211,7 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
                 timestamps = [i / ep_fps for i in range(n)]
             if "state" in cols:
                 states = [[parse_telemetry_float(v) for v in row] for row in cols["state"] if row is not None]
-            if "action" in cols:
+            if "action" in cols and not prediction_only:
                 actions = [[parse_telemetry_float(v) for v in row] for row in cols["action"] if row is not None]
             if "reward" in cols:
                 rewards = [clean_float(v) or 0.0 for v in cols["reward"]]
@@ -261,7 +260,7 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
                                 for row in raw_chunk
                                 if isinstance(row, list)
                             ],
-                            executed_steps=max(0, _safe_int(raw_obj.get("executed_steps"), 1)),
+                            executed_steps=(raw_obj["executed_steps"] if not prediction_only and type(raw_obj.get("executed_steps")) is int and 0 <= raw_obj["executed_steps"] <= len(raw_chunk) else None),
                         )
                     )
 
@@ -307,6 +306,7 @@ def load_vlarux_trace(trace_root: Path, label: str, run_id: str) -> tuple[RunRec
         metadata={
             "codec": str(manifest_dict.get("codec") or "openpi_ws"),
             "control_hz": control_hz,
+            "protocol_id": manifest_dict.get("protocol_id"),
         },
     )
     return run, _loader

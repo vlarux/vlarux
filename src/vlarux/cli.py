@@ -7,6 +7,7 @@ import socket
 import threading
 import time
 import webbrowser
+from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
@@ -27,8 +28,18 @@ from vlarux.adapters.checkpoint import inspect_checkpoint
 from vlarux.adapters.detect import load_run_auto
 from vlarux.bundle.exporter import export_static_html_bundle
 from vlarux.demo_gen import generate_builtin_demo
-from vlarux.forensics.engine import _audit_checkpoint_contracts, build_comparison_report
-from vlarux.ir.models import AlertSeverity, ComparisonReport, PairCategory
+from vlarux.forensics.engine import (
+    _audit_checkpoint_contracts,
+    build_comparison_report,
+    checkpoint_gaps,
+)
+from vlarux.ir.models import (
+    AlertSeverity,
+    ComparisonReport,
+    PairCategory,
+    RunStatsSummary,
+    StatisticalVerdict,
+)
 from vlarux.ir.trace_schema import VlaruxChunkLineV1, VlaruxTraceManifestV1
 from vlarux.json_utils import sanitize_json_value
 from vlarux.media.proxy import MediaProxyManager
@@ -51,7 +62,7 @@ class SchemaTargetChoice(StrEnum):
 
 app = typer.Typer(
     name="vlarux",
-    help="Zero-instrumentation visual oscilloscope & paired regression git-diff for closed-loop robot policies.",
+    help="Review robot policy evaluations locally with matched outcomes and replay.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -78,7 +89,7 @@ def _root_options(
         ),
     ] = False,
 ) -> None:
-    """Zero-instrumentation visual oscilloscope & paired regression git-diff for closed-loop robot policies."""
+    """Review robot policy evaluations locally with matched outcomes and replay."""
 
 
 def _fail_cli(msg: str, code: int = 1) -> None:
@@ -96,37 +107,45 @@ def _check_port_available(host: str, port: int) -> None:
             _fail_cli(f"Cannot bind {host}:{port} ({exc}). Pass `--port <other>` to pick another port.")
 
 
-def format_markdown_pr_report(report: ComparisonReport) -> str:
-    """Generate a crisp GitHub-flavored Markdown summary table ready for PRs, Slack, or CI logs."""
+def _rate(run: RunStatsSummary) -> str:
+    if not run.n_scored:
+        return f"Unscored ({run.n_total} episodes)"
+    return (f"{run.n_success}/{run.n_scored} ({run.success_rate:.1%}, Wilson 95% "
+            f"{run.wilson_ci_low:.1%}–{run.wilson_ci_high:.1%})")
+
+
+def _effect(st: StatisticalVerdict) -> str:
+    if st.delta_pp is None or st.paired_ci95_pp is None or st.mcnemar_exact_p is None:
+        return "Unavailable"
+    low, high = st.paired_ci95_pp
+    return (f"{st.delta_pp:+.1f} pp (conservative 95% interval {low:+.1f} to {high:+.1f} pp) "
+            f"· Exact McNemar p={st.mcnemar_exact_p:.4g}")
+
+
+def _summary(report: ComparisonReport) -> list[tuple[str,str]]:
     st = report.stats
-    is_unscored = st.run_a.n_scored == 0 and st.run_b.n_scored == 0
+    status = "INSUFFICIENT EVIDENCE · " if st.evidence_gaps else ""
+    return [
+        ("Run A", _rate(st.run_a)), ("Run B", _rate(st.run_b)),
+        ("Full run delta (descriptive)", f"{st.overall_delta_pp:+.1f} pp" if st.overall_delta_pp is not None else "Unavailable"),
+        ("Scored task + seed pairs", f"{st.n_paired} (excluded A={st.n_unpaired_a}, B={st.n_unpaired_b})"),
+        ("Paired delta", _effect(st)),
+        ("Paired outcomes", f"A✓B✓={st.a_pass_b_pass}  A✓B✗={st.a_pass_b_fail}  A✗B✓={st.a_fail_b_pass}  A✗B✗={st.a_fail_b_fail}"),
+        ("Verdict", status + st.verdict_label if st.verdict_label != "INSUFFICIENT EVIDENCE" else st.verdict_label),
+        ("Review", " ".join(st.evidence_gaps) or "Verify equivalent initial conditions, scoring and independent trials."),
+    ]
+
+
+def format_markdown_pr_report(report: ComparisonReport) -> str:
+    st = report.stats
     lines = [
         f"## vlarux Regression Diff: `{st.run_a.label}` vs `{st.run_b.label}`",
-        "",
-        "| Metric | Value |",
-        "| :--- | :--- |",
+        "", "| Metric | Value |", "| :--- | :--- |",
+        *(f"| **{name}** | {value} |" for name,value in _summary(report)),
     ]
-    if is_unscored:
-        lines.extend(
-            [
-                f"| **Run A (`{st.run_a.label}`)** | Unscored ({st.run_a.n_total} episode(s), `{report.run_a.detected_format.value}`) |",
-                f"| **Run B (`{st.run_b.label}`)** | Unscored ({st.run_b.n_total} episode(s), `{report.run_b.detected_format.value}`) |",
-                f"| **Paired Episodes** | `{st.n_paired}` paired (`{st.n_unpaired_a}` unpaired A, `{st.n_unpaired_b}` unpaired B) |",
-                f"| **Verdict** | **{st.verdict_label}** (`{report.effective_tier.value}`) |",
-            ]
-        )
-    else:
-        lines.extend(
-            [
-                f"| **Run A (`{st.run_a.label}`)** | **{st.run_a.success_rate * 100:.1f}%** ({st.run_a.n_success}/{st.run_a.n_scored}, 95% Wilson CI {st.run_a.wilson_ci_low * 100:.1f}–{st.run_a.wilson_ci_high * 100:.1f}%) |",
-                f"| **Run B (`{st.run_b.label}`)** | **{st.run_b.success_rate * 100:.1f}%** ({st.run_b.n_success}/{st.run_b.n_scored}, 95% Wilson CI {st.run_b.wilson_ci_low * 100:.1f}–{st.run_b.wilson_ci_high * 100:.1f}%) |",
-                f"| **Delta** | **{st.delta_pp:+.1f} pp** (`A✓B✓={st.a_pass_b_pass}`, `A✓B✗={st.a_pass_b_fail}`, `A✗B✓={st.a_fail_b_pass}`, `A✗B✗={st.a_fail_b_fail}`) |",
-                f"| **Exact McNemar / Stratified p** | `p = {st.mcnemar_exact_p:.4g}` / `p_strat = {st.stratified_hypergeom_p:.4g}` |",
-                f"| **Verdict** | **{st.verdict_label}** (`{report.effective_tier.value}`) |",
-            ]
-        )
-
-    regs = [p for p in report.pairs if p.category == PairCategory.REGRESSION]
+    regs = [p for p in report.pairs if p.category == PairCategory.REGRESSION and p.comparison_basis == "task_seed"]
+    if any(p.comparison_basis == "index_only" for p in report.pairs):
+        lines.append("\nIndex-only PASS→FAIL labels are for playback and excluded from inference.")
     if regs:
         lines.extend(
             [
@@ -157,38 +176,7 @@ def format_markdown_pr_report(report: ComparisonReport) -> str:
 
 
 def _print_terminal_report(report: ComparisonReport) -> None:
-    st = report.stats
-    is_unscored = st.run_a.n_scored == 0 and st.run_b.n_scored == 0
-    la_esc = escape(st.run_a.label)
-    lb_esc = escape(st.run_b.label)
-    verdict_esc = escape(st.verdict_label)
-
-    if is_unscored:
-        header_text = (
-            f"[bold cyan]Run A[/bold cyan]: {la_esc} ({report.run_a.detected_format.value})  "
-            f"[dim]Unscored ({st.run_a.n_total} episode(s))[/dim]\n"
-            f"[bold yellow]Run B[/bold yellow]: {lb_esc} ({report.run_b.detected_format.value})  "
-            f"[dim]Unscored ({st.run_b.n_total} episode(s))[/dim]\n"
-            f"Paired: [bold]{st.n_paired}[/bold]  |  "
-            f"Tier: [bold]{report.effective_tier.value}[/bold]  |  Verdict: [bold]{verdict_esc}[/bold]"
-        )
-    else:
-        delta_color = "red" if st.delta_pp < -1.0 else ("green" if st.delta_pp > 1.0 else "yellow")
-        header_text = (
-            f"[bold cyan]Run A[/bold cyan]: {la_esc} ({report.run_a.detected_format.value})  "
-            f"[bold]{st.run_a.success_rate * 100:.1f}%[/bold] "
-            f"[dim]({st.run_a.n_success}/{st.run_a.n_scored}, 95% CI {st.run_a.wilson_ci_low * 100:.1f}–{st.run_a.wilson_ci_high * 100:.1f}%)[/dim]\n"
-            f"[bold yellow]Run B[/bold yellow]: {lb_esc} ({report.run_b.detected_format.value})  "
-            f"[bold]{st.run_b.success_rate * 100:.1f}%[/bold] "
-            f"[dim]({st.run_b.n_success}/{st.run_b.n_scored}, 95% CI {st.run_b.wilson_ci_low * 100:.1f}–{st.run_b.wilson_ci_high * 100:.1f}%)[/dim]\n"
-            f"Delta: [{delta_color}][bold]{st.delta_pp:+.1f} pp[/bold][/{delta_color}]  |  "
-            f"Paired Contingency: [green]A✓B✓={st.a_pass_b_pass}[/green]  "
-            f"[bold red]A✓B✗={st.a_pass_b_fail}[/bold red]  "
-            f"[cyan]A✗B✓={st.a_fail_b_pass}[/cyan]  "
-            f"[dim]A✗B✗={st.a_fail_b_fail}[/dim]\n"
-            f"Exact McNemar p={st.mcnemar_exact_p:.4g}  |  Stratified Hypergeom p={st.stratified_hypergeom_p:.4g}  |  "
-            f"Tier: [bold]{report.effective_tier.value}[/bold]  |  Verdict: [bold]{verdict_esc}[/bold]"
-        )
+    header_text = "\n".join(f"[bold]{name}[/bold]  {escape(value)}" for name,value in _summary(report))
     console.print(Panel(header_text, title=f"vlarux v{__version__} · Paired Regression Triage", border_style="cyan"))
 
     regressions = [p for p in report.pairs if p.category == PairCategory.REGRESSION]
@@ -209,6 +197,8 @@ def _print_terminal_report(report: ComparisonReport) -> None:
                 PairCategory.BOTH_PASS: "[dim]PASS→PASS[/dim]",
                 PairCategory.PARTIAL: "[dim]UNSCORED[/dim]",
             }[p.category]
+            if p.comparison_basis != "task_seed":
+                cat_str += f" ({p.comparison_basis})"
             div_str = f"f{p.first_divergence_frame} ({p.divergence_source[:3]})" if p.first_divergence_frame is not None else "—"
             dof_str = (
                 f"{escape(p.top_divergent_dofs[0].name)} (Δ={p.top_divergent_dofs[0].max_abs_delta:.3f})"
@@ -232,7 +222,11 @@ def _print_terminal_report(report: ComparisonReport) -> None:
     crit_or_warn = [a for a in all_alerts if a.severity in (AlertSeverity.CRITICAL, AlertSeverity.WARNING)]
     if crit_or_warn:
         console.print(f"\n[bold]Top Forensic Alerts ({len(crit_or_warn)} total):[/bold]")
-        for a in crit_or_warn[:6]:
+        seen: set[str] = set()
+        for a in sorted(crit_or_warn, key=lambda item: item.severity != AlertSeverity.CRITICAL):
+            if a.title in seen or len(seen) >= 12:
+                continue
+            seen.add(a.title)
             tag = "[bold red]CRIT[/bold red]" if a.severity == AlertSeverity.CRITICAL else "[yellow]WARN[/yellow]"
             loc = f" @ f{a.frame_index}" if a.frame_index is not None else ""
             # Escape literal brackets so Rich never strips `[visual]` or `[1]` as markup tags!
@@ -243,13 +237,16 @@ def _print_terminal_report(report: ComparisonReport) -> None:
 
 def _evaluate_ci_gate(report: ComparisonReport, max_regression_pp: float, fail_on_critical: bool) -> list[str]:
     reasons: list[str] = []
-    if report.stats.delta_pp < -abs(max_regression_pp):
+    st = report.stats
+    if st.delta_pp is None or st.mcnemar_exact_p is None:
+        return st.evidence_gaps or ["No paired evidence"]
+    if 100 * (st.a_pass_b_fail - st.a_fail_b_pass) > Decimal(str(abs(max_regression_pp))) * st.n_paired:
         reasons.append(
-            f"Success rate regressed by {report.stats.delta_pp:+.1f}pp (exceeds max allowed -{abs(max_regression_pp):.1f}pp)."
+            f"Success rate regressed by {st.delta_pp:+.1f}pp (exceeds max allowed -{abs(max_regression_pp):.1f}pp)."
         )
-    if report.stats.mcnemar_exact_p < 0.05 and report.stats.a_pass_b_fail > report.stats.a_fail_b_pass:
+    if st.mcnemar_exact_p < 0.05 and report.stats.a_pass_b_fail > report.stats.a_fail_b_pass:
         reasons.append(
-            f"Statistically significant paired regression (exact McNemar p={report.stats.mcnemar_exact_p:.4g} < 0.05, "
+            f"Statistically significant paired regression (exact McNemar p={st.mcnemar_exact_p:.4g} < 0.05, "
             f"A✓B✗={report.stats.a_pass_b_fail} > A✗B✓={report.stats.a_fail_b_pass})."
         )
     if fail_on_critical:
@@ -277,13 +274,13 @@ def cmd_diff(
     nvenc: Annotated[bool, typer.Option("--nvenc", help="Use NVIDIA h264_nvenc for bulk proxy transcoding")] = False,
     no_open: Annotated[bool, typer.Option("--no-open", help="Do not automatically open browser tab")] = False,
     summary_only: Annotated[bool, typer.Option("--summary-only", help="Print terminal regression report and exit without starting server")] = False,
-    ci_gate: Annotated[bool, typer.Option("--ci-gate", help="CI mode: print report and exit code 2 on regression or critical forensic alert")] = False,
+    ci_gate: Annotated[bool, typer.Option("--ci-gate", help="Exit 2 on regression or critical alert, 3 for insufficient evidence")] = False,
     max_regression_pp: Annotated[float, typer.Option("--max-regression-pp", help="Max tolerated SR drop in pp for --ci-gate")] = 5.0,
     fail_on_critical: Annotated[bool, typer.Option("--fail-on-critical/--no-fail-on-critical", help="Fail --ci-gate on CRITICAL alerts")] = True,
     json_out: Annotated[Path | None, typer.Option("--json-out", help="Optional path to save full comparison JSON")] = None,
     md_out: Annotated[Path | None, typer.Option("--md-out", help="Optional path to save GitHub Markdown PR summary")] = None,
 ) -> None:
-    """Compare Run A vs Run B with paired stats, inline runtime forensics, and 60fps browser oscilloscope."""
+    """Compare Run A vs Run B with paired stats, inline runtime forensics, and local browser replay."""
     t0 = time.perf_counter()
     try:
         loaded_a = load_run_auto(run_a, run_id="run_a", label=label_a, checkpoint_path=ckpt_a)
@@ -322,13 +319,18 @@ def cmd_diff(
             return
 
     if ci_gate:
+        if not math.isfinite(max_regression_pp) or not 0 <= max_regression_pp <= 100:
+            _fail_cli("--max-regression-pp must be a finite percentage from 0 to 100.")
+        if report.stats.evidence_gaps:
+            console.print("[bold yellow]INSUFFICIENT EVIDENCE · CI review required[/bold yellow]")
+            raise typer.Exit(code=3)
         failures = _evaluate_ci_gate(report, max_regression_pp=max_regression_pp, fail_on_critical=fail_on_critical)
         if failures:
             console.print("\n[bold red]CI GATE FAILED:[/bold red]")
             for r in failures:
                 console.print(f"  • {escape(r)}")
             raise typer.Exit(code=2)
-        console.print("\n[bold green]CI GATE PASSED.[/bold green]")
+        console.print("\n[bold green]CI thresholds met for matched outcomes. Review before deployment.[/bold green]")
         return
 
     if summary_only:
@@ -479,7 +481,7 @@ def cmd_probe(
     api_key: Annotated[str | None, typer.Option("--api-key", help="Optional OpenPI Api-Key header")] = None,
     save_preview: Annotated[Path | None, typer.Option("--save-preview", help="Optional path to save 2x2 contact-sheet PNG")] = None,
 ) -> None:
-    """5-second zero-torch live policy server pre-flight canary (vision bypass, RGB/BGR, 180° flip, latency)."""
+    """Live server diagnostics (vision bypass, RGB/BGR, 180° flip, latency)."""
     try:
         parse_uri(target)
     except (WebSocketException, ValueError) as exc:
@@ -713,7 +715,7 @@ def cmd_ckpt_diff(
     ckpt_b: Annotated[Path, typer.Argument(help="Candidate checkpoint directory to audit against Checkpoint A")],
     label_a: Annotated[str, typer.Option("--label-a", help="Display label for Checkpoint A")] = "Checkpoint A",
     label_b: Annotated[str, typer.Option("--label-b", help="Display label for Checkpoint B")] = "Checkpoint B",
-    ci_gate: Annotated[bool, typer.Option("--ci-gate", help="Exit with code 2 if any CRITICAL contract drift is detected")] = False,
+    ci_gate: Annotated[bool, typer.Option("--ci-gate", help="Exit 2 for critical drift, 3 for incomplete evidence")] = False,
     json_output: Annotated[bool, typer.Option("--json", help="Emit full machine-readable JSON contract diff")] = False,
 ) -> None:
     """Zero-torch (~1ms) pre-rollout checkpoint contract & `norm_stats` diff (LeRobot / OpenPI / GR00T)."""
@@ -728,6 +730,7 @@ def cmd_ckpt_diff(
         ca = inspect_checkpoint(ckpt_a)
         cb = inspect_checkpoint(ckpt_b)
         alerts = _audit_checkpoint_contracts(ca, cb)
+        gaps = checkpoint_gaps(ca, cb)
     except (OSError, ValueError, TypeError, RuntimeError) as exc:
         _fail_cli(str(exc))
         return
@@ -744,6 +747,7 @@ def cmd_ckpt_diff(
             "checkpoint_b": cb.model_dump(mode="json"),
             "alerts": [a.model_dump(mode="json") for a in alerts],
             "critical_count": len(crits),
+            "evidence_gaps": gaps,
         }
         typer.echo(json.dumps(sanitize_json_value(payload), indent=2, allow_nan=False))
     else:
@@ -783,11 +787,15 @@ def cmd_ckpt_diff(
                 console.print(f"  {tag} {escape(a.title)} — {escape(a.detail)}")
                 if a.remediation:
                     console.print(f"       [cyan]Fix:[/cyan] {escape(a.remediation)}")
-        else:
-            console.print("\n[bold green]No checkpoint contract or norm_stats drift detected.[/bold green]")
+        if gaps:
+            console.print("[yellow]INSUFFICIENT EVIDENCE: " + escape(" ".join(gaps)) + "[/yellow]")
+        elif not alerts:
+            console.print("[green]No drift detected in comparable fields.[/green]")
 
     if ci_gate and crits:
         raise typer.Exit(code=2)
+    if ci_gate and gaps:
+        raise typer.Exit(code=3)
 
 
 @app.command("demo")
@@ -803,7 +811,7 @@ def cmd_demo(
     bundle_out: Annotated[Path | None, typer.Option("--bundle-out", help="Optional path to export offline single-file HTML demo")] = None,
     force: Annotated[bool, typer.Option("--force", help="Regenerate demo assets even if cached")] = False,
 ) -> None:
-    """Zero-download 3-second interactive demo: synthesizes dual-cam Tier-1 `.vlarux` runs and launches the oscilloscope."""
+    """Local simulation demo: synthesizes dual-cam Tier-1 `.vlarux` runs and launches the oscilloscope."""
     target_dir = demo_dir if demo_dir is not None else (Path.home() / ".cache" / "vlarux" / "demo_v1")
     t0 = time.perf_counter()
     try:

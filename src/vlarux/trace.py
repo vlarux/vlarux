@@ -380,7 +380,7 @@ class EpisodeRecorder:
         state: Sequence[float] | np.ndarray | None = None,
         images: Mapping[str, np.ndarray] | None = None,
         chunk: Sequence[Sequence[float]] | np.ndarray | None = None,
-        executed_steps: int = 1,
+        executed_steps: int | None = None,
         reward: float | None = None,
         done: bool = False,
         timestamp_s: float | None = None,
@@ -455,7 +455,7 @@ class EpisodeRecorder:
 
             chunk_line: str | None = None
             if chunk is not None:
-                exec_n = _validate_nonneg_int(executed_steps, "executed_steps")
+                exec_n = None if executed_steps is None else _validate_nonneg_int(executed_steps, "executed_steps")
                 mat = _to_2d_float_matrix(chunk)
                 if next_expected_action_dim is None:
                     next_expected_action_dim = len(mat[0])

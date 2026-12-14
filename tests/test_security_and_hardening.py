@@ -301,17 +301,20 @@ def test_stats_large_n_mcnemar_and_unpaired_verdict_and_unscored_dup() -> None:
         EpisodeRecord(episode_uid=f"b::u{j}", pair_key=f"t::u{j}", episode_index=100 + j, outcome=EpisodeOutcome.FAIL, success=False)
         for j in range(50)
     ]
+    for episode in eps_a2 + eps_b2:
+        episode.seed = episode.episode_index
     pairs2 = [
-        EpisodePairSummary(pair_id=f"pp{i}", pair_key=f"t::p{i}", task_name="t", episode_index=i, category=PairCategory.BOTH_PASS, episode_a=eps_a2[i], episode_b=eps_b2[i])
+        EpisodePairSummary(comparison_basis="task_seed", pair_id=f"pp{i}", pair_key=f"t::p{i}", task_name="t", episode_index=i, category=PairCategory.BOTH_PASS, episode_a=eps_a2[i], episode_b=eps_b2[i])
         for i in range(10)
     ] + [
-        EpisodePairSummary(pair_id=f"fp{i}", pair_key=f"t::f{i}", task_name="t", episode_index=20 + i, category=PairCategory.IMPROVEMENT, episode_a=eps_a2[10 + i], episode_b=eps_b2[10 + i])
+        EpisodePairSummary(comparison_basis="task_seed", pair_id=f"fp{i}", pair_key=f"t::f{i}", task_name="t", episode_index=20 + i, category=PairCategory.IMPROVEMENT, episode_a=eps_a2[10 + i], episode_b=eps_b2[10 + i])
         for i in range(10)
     ]
     ra = RunRecord(run_id="a", label="A", source_path="a", detected_format=RunFormat.MP4_FOLDER, tier=IngestionTier.TIER_0A_VIDEO, episodes=eps_a2)
     rb = RunRecord(run_id="b", label="B", source_path="b", detected_format=RunFormat.MP4_FOLDER, tier=IngestionTier.TIER_0A_VIDEO, episodes=eps_b2)
     verdict = compute_statistical_verdict(ra, rb, pairs2)
-    assert verdict.delta_pp < 0  # overall unpaired delta is negative (20/70 < 10/20)
+    assert verdict.delta_pp == 50
+    assert verdict.overall_delta_pp < 0  # overall unpaired delta is negative (20/70 < 10/20)
     assert verdict.a_fail_b_pass == 10 and verdict.a_pass_b_fail == 0
     assert verdict.verdict_label == "SIGNIFICANT IMPROVEMENT"
 
@@ -323,7 +326,7 @@ def test_stats_large_n_mcnemar_and_unpaired_verdict_and_unscored_dup() -> None:
     v_unscored = compute_statistical_verdict(
         ru_a,
         ru_b,
-        [EpisodePairSummary(pair_id="p0", pair_key="t::ep0", task_name="t", episode_index=0, category=PairCategory.PARTIAL, episode_a=unscored_a[0], episode_b=unscored_b[0])],
+        [EpisodePairSummary(comparison_basis="task_seed", pair_id="p0", pair_key="t::ep0", task_name="t", episode_index=0, category=PairCategory.PARTIAL, episode_a=unscored_a[0], episode_b=unscored_b[0])],
     )
     assert v_unscored.duplicate_outcome_warning is False
     assert v_unscored.verdict_label == "UNSCORED VISUAL DIFF"
@@ -449,7 +452,7 @@ def test_adapters_hardening_and_edge_cases(tmp_path: Path) -> None:
         ],
     )
     ratio, _ = _compute_chunk_seam_metrics(tel_neg, "B", "p0")
-    assert ratio is not None
+    assert ratio is None  # invalid counts provide no seam evidence
 
     ck_openpi = CheckpointContract(
         path="a",
@@ -650,8 +653,8 @@ def test_r2_stats_none_bool_cmh_media_overflow_range416_and_bundle_caps(tmp_path
         EpisodeRecord(episode_uid="b::1", pair_key="t::ep0000", task_name="t", episode_index=0, outcome=EpisodeOutcome.UNKNOWN, success=None, num_steps=10),
     ]
     pairs = [
-        EpisodePairSummary(pair_id="p0", pair_key="t::ep0000", task_name="t", episode_index=0, category=PairCategory.BOTH_PASS, episode_a=ea[0], episode_b=eb[0]),
-        EpisodePairSummary(pair_id="p1", pair_key="t::ep0000", task_name="t", episode_index=0, category=PairCategory.PARTIAL, episode_a=ea[1], episode_b=eb[1]),
+        EpisodePairSummary(comparison_basis="task_seed", pair_id="p0", pair_key="t::ep0000", task_name="t", episode_index=0, category=PairCategory.BOTH_PASS, episode_a=ea[0], episode_b=eb[0]),
+        EpisodePairSummary(comparison_basis="task_seed", pair_id="p1", pair_key="t::ep0000", task_name="t", episode_index=0, category=PairCategory.PARTIAL, episode_a=ea[1], episode_b=eb[1]),
     ]
     ra = RunRecord(run_id="a", label="A", source_path="a", detected_format=RunFormat.MP4_FOLDER, tier=IngestionTier.TIER_0A_VIDEO, episodes=ea)
     rb = RunRecord(run_id="b", label="B", source_path="b", detected_format=RunFormat.MP4_FOLDER, tier=IngestionTier.TIER_0A_VIDEO, episodes=eb)

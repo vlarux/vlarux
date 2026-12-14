@@ -90,14 +90,8 @@ void main() {
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
-interface FluidRibbonHeroProps {
-  onTelemetry?: (deg: number, frame: number) => void;
-}
-
-export const FluidRibbonHero: React.FC<FluidRibbonHeroProps> = ({ onTelemetry }) => {
+export const FluidRibbonHero: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const telRef = useRef(onTelemetry);
-  telRef.current = onTelemetry;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -177,7 +171,6 @@ export const FluidRibbonHero: React.FC<FluidRibbonHeroProps> = ({ onTelemetry })
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
-    let lastTick = 0;
     const t0 = performance.now();
 
     const drawFrame = (now: number) => {
@@ -197,13 +190,6 @@ export const FluidRibbonHero: React.FC<FluidRibbonHeroProps> = ({ onTelemetry })
       gl.uniform1f(uReady, ready);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      if (!reduceMotion && now - lastTick > 160) {
-        lastTick = now;
-        const phase = (t * 0.24 + scrollP * 0.35) % 1;
-        const deg = Math.round(14 + Math.abs(Math.sin(t * 0.9)) * 12);
-        const frame = Math.round(phase * 95);
-        telRef.current?.(deg, frame);
-      }
     };
 
     const img = new Image();

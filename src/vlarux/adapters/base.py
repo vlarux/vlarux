@@ -148,3 +148,12 @@ def is_semantic_channel_name(name: str) -> bool:
     if not low:
         return False
     return not bool(re.fullmatch(r"(?:motor|dim|ch|channel|action|state|dof)[_-]?\d+", low))
+
+
+def recorded_seed(value: object) -> int | None:
+    """Do not truncate floats or silently convert booleans to random seeds."""
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def recorded_success(value: object) -> bool | None:
+    return value if isinstance(value, bool) else None

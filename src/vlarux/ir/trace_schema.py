@@ -70,8 +70,8 @@ class VlaruxChunkLineV1(_VlaBaseModel):
     chunk: list[list[FiniteFloat | None]] = Field(
         description="Full predicted action chunk matrix of shape [H, A] (non-finite values serialized as null)."
     )
-    executed_steps: int = Field(
-        default=1,
+    executed_steps: int | None = Field(
+        default=None,
         ge=0,
-        description="Number of open-loop steps executed from this chunk before the next replanning call (`n_action_steps`).",
+        description="Null when unobserved. Number of open-loop steps executed from this chunk before the next replanning call (`n_action_steps`).",
     )

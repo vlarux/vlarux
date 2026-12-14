@@ -38,3 +38,6 @@ site/qa/
 site/.env*
 !site/.env.example
 .playwright-mcp/
+
+# Account recovery secrets never belong in a checkout
+PyPI-Recovery-Codes-*.txt

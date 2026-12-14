@@ -37,7 +37,7 @@ export interface ActionChunkRecord {
   step_index: number;
   timestamp_s: number;
   chunk: number[][];
-  executed_steps: number;
+  executed_steps: number | null;
   seam_l2_jump: number | null;
 }
 
@@ -171,6 +171,7 @@ export interface EpisodePairSummary {
   episode_index: number;
   seed: number | null;
   seed_matched: boolean;
+  comparison_basis: "task_seed" | "index_only" | "conflict" | "unmatched";
   category: PairCategory;
   episode_a: EpisodeRecord | null;
   episode_b: EpisodeRecord | null;
@@ -221,7 +222,10 @@ export interface TaskStatRow {
 export interface StatisticalVerdict {
   run_a: RunStatsSummary;
   run_b: RunStatsSummary;
-  delta_pp: number;
+  delta_pp: number | null;
+  overall_delta_pp: number | null;
+  evidence_gaps: string[];
+  paired_ci95_pp: [number, number] | null;
   n_paired: number;
   n_unpaired_a: number;
   n_unpaired_b: number;
@@ -229,8 +233,7 @@ export interface StatisticalVerdict {
   a_pass_b_fail: number;
   a_fail_b_pass: number;
   a_fail_b_fail: number;
-  mcnemar_exact_p: number;
-  stratified_hypergeom_p: number;
+  mcnemar_exact_p: number | null;
   verdict_label: string;
   duplicate_outcome_warning: boolean;
   per_task: TaskStatRow[];

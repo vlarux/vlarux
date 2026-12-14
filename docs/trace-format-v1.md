@@ -1,10 +1,6 @@
 # `.vlarux` Open Closed-Loop Trace Format Specification (v1.0)
 
-`vlarux` supports zero-instrumentation ingestion of existing robotics formats (bare MP4s, LeRobot `v3.0`/`v2.1`, AllenAI SQLite, `inspect-robots` EvalLogs). When you want **Tier-1 forensic fidelity** — full `[H, A]` predicted Action Chunk Whiskers plus per-step inference & wire-overhead Latency Waterfalls — `.vlarux` v1.0 provides a minimal, language-agnostic, self-contained directory format.
-
-A `.vlarux` trace bundle can be produced either transparently by `vlarux tap` (zero changes to policy or eval code) or directly by any simulator, robot controller, or custom eval script in ~25 lines of pure Python (no `torch`, no `vlarux` runtime dependency required).
-
----
+This is the project's directory format for local policy evaluation records. Use the Python recorder or write equivalent files. A proxy can record predictions and timing without observing which actions a controller executed.
 
 ## 1. Directory Layout
 
@@ -24,6 +20,8 @@ All paths inside `vlarux_manifest.json` **must be relative** and resolve strictl
 ---
 
 ## 2. `vlarux_manifest.json` Schema
+
+Optionally include a run-level `protocol_id` and episode-level `initial_state_id`. Preserve stable identifiers, units and clock origins across runs.
 
 Export the authoritative JSON Schema at any time via:
 
@@ -100,12 +98,12 @@ Apache Parquet table with one row per executed control step `t ∈ [0, T-1]`. Al
 Newline-delimited JSON (`UTF-8`), one line per policy inference call that returns an action chunk matrix of shape `[H, A]`:
 
 ```json
-{"step_index": 0, "timestamp_s": 0.0, "executed_steps": 8, "chunk": [[0.12, -0.34, 0.51], [0.14, -0.31, 0.50], [0.16, -0.28, 0.49]]}
-{"step_index": 8, "timestamp_s": 0.4, "executed_steps": 8, "chunk": [[0.22, -0.25, 0.44], [0.24, -0.22, 0.42], [0.26, -0.19, 0.41]]}
+{"step_index": 0, "timestamp_s": 0.0, "executed_steps": 2, "chunk": [[0.12, -0.34, 0.51], [0.14, -0.31, 0.50], [0.16, -0.28, 0.49]]}
+{"step_index": 2, "timestamp_s": 0.1, "executed_steps": null, "chunk": [[0.22, -0.25, 0.44], [0.24, -0.22, 0.42], [0.26, -0.19, 0.41]]}
 ```
 
 - `chunk[k][d]` is the policy's prediction for relative step `step_index + k` on action channel `d`.
-- `executed_steps` (`n_action_steps`) is how many steps were actually executed before the next chunk replaced it. When `executed_steps < H`, `vlarux` computes the exact **Overlap-4 Replanning Seam Ratio** between the abandoned suffix of chunk `i` and the fresh prefix of chunk `i+1`.
+- `executed_steps` is the number of actions the client actually executed. Use `null` when unknown. Prediction length and configured steps cannot establish this value. Seam checks require valid counts.
 
 Export the chunk line JSON Schema via `vlarux schema --target chunk`.
 

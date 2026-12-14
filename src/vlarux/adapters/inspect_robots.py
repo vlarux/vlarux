@@ -212,7 +212,7 @@ def load_inspect_robots_log(path: Path, label: str, run_id: str) -> tuple[RunRec
                                         step_index=t_step,
                                         timestamp_s=round(t_step / max(fps, 1.0), 4),
                                         chunk=chunk_mat,
-                                        executed_steps=1,
+                                        executed_steps=None,
                                     )
                                 )
                             lat_s = clean_float(obj.get("latency_s"))
@@ -229,19 +229,13 @@ def load_inspect_robots_log(path: Path, label: str, run_id: str) -> tuple[RunRec
                                         server_infer_ms=round(inf_ms, 3) if inf_ms is not None else None,
                                     )
                                 )
-            # Derive executed_steps between consecutive chunk timestamps
-            for ci in range(len(chunks) - 1):
-                delta_t = chunks[ci + 1].step_index - chunks[ci].step_index
-                if delta_t > 0:
-                    chunks[ci].executed_steps = delta_t
-
             if chunks:
                 any_chunks = True
-                if not actions:
-                    # Synthesize executed actions from chunk steps if action sidecar wasn't stored
-                    for ch in chunks:
-                        for row_v in ch.chunk[: ch.executed_steps]:
-                            actions.append(row_v)
+                if actions:
+                    for current, following in zip(chunks, chunks[1:], strict=False):
+                        count = following.step_index - current.step_index
+                        if 0 < count <= len(current.chunk) and following.step_index < len(actions):
+                            current.executed_steps = count
 
             # 3. Look for rendered sibling MP4 videos (created by `inspect-robots video`), regex-escaped
             cameras: list[CameraSource] = []

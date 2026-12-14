@@ -110,8 +110,7 @@ def _detect_first_divergence_index(curve: list[float], min_sustain: int = 3) -> 
                 return (idx - min_sustain + 1, peak)
         else:
             sustain = 0
-    # Fallback to peak frame if transient spike
-    return (int(np.argmax(arr)), peak)
+    return (None, peak)
 
 
 def _compute_chunk_seam_metrics(
@@ -133,7 +132,9 @@ def _compute_chunk_seam_metrics(
                 within_steps.extend(float(x) for x in step_deltas.tolist() if math.isfinite(x))
             if idx + 1 < len(tel.chunks):
                 nxt = _to_2d_float_array(tel.chunks[idx + 1].chunk)
-                es = max(0, int(tel.chunks[idx].executed_steps))
+                es = tel.chunks[idx].executed_steps
+                if es is None or es <= 0 or es > len(ch):
+                    continue
                 if (
                     ch.ndim == 2
                     and nxt.ndim == 2
@@ -280,10 +281,9 @@ def _check_actuator_health(
                     alert_id=f"{pair_id}::sat_{side}",
                     severity=AlertSeverity.WARNING,
                     category=AlertCategory.ACTUATOR,
-                    title=f"Run {side} Heavy Action Saturation ({sat_frac * 100:.0f}% at ±1.0)",
+                    title=f"Run {side} large action values ({sat_frac * 100:.0f}% at |x| ≥ 0.995)",
                     detail=(
-                        f"{sat_frac * 100:.1f}% of action entries sit on ±1.0 clipping bounds. "
-                        "Strongly indicates `norm_stats` scale drift or `q01/q99` vs `min/max` mismatch."
+                        "Confirm normalized units before interpreting this as clipping. Physical angles can exceed one radian."
                     ),
                     episode_pair_id=pair_id,
                     frame_index=int(np.argmax(np.mean(np.abs(act) >= 0.995, axis=1))),
@@ -341,6 +341,29 @@ _BOOKKEEPING_STAT_KEYS = frozenset(
 )
 
 
+def checkpoint_gaps(a: CheckpointContract, b: CheckpointContract) -> list[str]:
+    """Only comparable normalization vectors can support a normalization gate."""
+    gaps: list[str] = []
+    aliases = {"actions": "action", "observation.state": "state"}
+    left, right = [
+        {aliases.get(key,key): v for key,v in ck.norm_stats.items() if key not in _BOOKKEEPING_STAT_KEYS}
+        for ck in (a,b)
+    ]
+    if not left or not right or left.keys() != right.keys():
+        gaps.append("Missing or unmatched normalization features.")
+    if not any("action" in k.lower() for k in left.keys() & right.keys()):
+        gaps.append("No shared action statistics.")
+    for key in sorted(left.keys() & right.keys()):
+        x,y = left[key],right[key]
+        if not x.mean or len({len(x.mean), len(x.std), len(y.mean), len(y.std)}) != 1:
+            gaps.append(f"{key} needs equal-length means and standard deviations.")
+        elif not all(math.isfinite(n) for n in x.mean+x.std+y.mean+y.std) or min(x.std+y.std) < 0:
+            gaps.append(f"{key} contains invalid statistics.")
+    if a.warnings or b.warnings:
+        gaps.append("Checkpoint parsing was incomplete. See inspector warnings.")
+    return gaps
+
+
 def _audit_checkpoint_contracts(
     ckpt_a: CheckpointContract | None,
     ckpt_b: CheckpointContract | None,
@@ -350,23 +373,14 @@ def _audit_checkpoint_contracts(
     for side, ck in (("A", ckpt_a), ("B", ckpt_b)):
         if ck is None:
             continue
-        if ck.chunk_size and ck.n_action_steps and ck.n_action_steps >= ck.chunk_size and ck.chunk_size >= 8:
-            alerts.append(
-                ForensicAlert(
-                    alert_id=f"run::open_loop_chunk_{side}",
-                    severity=AlertSeverity.WARNING,
-                    category=AlertCategory.CONTRACT,
-                    title=f"Run {side} `n_action_steps == {ck.horizon_field_name or 'chunk_size'}` ({ck.n_action_steps})",
-                    detail=(
-                        f"Executing full predicted chunk ({ck.n_action_steps}/{ck.chunk_size}) open-loop "
-                        "causes known -20pp to -55pp LIBERO/real-robot cliffs (lerobot#4614, vla-eval#169)."
-                    ),
-                    run_side=side,  # type: ignore[arg-type]
-                    metric_value=float(ck.n_action_steps),
-                    threshold_value=float(ck.chunk_size),
-                    remediation="Test lower `n_action_steps` (e.g. 1–16) or enable temporal ensembling / RTC.",
-                )
-            )
+        if ck.chunk_size and ck.n_action_steps and ck.n_action_steps > ck.chunk_size:
+            alerts.append(ForensicAlert(
+                alert_id=f"run::execution_horizon_{side}",
+                severity=AlertSeverity.WARNING, category=AlertCategory.CONTRACT,
+                title=f"Run {side} requests more steps than predicted",
+                detail=f"Configured steps {ck.n_action_steps}, horizon {ck.chunk_size}. Check runtime overrides.",
+                run_side=side,  # type: ignore[arg-type]
+            ))
         for fk, ns in ck.norm_stats.items():
             if fk in _BOOKKEEPING_STAT_KEYS:
                 continue
@@ -430,10 +444,10 @@ def _audit_checkpoint_contracts(
                         remediation="Align unnormalization mode between training checkpoint and eval harness.",
                     )
                 )
-            if nsa.mean and nsb.mean and len(nsa.mean) == len(nsb.mean):
+            if nsa.mean and len(nsa.mean) == len(nsb.mean) == len(nsa.std):
                 ma = np.asarray(nsa.mean, dtype=np.float64)
                 mb = np.asarray(nsb.mean, dtype=np.float64)
-                sa = np.asarray(nsa.std, dtype=np.float64) if len(nsa.std) == len(ma) else np.ones_like(ma)
+                sa = np.asarray(nsa.std, dtype=np.float64)
                 with np.errstate(over="ignore", invalid="ignore"):
                     z_drift = np.abs(mb - ma) / np.maximum(np.abs(sa), 1e-3)
                 max_z = float(np.max(z_drift))
@@ -492,35 +506,57 @@ def _pair_episodes(
     """Pair episodes across Run A & B by `pair_key` without silently dropping duplicate keys."""
     buckets_a: dict[str, list[EpisodeRecord]] = defaultdict(list)
     buckets_b: dict[str, list[EpisodeRecord]] = defaultdict(list)
-    for ep in eps_a:
-        buckets_a[ep.pair_key].append(ep)
-    for ep in eps_b:
-        buckets_b[ep.pair_key].append(ep)
-    common_keys = set(buckets_a.keys()) & set(buckets_b.keys())
-
+    for episodes, buckets in ((eps_a, buckets_a), (eps_b, buckets_b)):
+        for ep in episodes:
+            key = ep.pair_key if ep.seed is None else f"{ep.task_name}::seed{ep.seed}"
+            buckets[key].append(ep)
     paired: list[tuple[str, EpisodeRecord | None, EpisodeRecord | None, bool]] = []
-    if common_keys:
-        all_keys = sorted(set(buckets_a.keys()) | set(buckets_b.keys()))
-        for k in all_keys:
-            la = buckets_a.get(k, [])
-            lb = buckets_b.get(k, [])
-            count = max(len(la), len(lb))
-            for occ in range(count):
-                ea = la[occ] if occ < len(la) else None
-                eb = lb[occ] if occ < len(lb) else None
-                pkey = k if count == 1 else f"{k}#{occ}"
-                seed_match = bool(ea and eb and ea.seed is not None and ea.seed == eb.seed)
-                paired.append((pkey, ea, eb, seed_match))
-        return paired
-
-    # Fallback: match by sequence index (e.g. comparing two arbitrary MP4 files `good.mp4` vs `bad.mp4`)
-    max_n = max(len(eps_a), len(eps_b))
-    for i in range(max_n):
-        ea = eps_a[i] if i < len(eps_a) else None
-        eb = eps_b[i] if i < len(eps_b) else None
-        k = f"pair::ep{i:04d}"
-        paired.append((k, ea, eb, False))
+    if (not buckets_a.keys() & buckets_b.keys() and len(eps_a) == len(eps_b) == 1
+            and eps_a[0].seed is None and eps_b[0].seed is None
+            and eps_a[0].success is None and eps_b[0].success is None):
+        # A manual side-by-side preview is never evidence of a paired outcome.
+        return [("preview", eps_a[0], eps_b[0], False)]
+    for key in sorted(buckets_a.keys() | buckets_b.keys()):
+        left, right = buckets_a[key], buckets_b[key]
+        if len(left) == len(right) == 1:
+            a, b = left[0], right[0]
+            if (a.task_name, a.task_id, a.seed) == (b.task_name, b.task_id, b.seed):
+                paired.append((key, a, b, a.seed is not None and a.task_name.strip() not in {"", "default"}))
+                continue
+        # Ambiguous duplicates, mismatched identifiers and missing entries stay separate.
+        for i, ep in enumerate(left):
+            paired.append((f"{key}#A{i}", ep, None, False))
+        for i, ep in enumerate(right):
+            paired.append((f"{key}#B{i}", None, ep, False))
     return paired
+
+
+def _clock_matches(a: EpisodeTelemetry, b: EpisodeTelemetry) -> bool:
+    if not a.timestamps and not b.timestamps:
+        return True
+    n = min(len(a.timestamps), len(b.timestamps))
+    if not n or len(a.timestamps) != len(a.actions or a.states) or len(b.timestamps) != len(b.actions or b.states):
+        return False
+    x, y = np.asarray(a.timestamps[:n]), np.asarray(b.timestamps[:n])
+    return bool(np.isfinite(x).all() and np.isfinite(y).all()
+                and np.all(np.diff(x) > 0) and np.all(np.diff(y) > 0)
+                and np.allclose(x, y, rtol=0, atol=0.0001))
+
+
+def _execution_notice(tel: EpisodeTelemetry, ck: CheckpointContract | None, side: str, pair_id: str) -> list[ForensicAlert]:
+    if not ck or not ck.n_action_steps:
+        return []
+    for chunk in tel.chunks[:-1]:  # The final chunk may end early with the episode.
+        actual = chunk.executed_steps
+        if actual is not None and actual != ck.n_action_steps:
+            return [ForensicAlert(
+                alert_id=f"{pair_id}::cadence_{side}", episode_pair_id=pair_id,
+                severity=AlertSeverity.WARNING, category=AlertCategory.CONTRACT,
+                title=f"Run {side} configured {ck.n_action_steps} steps, recorded {actual}",
+                detail="Check the client replan interval and any runtime overrides.",
+                frame_index=chunk.step_index, run_side=side,  # type: ignore[arg-type]
+            )]
+    return []
 
 
 def _classify_pair(ea: EpisodeRecord | None, eb: EpisodeRecord | None) -> PairCategory:
@@ -624,6 +660,17 @@ def build_comparison_report(
         alerts.extend(_check_actuator_health(tel_a, "A", pair_id))
         alerts.extend(_check_actuator_health(tel_b, "B", pair_id))
 
+        alerts.extend(_execution_notice(tel_a, run_a.checkpoint, "A", pair_id))
+        alerts.extend(_execution_notice(tel_b, run_b.checkpoint, "B", pair_id))
+        comparable = bool(ea and eb and math.isclose(ea.fps, eb.fps, rel_tol=1e-5)
+            and ea.source_meta.get("initial_state_id") == eb.source_meta.get("initial_state_id")
+            and run_a.metadata.get("protocol_id") == run_b.metadata.get("protocol_id")
+            and run_a.metadata.get("control_hz") == run_b.metadata.get("control_hz"))
+        if ea and eb and not comparable:
+            cat = PairCategory.PARTIAL
+            alerts.append(ForensicAlert(alert_id=f"{pair_id}::protocol", severity=AlertSeverity.WARNING,
+                category=AlertCategory.HYGIENE, episode_pair_id=pair_id,
+                title="Incompatible evaluation conditions", detail="Verify protocol, initial state and rates. Comparison excluded."))
         kin_delta_curve: list[float] = []
         top_dofs: list[DoFRankEntry] = []
         dtw_dist: float | None = None
@@ -632,6 +679,7 @@ def build_comparison_report(
         div_source: str = "none"
 
         # Kinematic A vs B comparison when both sides have actions (or states)
+        same_signal = bool(tel_a.actions) == bool(tel_b.actions)
         arr_a = _to_2d_float_array(tel_a.actions or tel_a.states)
         arr_b = _to_2d_float_array(tel_b.actions or tel_b.states)
         chan_names = (
@@ -639,7 +687,16 @@ def build_comparison_report(
             or (tel_b.action_names if tel_b.actions else tel_b.state_names)
         )
 
+        names_b = tel_b.action_names if tel_b.actions else tel_b.state_names
+        names_a = tel_a.action_names if tel_a.actions else tel_a.state_names
+        timing_ok = _clock_matches(tel_a, tel_b)
+        channels_ok = same_signal and names_a == names_b and arr_a.shape[1:] == arr_b.shape[1:]
+        if comparable and arr_a.size and arr_b.size and not (timing_ok and channels_ok):
+            alerts.append(ForensicAlert(alert_id=f"{pair_id}::signals", severity=AlertSeverity.WARNING,
+                category=AlertCategory.HYGIENE, episode_pair_id=pair_id, title="Kinematic comparison skipped",
+                detail="Check timestamps and channel order. Actions cannot be compared with states."))
         if (
+            comparable and timing_ok and channels_ok and
             arr_a.ndim == 2
             and arr_b.ndim == 2
             and arr_a.shape[0] > 0
@@ -688,7 +745,8 @@ def build_comparison_report(
         vis_curve: list[float] = []
         mot_a: list[float] = []
         mot_b: list[float] = []
-        if ea and eb and ea.cameras and eb.cameras and visual_computed < compute_visual_diff_limit:
+        if (comparable and ea and eb and ea.cameras and eb.cameras and visual_computed < compute_visual_diff_limit
+                and any(c.camera_key == ea.cameras[0].camera_key and math.isclose(c.fps, ea.cameras[0].fps, rel_tol=1e-5) for c in eb.cameras)):
             cam_a = ea.cameras[0]
             cam_b = next((c for c in eb.cameras if c.camera_key == cam_a.camera_key), eb.cameras[0])
             try:
@@ -722,6 +780,8 @@ def build_comparison_report(
 
                 if first_div_frame is None and vis_curve:
                     v_idx, v_peak = _detect_first_divergence_index(vis_curve)
+                    if vis.rgb_bgr_swap_score >= 0.30 and len(vis_curve) >= 3 and min(vis_curve[:3]) > 0.04:
+                        v_idx = 0
                     first_div_frame = v_idx
                     peak_div = round(v_peak, 5) if math.isfinite(v_peak) else 0.0
                     if v_idx is not None:
@@ -736,7 +796,7 @@ def build_comparison_report(
                             title=f"Suspected RGB↔BGR Channel Inversion (score {vis.rgb_bgr_swap_score:.2f})",
                             detail=(
                                 "Swapping Red and Blue channels on Run B reduces visual frame error against Run A by "
-                                f"{vis.rgb_bgr_swap_score * 100:.0f}%. Classic OpenCV BGR-fed-to-RGB-policy silent bug!"
+                                f"{vis.rgb_bgr_swap_score * 100:.0f}%. Verify camera order and scene content before attributing a cause."
                             ),
                             episode_pair_id=pair_id,
                             frame_index=0,
@@ -793,6 +853,8 @@ def build_comparison_report(
                 episode_index=ep_index,
                 seed=seed,
                 seed_matched=seed_matched,
+                comparison_basis=("unmatched" if not ea or not eb else "conflict" if not comparable
+                                  else "task_seed" if seed_matched else "index_only"),
                 category=cat,
                 episode_a=ea,
                 episode_b=eb,
@@ -843,20 +905,16 @@ def build_comparison_report(
                 run_side="BOTH",
             )
         )
-    if stats.n_paired > 0 and not any(p.seed_matched for p in pair_summaries):
-        run_alerts.append(
-            ForensicAlert(
-                alert_id="run::unseeded_pairing_notice",
-                severity=AlertSeverity.INFO,
-                category=AlertCategory.HYGIENE,
-                title="Paired by Episode Index (Explicit Seeds Not Present)",
-                detail=(
-                    "Runs were aligned by `(task, episode_index)`. For unaligned real-robot trials, "
-                    "use `Shift+[` / `Shift+]` to manually nudge Run B frame offset."
-                ),
-                run_side="BOTH",
-            )
-        )
+    if run_a.checkpoint and run_b.checkpoint:
+        stats.evidence_gaps.extend(checkpoint_gaps(run_a.checkpoint, run_b.checkpoint))
+    elif run_a.checkpoint or run_b.checkpoint:
+        stats.evidence_gaps.append("Only one checkpoint is available.")
+    if stats.evidence_gaps:
+        run_alerts.append(ForensicAlert(
+            alert_id="run::coverage", severity=AlertSeverity.WARNING,
+            category=AlertCategory.HYGIENE, title="Insufficient evidence for automated release",
+            detail=" ".join(stats.evidence_gaps),
+        ))
 
     dim_a = next((e.action_dim for e in run_a.episodes if e.action_dim > 0), 0)
     dim_b = next((e.action_dim for e in run_b.episodes if e.action_dim > 0), 0)
@@ -869,7 +927,7 @@ def build_comparison_report(
                 title=f"Action Dimension Mismatch (Run A={dim_a}-DoF vs Run B={dim_b}-DoF)",
                 detail=(
                     f"Run A logs {dim_a}-DoF actions while Run B logs {dim_b}-DoF actions. "
-                    f"Kinematic delta and DTW compare only the first {min(dim_a, dim_b)} overlapping channels."
+                    "Kinematic comparisons require equal dimensions."
                 ),
                 run_side="BOTH",
                 remediation="Verify both runs share the same action space (e.g., joint angles vs EEF delta or single-arm vs bimanual).",
