@@ -5,6 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
+from rich.text import Text
 from typer.testing import CliRunner
 
 from vlarux.acceptance.commands import read
@@ -15,12 +16,14 @@ from vlarux.cli import app
 ARCHIVE = Path(__file__).resolve().parents[1] / "site/public/examples/cube-74.zip"
 
 
-def test_timing_option_needs_a_tracker(tmp_path: Path) -> None:
+@pytest.mark.parametrize("color", [False, True])
+def test_timing_option_needs_a_tracker(tmp_path: Path, color: bool) -> None:
     runner = CliRunner()
     case = runner.invoke(
-        app, ["screen", "abc.json", "--timing-frames", "3", "-o", str(tmp_path / "no")]
+        app, ["screen", "abc.json", "--timing-frames", "3", "-o", str(tmp_path / "no")], color=color
     )
-    assert case.exit_code != 0 and "requires --tracker" in case.output
+    assert case.exit_code == 2
+    assert "--timing-frames requires --tracker" in Text.from_ansi(case.output).plain
     assert not (tmp_path / "no").exists()
 
 
