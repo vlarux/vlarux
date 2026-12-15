@@ -34,15 +34,15 @@ def exact_parents(
     ends = np.r_[starts[1:], len(rows)]
     ids = np.arange(len(starts))
     keys = rows.view(np.dtype((np.void, rows.strides[0]))).ravel()
-    candidates: dict[bytes, list[int]] = {bytes(keys[k]): [] for k in starts}
+    candidates: dict[bytes, list[int]] = {keys[k].tobytes(): [] for k in starts}
     for pos, key in enumerate(keys):
-        hits = candidates.get(bytes(key))
+        hits = candidates.get(key.tobytes())
         if hits is not None:
             hits.append(pos)
     for i, (a, b) in enumerate(zip(starts, ends, strict=True)):
         if b - a < min_frames or np.all(rows[a:b] == rows[a]):
             continue
-        for pos in candidates[bytes(keys[a])]:
+        for pos in candidates[keys[a].tobytes()]:
             j = int(np.searchsorted(starts, pos, side="right")) - 1
             if pos + b - a > ends[j] or (ends[j] - starts[j], -j) <= (
                 ends[ids[i]] - starts[ids[i]],

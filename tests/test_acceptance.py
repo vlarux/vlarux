@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
@@ -9,7 +10,7 @@ from typer.testing import CliRunner
 from vlarux.acceptance.commands import export_review, read
 from vlarux.acceptance.engine import decide, followup, screen
 from vlarux.acceptance.lerobot import Selection, from_lerobot
-from vlarux.acceptance.lineage import Origins, audit_sources
+from vlarux.acceptance.lineage import Origins, audit_sources, exact_parents
 from vlarux.acceptance.models import (
     Ballot,
     Batch,
@@ -244,6 +245,15 @@ def test_cli_roundtrip_and_html_injection(tmp_path: Path) -> None:
     bad.write_text('{"batch":"a","batch":"b"}')
     with pytest.raises(ValueError, match="duplicate"):
         read(bad, Batch)
+
+
+def test_exact_match_preserves_trailing_bytes_and_normalizes_signed_zero() -> None:
+    original = np.arange(40, dtype=np.float32)[:, None]
+    samples = np.vstack([original, original[4:36], original[4:36]])
+    actions = np.zeros_like(samples)
+    actions[40] = -0.0
+    actions[72] = np.nextafter(np.float32(0), np.float32(1))
+    assert exact_parents(samples, actions, np.array([0, 40, 72])).tolist() == [0, 0, 2]
 
 
 def test_lerobot_lineage_protects_acceptance_and_checks_metadata(tmp_path: Path) -> None:
