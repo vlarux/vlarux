@@ -2,3 +2,6 @@
 docs/screening-study/*.patch text eol=lf whitespace=-blank-at-eol
 # Preserve hashes of the locally locked scores on every platform.
 docs/screening-study/transfer/*.csv text eol=lf
+docs/screening-study/context/*.csv text eol=lf
+docs/screening-study/recovery/*.csv text eol=lf
+docs/screening-study/station/*.csv text eol=lf

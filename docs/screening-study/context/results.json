@@ -1,0 +1,48 @@
+{
+  "adjusted_random_p": 0.3499653738523759,
+  "adjusted_speed_p": 0.050102459732443094,
+  "at_center": {
+    "context": 50,
+    "grip": 44,
+    "pose": 59,
+    "speed": 44
+  },
+  "context_only": 22,
+  "mean_positive_fraction": 0.44837405841671835,
+  "near_first_onset": {
+    "context": 13,
+    "grip": 6,
+    "pose": 10,
+    "speed": 7
+  },
+  "passed": false,
+  "skipped": [
+    "episode_000007_labels.csv domotic_setTheTable missing",
+    "episode_000007_labels.csv industrial_screws_sorting short"
+  ],
+  "speed_only": 10,
+  "total": {
+    "budget": 31,
+    "closes_count": 25,
+    "context_count": 25,
+    "context_top_windows": 15,
+    "context_windows": 57,
+    "duration_max": 31,
+    "duration_min": 14,
+    "frames_count": 23,
+    "grip_count": 25,
+    "grip_top_windows": 11,
+    "grip_windows": 45,
+    "marked": 107,
+    "n": 143,
+    "pose_count": 23,
+    "pose_top_windows": 14,
+    "pose_windows": 63,
+    "random_count": 23.228571428571428,
+    "random_windows": 52.032112286362555,
+    "speed_count": 23,
+    "speed_top_windows": 12,
+    "speed_windows": 45
+  },
+  "wins_over_random": 5
+}
