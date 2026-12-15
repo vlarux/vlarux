@@ -83,3 +83,18 @@ def test_study_output_is_independent_of_video_worker_completion_order(
     assert (tmp_path / "first-baseline.json").read_bytes() == (
         tmp_path / "second-baseline.json"
     ).read_bytes()
+
+
+@pytest.mark.parametrize(("task", "runs"), [("basket", 100), ("cube", 74)])
+def test_downloads_use_the_current_review_desk(task: str, runs: int) -> None:
+    template = (EXAMPLES.parents[2] / "src/vlarux/acceptance/review.html").read_text(
+        encoding="utf8"
+    )
+    standalone = (EXAMPLES / f"{task}-review.html").read_text(encoding="utf8")
+    with ZipFile(EXAMPLES / f"{task}-{runs}.zip") as archive:
+        embedded = archive.read("review.html").decode().splitlines()
+        report = Report.model_validate_json(archive.read("report.json"))
+    assert embedded == standalone.splitlines()
+    payload = standalone.split('id="data">', 1)[1].split("</script>", 1)[0]
+    assert json.loads(payload)["hash"] == digest(report)
+    assert standalone == template.replace("__PAYLOAD__", payload)

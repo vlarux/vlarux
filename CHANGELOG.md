@@ -4,6 +4,7 @@ All notable changes to `vlarux` are documented in this file.
 
 ## Unreleased
 
+- Resume at the first pending run. Protect edits made while a review file loads. Keep unreviewed runs read-only for the lead so an accidental edit cannot block the entire decision. Both sample downloads retain their original evidence and review hashes.
 - Retain the longest-first queue while testing tracking with `screen --profile … --keep-duration`. Read the retest summary in English or Chinese with `decide --lang en` or `--lang zh`.
 - Compare equal counts after excluding mandatory reviews. Report overlapping clips, unseen or uncertain cases and footage lengths. Count retries and transport issues separately. Fit and test new ranking policies on eligible successes only. Require any lead to survive ties at the cutoff and check each condition for regressions.
 
