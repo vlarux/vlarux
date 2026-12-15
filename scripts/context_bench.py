@@ -132,7 +132,13 @@ def score(root: Path, dest: Path) -> None:
         writer.writerow(["task", "episode", "source", *METHODS, *[k + "_at" for k in TIMED]])
         for ref in sorted((root / "BotFails/normal_train").glob("*_expert")):
             name = ref.name.removesuffix("_expert")
-            train = [read_record(x, seen) for x in paths(ref)]
+            files = paths(ref)
+            if name == "domotic_setTheTable":
+                short = next(x for x in files if x.stem == "episode_000007")
+                if pq.read_metadata(short).num_rows != 35:
+                    raise ValueError("Unexpected length for the truncated expert demonstration")
+                files.remove(short)
+            train = [read_record(x, seen) for x in files]
             print(name, len(train), flush=True)
             index = Library.fit(train)
             total += len(train)
@@ -152,7 +158,7 @@ def score(root: Path, dest: Path) -> None:
                     ]
                 )
                 held += 1
-    if (total, held) != (178, 145):
+    if (total, held) != (177, 145):
         raise ValueError("Unexpected number of recordings")
     lock = manifest(dest)
     (dest / "lock.json").write_bytes((json.dumps(lock, indent=2) + chr(10)).encode())
