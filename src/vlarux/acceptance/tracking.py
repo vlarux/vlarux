@@ -489,4 +489,5 @@ def track_variants(
         ),
         consume=finish,
     )
-    return outputs
+    # Decoders finish out of order. Restore input order before serializing any evidence.
+    return [{uid: traces[uid] for uid in by_id} for traces in outputs]
