@@ -2,6 +2,12 @@
 
 All notable changes to `vlarux` are documented in this file.
 
+## Unreleased
+
+- Review batches offline with independent judgments, a lead decision and a follow-up check against new recordings. Compare rankings under the same review budget.
+- Calibrate from separate reference runs. Mark the object and a finger in a fixed view, inspect visible motion and review potential slips. Enable a learned ranking only after a separate comparison and owner approval.
+- Check a camera with `vlarux check-view` before a batch. With `screen --tracker`, opt into `--timing-frames N` to see which cues depend on the alignment of the video and aperture signal. This adds observations/3 and preserves the original queue. Existing evidence and ballot hashes remain valid for their original reports.
+
 ## [0.2.0] - 2026-12-14
 
 - **Breaking report change** to `vlarux.comparison.v2`. Read `comparison_basis`, `evidence_gaps`, nullable paired effects, intervals and exact p-values. The full-run effect is now `overall_delta_pp`. The old stratified p-value is no longer reported.

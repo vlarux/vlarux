@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from math import ceil, dist, hypot, sqrt
 from pathlib import Path
 from typing import Annotated, Literal
@@ -189,18 +190,26 @@ def camera_shift(first: np.ndarray, current: np.ndarray) -> bool:
 
 def observe(tracker: Tracker, images: Frames) -> Trace:
     require_tracking()
+    points = locate(tracker, images)
+    initial = images[min(images)]
+    unstable = any(
+        camera_shift(initial, rgb)
+        for i, (_, rgb) in enumerate(sorted(images.items()))
+        if i and (i % 3 == 0 or i == len(images) - 1)
+    )
+    return Trace(pixels=fingerprint(images), points=points, unstable=unstable)
+
+
+def locate(tracker: Tracker, images: Frames) -> list[Frame]:
     import cv2
 
     points: list[Frame] = []
     initial = images[min(images)]
     last: XY | None = None
     scale = sqrt(tracker.area)
-    unstable = False
     for i, (frame, rgb) in enumerate(sorted(images.items())):
         if rgb.shape != (tracker.height, 320, 3):
             raise ValueError("Camera aspect ratio differs from the reference")
-        if i and (i % 3 == 0 or i == len(images) - 1) and camera_shift(initial, rgb):
-            unstable = True
         hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
         labels, stats, centers = components(tracker.target.mask(hsv))
         candidates = []
@@ -240,7 +249,7 @@ def observe(tracker: Tracker, images: Frames) -> Trace:
                 near = np.argpartition(d2, 8)[:9]
                 jaw = (float(np.median(xx[near])), float(np.median(yy[near])))
         points.append(Frame(frame=frame, target=target, jaw=jaw, size=round(size, 3)))
-    return Trace(pixels=fingerprint(images), points=points, unstable=unstable)
+    return points
 
 
 def windows(values: list[float], fps: float, width: float) -> list[tuple[int, int]]:
@@ -415,32 +424,62 @@ def transfers(points: list[Frame], periods: list[tuple[int, int]], fps: float) -
 
 
 def track_batch(root: Path, batch: Batch, profile: Profile, tracker: Tracker) -> dict[str, Trace]:
+    return track_variants(root, batch, profile, [tracker])[0]
+
+
+def track_variants(
+    root: Path,
+    batch: Batch,
+    profile: Profile,
+    trackers: list[Tracker],
+    *,
+    events_only: bool = False,
+    sample: Callable[[str, Trace, Frames], None] | None = None,
+) -> list[dict[str, Trace]]:
+    """Run alternative marks on the same pixels without reopening each recording."""
     require_tracking()
-    if tracker.profile != digest(profile):
-        raise ValueError("Tracker requires the original calibration and camera")
-    traces: dict[str, Trace] = {}
-    side = tracker.format == "vlarux.side/1"
+    if not trackers:
+        raise ValueError("Provide a tracker")
+    first = trackers[0]
+    identity = digest(profile)
+    for cfg in trackers:
+        if cfg.profile != identity or cfg.format != first.format or cfg.height != first.height:
+            raise ValueError("Tracker requires the original calibration and camera")
+    outputs: list[dict[str, Trace]] = [{} for _ in trackers]
+    side = first.format == "vlarux.side/1"
     hz = 15 if side else 10
     by_id = {t.uid: t for t in batch.trials}
 
     def finish(uid: str, images: Frames) -> None:
         t = by_id[uid]
-        trace = observe(tracker, images)
-        periods = windows(t.gripper or [], t.fps, profile.high - profile.low)
-        if trace.unstable:
-            trace.events = [
-                Transport(start=a, end=b, focus=a, state="unknown", reason="camera_shift")
-                for a, b in periods
-            ]
-        elif side and t.fps < 12:
+        if side and t.fps < 12:
             raise ValueError("Side analysis requires at least 12 frames per second")
-        elif side:
-            from .side import assess_side
+        periods = windows(t.gripper or [], t.fps, profile.high - profile.low)
+        original = observe(first, images)
+        for index, cfg in enumerate(trackers):
+            trace = (
+                original
+                if not index
+                else Trace(
+                    pixels=original.pixels, unstable=original.unstable, points=locate(cfg, images)
+                )
+            )
+            if trace.unstable:
+                trace.events = [
+                    Transport(start=a, end=b, focus=a, state="unknown", reason="camera_shift")
+                    for a, b in periods
+                ]
+            elif side:
+                from .side import assess_side
 
-            trace.events = assess_side(trace.points, periods, t.fps)
-        else:
-            trace.events = transfers(trace.points, periods, t.fps)
-        traces[uid] = trace
+                trace.events = assess_side(trace.points, periods, t.fps)
+            else:
+                trace.events = transfers(trace.points, periods, t.fps)
+            if not index and sample is not None:
+                sample(uid, trace, images)
+            if events_only:
+                trace.points = []
+            outputs[index][uid] = trace
 
     read_views(
         root,
@@ -450,4 +489,4 @@ def track_batch(root: Path, batch: Batch, profile: Profile, tracker: Tracker) ->
         ),
         consume=finish,
     )
-    return traces
+    return outputs

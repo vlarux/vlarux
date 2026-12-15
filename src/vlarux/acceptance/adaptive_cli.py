@@ -28,7 +28,9 @@ from .feedback import (
 )
 from .marking import Marking, write_picker
 from .models import Batch, Report, Verdict, digest
+from .timing import check_timing
 from .tracking import Box, Tracker, track_batch
+from .view_check import ViewPictures, check_view
 from .visual import read_views
 
 Output = Annotated[Path, typer.Option("--out", "-o")]
@@ -46,12 +48,19 @@ def adaptive_screen(
     root: Path | None,
     policy: Policy | None,
     tracker: Tracker | None = None,
+    *,
+    timing_frames: int | None = None,
 ) -> tuple[Report, Evidence]:
     p = batch.protocol
     if (p.station, p.task, p.procedure) != (profile.station, profile.task, profile.procedure):
         raise ValueError("Calibration belongs to a different station, task or procedure")
     if p.grip and p.grip != profile.grip:
         raise ValueError("Remove manual grip settings before applying a different calibration")
+    if timing_frames is not None:
+        if tracker is None:
+            raise ValueError("--timing-frames requires --tracker")
+        if not 1 <= timing_frames < min(t.frames for t in batch.trials):
+            raise ValueError("--timing-frames must be positive and shorter than every run")
     origin = provenance(batch)
     independent(profile.reference, origin)
     if (
@@ -88,8 +97,18 @@ def adaptive_screen(
     if tracker and root is None:
         raise ValueError("Tracking requires --video-root")
     tracks = track_batch(root, batch, profile, tracker) if tracker and root else None
+    timing = (
+        check_timing(batch, tracks, width, tracker.format == "vlarux.side/1", timing_frames)
+        if tracker and tracks and timing_frames is not None
+        else None
+    )
     e = Evidence(
-        format="vlarux.observations/2" if tracker else "vlarux.observations/1",
+        format="vlarux.observations/3"
+        if timing
+        else "vlarux.observations/2"
+        if tracker
+        else "vlarux.observations/1",
+        timing=timing,
         tracker=tracker,
         tracks=tracks,
         profile=profile,
@@ -143,6 +162,28 @@ def export_evidence(e: Evidence, r: Report, out: Path) -> None:
         ],
     }
     if e.tracks:
+        if e.timing:
+            alerts = e.timing.alerts(e.tracks)
+            summary["timing_frames"] = e.timing.frames
+            summary["timing_alerts"] = {uid: test.delay_frames for uid, test in alerts.items()}
+            typer.echo(
+                f"Check camera/aperture timing: {len(alerts)}/{len(e.tracks)} runs change interpretation"
+            )
+            write_table(
+                out / "timing.csv",
+                [
+                    "id",
+                    "delay_frames",
+                    "change",
+                    "original_states",
+                    "shifted_states",
+                    "original_reasons",
+                    "shifted_reasons",
+                    "original_focus",
+                    "shifted_focus",
+                ],
+                e.timing.rows(e.tracks),
+            )
         summary["tracker"] = e.calibration()
         summary["tracking_states"] = dict(
             Counter(a.state for t in e.tracks.values() for a in t.events)
@@ -328,6 +369,74 @@ def register_adaptive(app: typer.Typer) -> None:
                     raise ValueError("Use a .png reference, an .html picker, or supply both boxes")
                 with out.open("xb") as handle:
                     Image.fromarray(images[frame]).save(handle, format="PNG")
+        except (ValueError, OSError, KeyError, IndexError, TypeError) as exc:
+            raise typer.BadParameter(str(exc)) from exc
+
+    @app.command("check-view")
+    def check_view_cmd(
+        batch: Path,
+        profile: Path,
+        tracker: Path,
+        video_root: Annotated[Path, typer.Option("--video-root")],
+        out: Output,
+        jitter_px: Annotated[
+            int,
+            typer.Option(
+                min=0, max=3, help="Shift each mark in four directions, in reference pixels."
+            ),
+        ] = 0,
+        lerobot: Path | None = None,
+        origins: Path | None = None,
+        lang: Annotated[str, typer.Option(help="Language for .html reports (en or zh).")] = "en",
+    ) -> None:
+        """Check references only. Write .json or a local .html report with reference stills."""
+        try:
+            if out.exists():
+                raise ValueError(f"Output already exists: {out}")
+            p = read(profile, Profile)
+            ref = load_batch(batch, lerobot, origins, p.camera)
+            from .view_report import write_view_report
+
+            if lang not in {"zh", "en"} or out.suffix.lower() not in {".html", ".json"}:
+                raise ValueError("Choose .json or .html output, with --lang en or zh")
+            samples = ViewPictures() if out.suffix.lower() == ".html" else None
+            cfg = read(tracker, Tracker)
+            result = check_view(video_root, ref, p, cfg, jitter_px, samples=samples)
+            if samples is None:
+                save(result, out)
+            else:
+                write_view_report(out, ref, p, cfg, result, samples, zh=lang == "zh")
+                typer.echo(f"{out} | check sha256 {digest(result)}")
+            typer.echo(
+                f"Visible carries on successful references: {result.carried}/{result.successes}"
+            )
+            typer.echo(f"Any tracking cue: {result.readable}/{len(result.trials)}")
+            if result.review_successes:
+                typer.echo(
+                    "Review extra events in successful runs: " + ", ".join(result.review_successes)
+                )
+            if result.duplicate_images:
+                typer.echo(
+                    "Check for duplicate frames or incorrect video offsets: "
+                    + ", ".join(result.duplicate_images)
+                )
+            for reason, count in result.unresolved.items():
+                typer.echo(f"{reason}: {count}")
+            if result.shifts:
+                issues = sum(bool(s.error or s.changed) for s in result.shifts)
+                moved = sum(bool(s.moved_frames) for s in result.shifts)
+                typer.echo(f"Box shifts moving review times: {moved}/{len(result.shifts)}")
+                typer.echo(f"Box shifts rejected or changing states: {issues}/{len(result.shifts)}")
+            if result.recommendation == "change_view":
+                typer.echo(
+                    "No visible carries. Check aperture, occlusion and camera position before using tracking."
+                )
+            elif result.recommendation == "inspect":
+                typer.echo("Inspect the reference frames and box placement before using tracking.")
+            else:
+                typer.echo(
+                    "Compare with duration on fresh runs. Visibility alone does not establish accuracy."
+                )
         except (ValueError, OSError, KeyError, IndexError, TypeError) as exc:
             raise typer.BadParameter(str(exc)) from exc
 

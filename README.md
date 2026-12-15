@@ -10,6 +10,17 @@ Open the extracted `review.html` in a browser. Six clips are embedded. To inspec
 vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json -o rerun
 ```
 
+To check whether the view is usable, inspect six reference recordings first. The second command tests sensitivity to camera and gripper timing on the other 74 runs. It preserves every score and rank.
+
+```sh
+vlarux check-view reference.json profile.json tracker.json --video-root . --jitter-px 2 -o view.html
+vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json --timing-frames 3 -o sync
+```
+
+[View the reference frames](https://vlarux.com/examples/cube-view-en.html) · [Watch run 49 at 5.93 s](https://vlarux.com/examples/cube-timing.html?lang=en&event=timing#49) · [Sensitivity study](docs/screening-study/station.zh.md)
+
+In `sync/review.html`, choose **Check timing**. Five cues change when we shift the aperture readings by up to three frames in either direction. The check cannot tell you which clock is correct. Use the original timestamps to investigate. A new evidence hash keeps these reviews separate from the original batch.
+
 For a new fixed camera, mark the object and one finger in a reference frame with the offline mouse or touch picker. Keep the longest-first queue until a fresh comparison shows a benefit. On 42 successful runs from another setup, the combined ranking surfaced 3 of 5 known retries in ten slots. Duration found 4. [Study and per-run results](docs/screening-study/transfer-results.zh.md)
 
 ## Batch acceptance in the development build

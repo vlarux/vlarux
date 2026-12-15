@@ -1,0 +1,141 @@
+{
+  "budget": 13,
+  "events": {
+    "premature_release": 6,
+    "slip": 8
+  },
+  "expected_random": 3.309090909090909,
+  "held": 55,
+  "methods": {
+    "closes": {
+      "found": 4,
+      "missed": 10,
+      "premature_release": 1,
+      "selected": [
+        17,
+        40,
+        20,
+        45,
+        34,
+        37,
+        38,
+        15,
+        26,
+        28,
+        36,
+        22,
+        12
+      ],
+      "slip": 3
+    },
+    "combined": {
+      "found": 6,
+      "missed": 8,
+      "premature_release": 4,
+      "selected": [
+        20,
+        17,
+        30,
+        23,
+        28,
+        22,
+        34,
+        31,
+        29,
+        38,
+        45,
+        37,
+        40
+      ],
+      "slip": 2
+    },
+    "contact": {
+      "found": 5,
+      "missed": 9,
+      "premature_release": 3,
+      "selected": [
+        20,
+        29,
+        40,
+        45,
+        34,
+        31,
+        22,
+        17,
+        37,
+        38,
+        28,
+        36,
+        23
+      ],
+      "slip": 2
+    },
+    "frames": {
+      "found": 2,
+      "missed": 12,
+      "premature_release": 1,
+      "selected": [
+        34,
+        37,
+        38,
+        15,
+        26,
+        28,
+        59,
+        36,
+        22,
+        41,
+        12,
+        8,
+        6
+      ],
+      "slip": 1
+    },
+    "wrist": {
+      "found": 3,
+      "missed": 11,
+      "premature_release": 1,
+      "selected": [
+        17,
+        49,
+        30,
+        9,
+        16,
+        23,
+        28,
+        10,
+        15,
+        8,
+        51,
+        53,
+        39
+      ],
+      "slip": 2
+    }
+  },
+  "no_window": 0,
+  "paired": {
+    "closes": {
+      "adjusted_p": 0.625,
+      "gain": 3,
+      "lost": 1
+    },
+    "frames": {
+      "adjusted_p": 0.21875,
+      "gain": 5,
+      "lost": 1
+    }
+  },
+  "passed": false,
+  "random_p": 0.0588547602801546,
+  "tie_range": [
+    1,
+    9
+  ],
+  "timely_all": 3,
+  "timely_top": {
+    "premature_release": 2,
+    "slip": 1
+  },
+  "unlocatable_labels": []
+}
