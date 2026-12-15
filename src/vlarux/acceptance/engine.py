@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from collections import Counter, defaultdict
-from typing import Literal
+from typing import Literal, NamedTuple
 
 import numpy as np
 
@@ -227,7 +227,27 @@ def confirmed_issues(v: Verdict, records: list[Record]) -> set[str]:
     return issues
 
 
-def followup(first: Verdict, next_run: Verdict) -> list[dict[str, str | int]]:
+class Pending(NamedTuple):
+    id: str
+    condition: str
+    result: str
+    excluded_by: str
+    findings: str
+
+
+def logged(records: list[Record]) -> set[str]:
+    """Facts in the test log, kept apart from what people saw in the video."""
+    return {
+        f
+        for r in records
+        for f in r.findings
+        if f in {"failed", "assisted", "late", "retry_logged"}
+    }
+
+
+def retest_details(
+    first: Verdict, next_run: Verdict
+) -> tuple[list[dict[str, str | int]], list[Pending]]:
     verify(first)
     verify(next_run)
     a, b = first.report, next_run.report
@@ -237,25 +257,38 @@ def followup(first: Verdict, next_run: Verdict) -> list[dict[str, str | int]]:
         raise ValueError("Use a different batch for retest")
     prior_sources = {r.source for r in a.records if r.source}
     prior_traces = {r.trace for r in a.records if r.trace}
-    groups: dict[str, list[Record]] = defaultdict(list)
-    for r in b.records:
-        groups[r.condition].append(r)
     needs = Counter(
         r.condition for r in a.records if first.results[r.uid] in ("retest", "unresolved")
     )
+    groups: dict[str, list[Record]] = defaultdict(list)
+    excluded: set[str] = set()
+    pending: list[Pending] = []
+    for r in b.records:
+        groups[r.condition].append(r)
+        reasons: list[str] = []
+        if r.condition in needs:
+            if not r.source:
+                reasons.append("source_missing")
+            elif r.source in prior_sources:
+                reasons.append("prior_source")
+            if r.trace in prior_traces:
+                reasons.append("prior_trace")
+            reasons.extend(
+                f
+                for f in r.findings
+                if f in {"duplicate_source", "duplicate_trace", "training_overlap"}
+            )
+        if reasons:
+            excluded.add(r.uid)
+        result = next_run.results[r.uid]
+        if reasons or result != "checked":
+            pending.append(
+                Pending(r.uid, r.condition, result, " ".join(reasons), " ".join(r.findings))
+            )
     output: list[dict[str, str | int]] = []
     for condition, count in sorted(needs.items()):
         rows = groups[condition]
-        usable = [
-            r
-            for r in rows
-            if r.source
-            and r.source not in prior_sources
-            and r.trace not in prior_traces
-            and not set(r.findings).intersection(
-                {"duplicate_source", "duplicate_trace", "training_overlap"}
-            )
-        ]
+        usable = [r for r in rows if r.uid not in excluded]
         passed = sum(next_run.results[r.uid] == "checked" for r in usable)
         repeats = sum(next_run.results[r.uid] == "retest" for r in usable)
         minimum = max(a.protocol.repeats, count)
@@ -288,6 +321,11 @@ def followup(first: Verdict, next_run: Verdict) -> list[dict[str, str | int]]:
                 original_issues=" ".join(sorted(before)),
                 next_issues=" ".join(sorted(after)),
                 repeat_issues=" ".join(sorted(before & after)),
+                repeat_logged=" ".join(sorted(logged(original) & logged(usable))),
             )
         )
-    return output
+    return output, pending
+
+
+def followup(first: Verdict, next_run: Verdict) -> list[dict[str, str | int]]:
+    return retest_details(first, next_run)[0]

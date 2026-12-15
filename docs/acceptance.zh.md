@@ -96,14 +96,16 @@ vlarux decide first/report.json panel.json -o before --lang zh
 
 ## 复测与自动检查
 
-按照 `before/retest.csv` 复测，每个条件至少满足约定次数与原问题条数中的较大值。新批次保持原工位和协议，不能拿原片再交一次。两位复核者切到「显示全部」，对新批次逐条复核，再导出新的负责人文件。
+按照 `before/retest.csv` 复测，每个条件至少满足约定次数与原问题条数中的较大值。新批次保持原工位和协议，不能拿原片再交一次。复测时给 `screen` 加上 `--review-all`，所有新记录都会列入两位同事的待办。复核后由负责人导出新裁决。这个选项把原来未抽中的记录补入 `audit`，保留排序、对照名额和验收条件。复核范围变化后要用新报告收集意见。
 
 ```sh
-vlarux screen batch-next.json -o second
+vlarux screen batch-next.json --review-all -o second
 vlarux decide second/report.json panel-next.json -o after --lang zh
 vlarux retest before/decision.json after/decision.json -o followup --check
 ```
 
-查看 `followup/followup.csv` 的原始编号、新编号和结果。缺工况为 `missing`，再次失手为 `failed_again`，次数不足、复用旧证据、没有来源或尚未查完为 `incomplete`。全部满足要求仅表示 `checked_this_round`。新批次的其他问题另见 `followup.json` 的汇总和 `after/decisions.csv`。
+先打开 `followup/followup.csv` 核对每个工况。缺工况为 `missing`，再次未达到要求为 `failed_again`，次数不足、复用旧证据、没有来源或尚未查完为 `incomplete`。全部满足要求仅表示 `checked_this_round`。两次都经人确认的抓空、掉落、重试见 `repeat_issues`。两轮日志都出现的任务失败、接管、超时、多次尝试单列在 `repeat_logged`。同一个工况下发生过相同现象，不能据此断定原因相同。
+
+再看 `followup/pending.csv` 的具体编号。它列出新一批里还要复测、证据不足、尚未复核的记录，以及不能计入原工况复测的记录。后一类即使单条已核对，`excluded_by` 仍会标明原因。比如 `prior_source` 表示沿用了上批来源，`prior_trace` 表示完整开度曲线与上批重复。没有原始编号、同批重复、训练集重叠也不能计入。文件里没有记录时仍要核对工况表，没录过的测试没有编号。
 
 使用 `--check` 时，只有存在原问题、所有原问题本轮均满足要求、新批次每条都复核通过才返回 0。空清单、漏测、未复核或未解决项返回 1。输入错误返回 2。不加选项只输出追踪结果。这个检查不会证明机器人永远可靠或自动批准交付。
