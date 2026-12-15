@@ -22,8 +22,9 @@ for(const lang of ["en","zh"]){
     assert.ok(guide.includes("--keep-duration")&&guide.includes("summary.txt"))
     assert.ok(guide.includes("vlarux decide compare/report.json compare/panel.json -o compared --lang "+lang))
     assert.ok(guide.includes("compared/summary.txt"))
+    assert.ok(guide.includes("pending.csv"))
     assert.ok(guide.includes("rerun/panel.json -o before --lang "+lang))
-    for(const cmd of ["vlarux decide rerun/report.json rerun/panel.json -o before","vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json -o second","vlarux decide second/report.json second/panel.json -o after","vlarux retest before/decision.json after/decision.json -o followup --check"]){
+    for(const cmd of ["vlarux decide rerun/report.json rerun/panel.json -o before","vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json --review-all -o second","vlarux decide second/report.json second/panel.json -o after","vlarux retest before/decision.json after/decision.json -o followup --check"]){
       assert.ok(guide.includes(cmd),"Missing retest step "+cmd)
     }
     const report=await readFile(new URL("../dist"+checkLink,import.meta.url),"utf8")

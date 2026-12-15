@@ -166,6 +166,21 @@ try{
   assert.match(await durationPage.innerText("#stats"),/最长优先/)
   assert.match(await durationPage.locator("#policy").textContent(),/排序依据为完成用时/)
   await durationPage.close()
+  run("vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json --keep-duration --review-all -o full-review",0,false)
+  const full=await json("full-review/report.json")
+  assert.equal(full.input_sha256,duration.input_sha256)
+  assert.deepEqual(full.records,duration.records.map(x=>x.lane==="remaining"?{...x,lane:"audit"}:x))
+  for(const lang of ["zh","en"]){
+    const p=await pageFor("full-review","?lang="+lang)
+    assert.match(await p.innerText("#progress"),/74 \/ 74/)
+    assert.equal(await p.locator("#list button").count(),74)
+    assert.match(await p.innerText("#list"),lang==="zh"?/逐条复核/:/Full review/)
+    for(const width of [390,768,1280,1536]){
+      await p.setViewportSize({width,height:900})
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+    }
+    await p.close()
+  }
   await rename(join(cwd,"batch.json"),join(cwd,"full.json"))
   await rename(join(cwd,"initial.json"),join(cwd,"batch.json"))
   await rename(join(cwd,"compare"),join(cwd,"all-by-duration"))
@@ -178,7 +193,7 @@ try{
   run("vlarux decide rerun/report.json rerun/panel.json -o before --lang zh")
   assert.match(await readFile(join(cwd,"before/summary.txt"),"utf8"),/需复测 1 条/)
   assert.equal((await json("before/decision.json")).results["27"],"retest")
-  run("vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json -o second")
+  run("vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json --review-all -o second")
   await judge("second","65","held",null)
   run("vlarux decide second/report.json second/panel.json -o after --lang zh")
   assert.match(await readFile(join(cwd,"after/summary.txt"),"utf8"),/抓空或掉落/)
@@ -187,6 +202,7 @@ try{
   assert.equal(fixed.status,"checked_this_round")
   assert.equal(fixed.original_issues,"drop")
   assert.equal(fixed.repeat_issues,"")
+  assert.equal((await readFile(join(cwd,"followup/pending.csv"),"utf8")).trim().split("\n").length,1)
   for(const [name,uid,frame] of [["repeat","30",166],["recycled","27",132]]){
     run("vlarux screen "+name+".json --profile profile.json --video-root . --tracker tracker.json -o "+name,0,false)
     await judge(name,uid,"drop",frame)
@@ -196,6 +212,8 @@ try{
     assert.equal(record.status,name==="repeat"?"failed_again":"incomplete")
     if(name==="repeat")assert.equal(record.repeat_issues,"drop")
     else assert.equal(record.excluded,1)
+    const pending=await readFile(join(cwd,name+"-result/pending.csv"),"utf8")
+    assert.ok(pending.includes(name==="repeat"?"retest":"prior_source"))
   }
   assert.deepEqual(errors,[])
   console.log("All published review steps passed across separate offline reviewers. Checked, repeat and recycled runs distinguished.")

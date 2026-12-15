@@ -13,7 +13,7 @@ import typer
 from pydantic import BaseModel
 
 from .benchmark import Result, samples
-from .engine import decide, followup, screen
+from .engine import Pending, decide, retest_details, screen
 from .lerobot import Selection, from_lerobot
 from .lineage import Origins, audit_sources
 from .models import Batch, Panel, Report, Verdict, digest
@@ -253,6 +253,12 @@ def register(app: typer.Typer) -> None:
         profile: Path | None = None,
         video_root: Path | None = None,
         tracker: Path | None = None,
+        review_all: Annotated[
+            bool,
+            typer.Option(
+                "--review-all", help="Include every run in both reviewers' queues. Use for retests."
+            ),
+        ] = False,
         keep_duration: Annotated[
             bool,
             typer.Option(
@@ -303,6 +309,11 @@ def register(app: typer.Typer) -> None:
                 )
             else:
                 report = screen(data)
+            if review_all:
+                # Expand the review scope after ranking. Keep both comparison budgets intact.
+                for row in report.records:
+                    if row.lane == "remaining":
+                        row.lane = "audit"
             export_review(report, out, evidence)
             if evidence:
                 export_evidence(evidence, report, out)
@@ -342,7 +353,7 @@ def register(app: typer.Typer) -> None:
         """Compare two verified decisions, grouped by setup. --check fails for incomplete follow-up."""
         try:
             a, b = read(before, Verdict), read(after, Verdict)
-            rows = followup(a, b)
+            rows, pending = retest_details(a, b)
             out.mkdir(parents=True, exist_ok=False)
             (out / "followup.json").write_text(
                 json.dumps(
@@ -372,11 +383,15 @@ def register(app: typer.Typer) -> None:
                 "original_issues",
                 "next_issues",
                 "repeat_issues",
+                "repeat_logged",
             ]
             write_table(out / "followup.csv", keys, ([r[k] for k in keys] for r in rows))
+            write_table(out / "pending.csv", Pending._fields, pending)
         except (OSError, ValueError) as e:
             raise typer.BadParameter(str(e)) from e
-        typer.echo(f"{len(rows)} conditions | {out / 'followup.csv'}")
+        typer.echo(
+            f"{len(rows)} conditions | {out / 'followup.csv'} | {len(pending)} open runs | {out / 'pending.csv'}"
+        )
         if check and (
             not rows
             or any(r["status"] != "checked_this_round" for r in rows)

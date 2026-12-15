@@ -57,12 +57,12 @@ export function StandardPage({dict,onOpenCli}:{dict:Dict;onOpenCli:()=>void}){
       <div><h2>{zh?"从筛查到复测":"From screening to retest"}</h2>
         <p>{zh?"两位同事各自打开 rerun/review.html，独立导出判断。负责人在同一份报告里导入两人的意见，裁决分歧，把导出的 panel.json 放进 rerun 文件夹。":"Two reviewers each open rerun/review.html and export their judgments independently. A lead imports both into the same report, resolves differences and saves panel.json inside rerun."}</p>
         <p>{zh?"打开 before/summary.txt，看哪些需要复测，哪些还缺证据。按 before/retest.csv 里的工况和次数重测。用新记录准备 next.json，保持工位和通过条件不变，使用新的批次名和来源编号。":"Read before/summary.txt to see what needs another test and where evidence is missing. Follow before/retest.csv. Prepare next.json from new recordings with the same station and pass criteria, a new batch name and distinct source IDs."}</p>
-        <p>{zh?"再用 second/review.html 复核，把新的 panel.json 放进 second 文件夹。最后打开 followup/followup.csv，看哪些问题还在、哪些没测够。":"Review second/review.html the same way. Save the new panel.json inside second. Open followup/followup.csv to see what recurred and which tests are incomplete."}</p>
+        <p>{zh?"复测时加上 --review-all，每条新录像都会列入待办。两位同事在 second/review.html 逐条复核，负责人把新裁决存为 second/panel.json。最后看 followup.csv，核对哪些工况还没测够。pending.csv 列出要补查的编号和原因。":"Add --review-all to put every new run on both reviewers’ lists in second/review.html. Save the lead’s decision as second/panel.json. Check followup.csv for setups that still need testing and pending.csv for individual runs that need attention."}</p>
       </div>
       <div className="review-steps">
         {[
           [zh?"首轮裁决":"Record the first decision","vlarux decide rerun/report.json rerun/panel.json -o before --lang "+dict.locale],
-          [zh?"筛查新录的复测批次":"Screen the new recordings","vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json -o second"],
+          [zh?"筛查新录的复测批次":"Screen the new recordings","vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json --review-all -o second"],
           [zh?"复测裁决":"Record the second decision","vlarux decide second/report.json second/panel.json -o after --lang "+dict.locale],
           [zh?"核对两次结果":"Compare both decisions","vlarux retest before/decision.json after/decision.json -o followup --check"]
         ].map(([label,code])=><div key={code}><span className="label">{label}</span><Command code={code} label={dict.modal.copyLabel} done={dict.modal.copiedLabel} fail={dict.modal.failedLabel}/></div>)}

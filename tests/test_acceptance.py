@@ -243,6 +243,8 @@ def test_cli_roundtrip_and_html_injection(tmp_path: Path) -> None:
         json.loads((out / "followup.json").read_text(encoding="utf8"))["conditions"][0]["checked"]
         == 1
     )
+    with (out / "pending.csv").open(encoding="utf-8-sig", newline="") as f:
+        assert not list(csv.DictReader(f))
     bad = tmp_path / "bad.json"
     bad.write_text('{"batch":"a","batch":"b"}')
     with pytest.raises(ValueError, match="duplicate"):
@@ -355,6 +357,78 @@ def test_lerobot_lineage_protects_acceptance_and_checks_metadata(tmp_path: Path)
         audit_sources(tmp_path, "rig", [10], 20)
 
 
+def test_full_retest_queue_preserves_protocol_and_comparison(tmp_path: Path) -> None:
+    source = tmp_path / "batch.json"
+    data = batch(*(trial(i) for i in range(10)), name="new")
+    source.write_text(data.model_dump_json(), encoding="utf8")
+    sample = screen(data)
+    extra = {r.uid for r in sample.records if r.lane == "remaining"}
+    assert extra
+    dest = tmp_path / "review"
+    outcome = CliRunner().invoke(app, ["screen", str(source), "--review-all", "-o", str(dest)])
+    assert outcome.exit_code == 0, outcome.output
+    full = read(dest / "report.json", Report)
+    assert digest(full) != digest(sample)
+    assert all(r.lane != "remaining" for r in full.records)
+    assert full.protocol == sample.protocol
+    assert full.input_sha256 == sample.input_sha256
+    for x, y in zip(sample.records, full.records, strict=True):
+        assert y == (x.model_copy(update={"lane": "audit"}) if x.uid in extra else x)
+    ballots = votes(full)
+    with pytest.raises(ValueError, match="wrong report hash"):
+        decide(full, votes(sample), "lead", {})
+    for ballot in ballots:
+        for uid in extra:
+            del ballot.votes[uid]
+    with pytest.raises(ValueError, match="missing reviews"):
+        decide(full, ballots, "lead", {})
+    first = trial(20)
+    first.success = False
+    final = decide(full, votes(full), "lead", {})
+    assert followup(clear(batch(first)), final)[0]["status"] == "checked_this_round"
+    export_verdict(final, dest / "all")
+    export_verdict(clear(data), dest / "sample")
+    assert (dest / "all/benchmark.csv").read_bytes() == (dest / "sample/benchmark.csv").read_bytes()
+
+
+def test_followup_explains_incomplete_retests_and_new_issues(tmp_path: Path) -> None:
+    first = trial(1)
+    first.attempts = 2
+    before = clear(batch(first))
+    current = [trial(i) for i in range(1, 11)]
+    current[1].attempts = 2
+    current[2].source = None
+    current[3].success = None
+    current[4].condition = "right"
+    current[4].success = False
+    report = screen(batch(*current, name="again"))
+    team = votes(report)
+    for b in team:
+        b.votes = {r.uid: b.votes[r.uid] for r in report.records if r.lane != "remaining"}
+    after = decide(report, team, "lead", {})
+    pending = {r.uid for r in report.records if r.lane == "remaining"}
+    assert pending
+    paths = [tmp_path / "before.json", tmp_path / "after.json"]
+    for path, v in zip(paths, [before, after], strict=True):
+        path.write_text(v.model_dump_json(), encoding="utf8")
+    out = tmp_path / "result"
+    outcome = CliRunner().invoke(app, ["retest", *map(str, paths), "-o", str(out), "--check"])
+    assert outcome.exit_code == 1
+    with (out / "followup.csv").open(encoding="utf-8-sig", newline="") as f:
+        (row,) = csv.DictReader(f)
+    assert row["status"] == "failed_again" and row["excluded"] == "2"
+    assert row["repeat_logged"] == "retry_logged" and row["repeat_issues"] == ""
+    with (out / "pending.csv").open(encoding="utf-8-sig", newline="") as f:
+        blocked = {x["id"]: x for x in csv.DictReader(f)}
+    assert set(blocked) == pending | {"1", "2", "3", "4", "5"}
+    assert blocked["1"]["excluded_by"] == "prior_source"
+    assert blocked["3"]["excluded_by"] == "source_missing"
+    assert blocked["2"]["result"] == "retest"
+    assert blocked["4"]["result"] == "unresolved"
+    assert blocked["5"]["condition"] == "right" and blocked["5"]["findings"] == "failed"
+    assert all(blocked[uid]["result"] == "not_reviewed" for uid in pending)
+
+
 def test_no_relabelling_same_motion_or_substituting_unreviewed_trials(tmp_path: Path) -> None:
     motion = [float(i) for i in range(25)] + RETRY
     t = trial(1, motion)
@@ -370,6 +444,10 @@ def test_no_relabelling_same_motion_or_substituting_unreviewed_trials(tmp_path: 
     )
     assert outcome.exit_code == 1
     assert (tmp_path / "tracking" / "followup.csv").is_file()
+    with (tmp_path / "tracking/pending.csv").open(encoding="utf-8-sig", newline="") as f:
+        (excluded,) = csv.DictReader(f)
+    assert excluded["id"] == "99" and excluded["excluded_by"] == "prior_trace"
+    assert excluded["result"] == "checked"
     report = screen(batch(*(trial(i) for i in range(10)), name="C"))
     group = votes(report)
     for b in group:

@@ -42,9 +42,14 @@ vlarux screen batch.json -o first
 # Open first/review.html. Two reviewers export their judgments independently.
 # A lead imports both, rules on conflicts and downloads panel.json.
 vlarux decide first/report.json panel.json -o before
-# Review a fresh batch under the same protocol and save its decision in after/.
+# Collect new runs for the setups in before/retest.csv under the same protocol.
+vlarux screen batch-next.json --review-all -o second
+# Repeat independent review and save the new lead decision as second/panel.json.
+vlarux decide second/report.json second/panel.json -o after
 vlarux retest before/decision.json after/decision.json -o followup --check
 ```
+
+`--review-all` queues every run for both reviewers without changing the sampling budget or ranking. Check `followup/followup.csv` for missing setups, insufficient runs and repeated issues. `followup/pending.csv` identifies individual runs still open or excluded from the retest. A missing setup may have no run IDs at all.
 
 The example uses gripper motion calibrated for that task. For new stations the default is longest first. Compare equal review budgets before switching. A flag is a cue to inspect evidence. Unreviewed records remain unreviewed. Use `vlarux lineage` on combined recordings to detect exact copies and subclips before splitting training and evaluation data.
 
