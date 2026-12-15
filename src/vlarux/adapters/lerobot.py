@@ -389,10 +389,22 @@ def _load_lerobot_v3_dataset(
         max_reward: float | None = None
         if eval_outcomes and (task_name, ep_idx) in eval_outcomes:
             succ, seed, total_reward, max_reward = eval_outcomes[(task_name, ep_idx)]
-        elif data_path.is_file():
+        else:
             shard_map = _get_shard_outcomes(data_path)
             if ep_idx in shard_map:
                 succ, total_reward, max_reward = shard_map[ep_idx]
+            # Some HIL recordings store the operator verdict only in meta/episodes.
+            # A completed task can include human control. Never infer autonomy or a seed.
+            verdict = row.get("episode_success")
+            label_success = recorded_success(verdict)
+            if isinstance(verdict, str) and verdict in ("success", "failure"):
+                label_success = verdict == "success"
+            if label_success is not None:
+                if succ is not None and succ != label_success:
+                    warnings.append(f"Episode {ep_idx}: episode_success and next.success conflict, outcome unknown")
+                    succ = None
+                else:
+                    succ = label_success
 
         outcome = (
             EpisodeOutcome.SUCCESS

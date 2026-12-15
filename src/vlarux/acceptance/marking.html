@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>VLARUX · 参考画面 / Reference frame</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;background:#f5f6f8;color:#121729;--blue:#1734db;--line:#c3cbda}
+*{box-sizing:border-box;overflow-wrap:anywhere}
+body{margin:0}
+header{background:#0b1021;color:white;padding:16px max(5vw,20px);display:flex;align-items:center;gap:16px}
+header b{letter-spacing:.12em}
+header a{color:inherit;margin-left:auto}
+main{max-width:1300px;margin:auto;padding:clamp(20px,4vw,66px)}
+h1{font-weight:500;letter-spacing:-.03em;font-size:clamp(28px,3.35vw,52px);margin:0}
+p,small{color:#434f66;margin:10px 0 20px;max-width:72ch}
+section{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(285px,1fr);gap:4vw;margin-top:26px}
+#photo{position:relative;cursor:crosshair;touch-action:none;user-select:none;background:#111}
+#photo img{width:100%;height:auto;display:block;-webkit-user-drag:none;pointer-events:none}
+#photo i{position:absolute;pointer-events:none;border:2px solid var(--edge);box-shadow:0 0 0 1px #101528, inset 0 0 0 1px #101528}
+#photo i:after{content:attr(data-key);position:absolute;left:-2px;bottom:100%;background:var(--edge);color:#071026;font:600 12px system-ui;padding:0 4px}
+.object{--edge:#4cdfff}.jaw{--edge:#ffce51}
+.caption{display:flex;gap:8px;justify-content:space-between;color:#465068;font-size:14px;font-variant-numeric:tabular-nums;margin-top:9px}
+button,input{font:inherit;color:inherit;min-width:0;min-height:44px;background:white;border:1px solid var(--line)}
+button{cursor:pointer;padding:9px 12px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#targets{display:grid;gap:7px}
+#targets button{display:flex;align-items:center;text-align:left;gap:10px;border-left:7px solid var(--edge)}
+#targets button[aria-pressed=true]{background:#10152a;color:white}
+output{font:14px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#targets output{margin-left:auto}
+#hint{min-height:3.2em}
+#coords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+label{font-size:14px}input[type=number]{width:100%;padding-left:6px;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.view{display:flex;margin:10px 0;align-items:center;gap:9px}
+.view input{width:20px;height:20px;flex-shrink:0}
+#save{background:var(--blue);border-color:var(--blue);color:white}
+#actions{display:flex;gap:10px;flex-wrap:wrap}
+#status{min-height:1.6em;color:#1734db}
+@media(max-width:810px){section{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}#hint{min-height:0}header{font-size:14px}}
+</style>
+<header><b>VLARUX</b><span data-en="Offline setup">本地设置</span><a id="lang" href="?lang=en">English</a></header>
+<main>
+<h1 data-en="Mark the object and one finger">框出目标和一侧夹指</h1>
+<p data-en="Drag twice on this reference frame. Use the same fixed camera for the batch. The image stays on this device.">在这张参考画面上拖动两次。整批录像都要使用这个固定机位。画面只保存在本机。</p>
+<section>
+<div>
+<div id="photo">
+<img src="data:image/png;base64,__IMAGE__" draggable="false" alt="参考画面 / Reference frame">
+<i id="object" class="object" data-key="A" hidden></i><i id="jaw" class="jaw" data-key="B" hidden></i>
+</div>
+<div class="caption"><span id="ref"></span><output id="size"></output></div>
+</div>
+<div>
+<div id="targets" role="group" aria-label="取框 / Selection">
+<button class="object" id="pickA"><span data-en="A · Object">A · 目标物体</span><output id="a"></output></button>
+<button class="jaw" id="pickB"><span data-en="B · Finger">B · 一侧夹指</span><output id="b"></output></button>
+</div>
+<p id="hint" aria-live="polite"></p>
+<div id="coords">
+<label>X<input id="x" type="number" min="0"></label><label>Y<input id="y" type="number" min="0"></label>
+<label><span data-en="Width">宽</span><input id="w" type="number" min="3"></label>
+<label><span data-en="Height">高</span><input id="h" type="number" min="3"></label>
+</div>
+<label class="view"><input type="checkbox" id="side"><span data-en="Upright side view. Check for drops.">竖直方向朝上的侧面录像，检查掉落。</span></label>
+<div id="actions"><button id="save" disabled data-en="Save boxes.json">保存 boxes.json</button><button id="reset" data-en="Clear selection">清除当前框</button></div>
+<p id="status" role="status"></p>
+<small data-en="The file contains the boxes and reference identifiers. Run vlarux target again with --boxes boxes.json to check colors and build the tracker.">文件记录取框位置和参考标识。再次运行 vlarux target，加入 --boxes boxes.json 来校验颜色并生成跟踪配置。</small>
+</div></section>
+<noscript>请在本地浏览器启用 JavaScript。Enable JavaScript in your local browser.</noscript>
+</main>
+<script type="application/json" id="identity">__IDENTITY__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),data=JSON.parse($("identity").textContent);
+const en=new URLSearchParams(location.search).get("lang")==="en",say=(cn,eng)=>en?eng:cn;
+if(en){
+ document.documentElement.lang="en";
+ document.querySelectorAll("[data-en]").forEach(el=>el.textContent=el.dataset.en);
+ $("lang").textContent="中文";$("lang").href="?lang=zh"
+}
+const photo=$("photo"),img=photo.querySelector("img"),inputs=["x","y","w","h"].map($);
+let active=0,origin=null;
+const boxes=[null,null],tools=[$("pickA"),$("pickB")],shapes=[$("object"),$("jaw")];
+$("ref").textContent=data.reference+say(" · 第 "," · frame ")+data.frame+say(" 帧","");
+$("side").checked=data.side_view;
+const valid=b=>b&&b.every(Number.isInteger)&&b[0]>=0&&b[1]>=0&&b[2]>=3&&b[3]>=3&&b[0]+b[2]<=img.naturalWidth&&b[1]+b[3]<=img.naturalHeight;
+function draw(updateInputs=true){
+ const width=img.naturalWidth,height=img.naturalHeight;
+ $("size").textContent=width+" × "+height;
+ tools.forEach((tool,i)=>{
+   const shape=shapes[i],b=boxes[i];
+   tool.setAttribute("aria-pressed",String(active===i));
+   tool.querySelector("output").textContent=valid(b)?b.join(", "):say("未选","Not set");
+   shape.hidden=!valid(b);
+   if(!shape.hidden){
+     const pct=(n,total)=>100*n/total+"%";
+     Object.assign(shape.style,{left:pct(b[0],width),top:pct(b[1],height),width:pct(b[2],width),height:pct(b[3],height)})
+   }
+ });
+ $("hint").textContent=active?say("框住靠近物体的一段夹指，避开物体和背景。","Mark a small patch of one finger, without the object or background."):say("框住物体有明显颜色的部分，尽量避开夹指。","Mark the colored part of the object. Keep the fingers out.");
+ if(updateInputs)inputs.forEach((el,i)=>el.value=boxes[active]?.[i]??"");
+ $("save").disabled=!boxes.every(valid)||origin!==null;
+}
+function select(i){active=i;$("status").textContent="";draw()}
+tools.forEach((b,i)=>b.onclick=()=>select(i));
+$("reset").onclick=()=>{boxes[active]=null;select(active)};
+inputs.forEach(el=>el.oninput=()=>{
+ boxes[active]=inputs.map(x=>x.value===""?null:x.valueAsNumber);
+ $("status").textContent=valid(boxes[active])?"":say("用整数填写完整坐标，取框至少为 3 × 3 像素，不能超出画面。","Use whole numbers and at least 3 × 3 pixels within the image.");
+ draw(false)
+});
+function position(e){
+ const r=photo.getBoundingClientRect(),clamp=n=>Math.min(1,Math.max(0,n));
+ return [Math.round(clamp((e.clientX-r.left)/r.width)*img.naturalWidth),Math.round(clamp((e.clientY-r.top)/r.height)*img.naturalHeight)]
+}
+photo.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||!img.naturalWidth)return;
+ photo.setPointerCapture(e.pointerId);origin={id:e.pointerId,at:position(e),previous:boxes[active],index:active};
+ $("status").textContent="";draw()
+};
+function drag(e){
+ if(e.pointerId!==origin?.id)return;
+ const [x,y]=position(e),[a,b]=origin.at;
+ boxes[origin.index]=[Math.min(a,x),Math.min(b,y),Math.abs(a-x),Math.abs(b-y)];
+ draw()
+}
+photo.onpointermove=drag;
+photo.onpointerup=e=>{
+ if(e.pointerId!==origin?.id)return;
+ drag(e);
+ const {previous,index}=origin;origin=null;
+ if(!valid(boxes[index])){
+   boxes[index]=previous;$("status").textContent=say("请拖出至少 3 × 3 像素的框。","Drag a box of at least 3 × 3 pixels.")
+ }else if(index===0&&!boxes[1])active=1;
+ draw()
+};
+photo.onlostpointercapture=e=>{
+ if(e.pointerId===origin?.id){boxes[origin.index]=origin.previous;origin=null;draw()}
+};
+$("save").onclick=()=>{
+ if(!boxes.every(valid)||origin)return;
+ const result={...data,object_box:boxes[0],jaw_box:boxes[1],side_view:$("side").checked};
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:"application/json"}));a.download="boxes.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ $("status").textContent=say("请检查下载的 boxes.json。","Check the downloaded boxes.json file.")
+};
+img.onload=()=>draw();draw();
+</script>
+</html>

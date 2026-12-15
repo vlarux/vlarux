@@ -23,6 +23,7 @@ from websockets.exceptions import WebSocketException
 from websockets.uri import parse_uri
 
 from vlarux import __version__
+from vlarux.acceptance.commands import register as register_acceptance
 from vlarux.adapters.base import safe_resolve_under
 from vlarux.adapters.checkpoint import inspect_checkpoint
 from vlarux.adapters.detect import load_run_auto
@@ -66,6 +67,7 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+register_acceptance(app)
 console = Console()
 err_console = Console(stderr=True)
 

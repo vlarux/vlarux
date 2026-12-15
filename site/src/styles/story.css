@@ -1,0 +1,140 @@
+/* Homepage, continuous story below the original night plate */
+.chapter {padding-block:var(--pad)}
+.chapter .measure>h2,.chapter h2 {line-height:1.16}
+.paper {background:var(--color-paper);color:var(--color-night);--muted:var(--color-steel)}
+.paper :focus-visible {outline-color:var(--color-blue)}
+.paper .text-link:hover {color:var(--color-blue)}
+.pitch h1 {font-size:clamp(36px,min(4.85vw,9.35svh),105px);line-height:1.14}
+.pitch:lang(en) h1 {font-size:min(3.66vw,8.25svh)}
+.pitch p {max-width:min(34vw,48ch);text-wrap:pretty;line-height:1.65}
+.pitch {top:36%}
+.pitch:lang(zh) p {max-width:min(37vw,25em);text-wrap:wrap}
+.pitch p span {display:inline-block;max-width:100%;text-wrap:balance}
+.chapter p:lang(zh),#pilot p:lang(zh) {text-wrap:balance}
+.pitch h1:lang(zh) {letter-spacing:-.035em}
+.hero .action {margin-top:24px}
+/* Two consecutive reaches, original camera aspect ratio and timecodes. */
+.story-intro {align-items:end;margin-bottom:clamp(28px,4vw,60px)}
+.story-intro p {max-width:52ch}
+.source {display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-bottom:18px}
+.source:hover {color:var(--color-blue)}
+.outcomes,.closeups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vw,24px)}
+.chapter img {display:block;width:100%;height:auto}
+.outcomes figcaption,.closeups figcaption {margin-top:12px;font-size:15px}
+.outcomes figcaption {display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.outcomes time,.closeups figcaption {color:var(--muted);font:14px var(--font-mono)}
+:is(#review,#basket-review) {background:var(--color-blue);--muted:var(--color-white);padding-block:clamp(55px,6vw,100px)}
+:is(#review,#basket-review) .split,:is(#report,#basket-report) .split,:is(#evidence,#basket-evidence) .split {align-items:center}
+.timestamp {font-size:clamp(80px,12vw,202px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.075em}
+.timestamp small {font-size:.3em;letter-spacing:-.042em}
+:is(#review,#basket-review) .text-link,:is(#retest,#basket-retest) .text-link {margin-top:16px}
+:is(#review,#basket-review) .text-link:hover {color:var(--color-paper)}
+.record-head {margin-bottom:22px}
+.record-head h2 {font-size:clamp(26px,2.72vw,44px)}
+.record-head .label {margin-bottom:10px}
+.recordings {padding-block:clamp(34px,4vw,66px)}
+.choice button {padding-inline:12px}
+.pair figcaption,.controls output {font-variant-numeric:tabular-nums}
+.record-notes p {text-wrap:pretty}
+:is(#evidence,#basket-evidence) {border-top:var(--line)}
+:is(#evidence,#basket-evidence) h2,:is(#report,#basket-report) h2,:is(#retest,#basket-retest) h2 {font-size:clamp(31px,3.05vw,52px)}
+.closeups {margin-top:28px;gap:12px}
+.trace h3 {font-size:clamp(20px,1.8vw,31px)}
+.trace p {margin-top:6px}
+.plot {position:relative;margin:55px 0 22px}
+.plot>span {position:absolute;bottom:100%;transform:translateX(-50%);white-space:nowrap}
+.plot>span,.plot>div,.trace figcaption {font-size:14px;font-variant-numeric:tabular-nums}
+.plot>div {display:flex;justify-content:space-between;color:var(--muted);border-top:var(--line);padding-top:10px}
+.plot svg {width:100%;height:auto}
+.plot line {stroke:var(--color-sky);stroke-width:1.4}
+.plot polyline {fill:none;stroke:var(--color-white);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.plot polyline:last-child {stroke:var(--color-sky);stroke-dasharray:6 4}
+.trace figcaption {display:flex;gap:20px}
+.trace figcaption span {display:flex;align-items:center;gap:9px}
+.trace figcaption span::before {content:"";width:26px;border-top:2px solid var(--color-white)}
+.trace figcaption span+span::before {border-top:2px dashed var(--color-sky)}
+:is(#report,#basket-report) .split {grid-template-columns:.78fr 1.22fr;gap:5vw}
+.report-screen {display:block;box-shadow:0 20px 48px var(--color-hairLight)}
+.exports {display:flex;gap:2px 24px;flex-wrap:wrap;margin-top:18px}
+.exports .text-link {margin:0}
+:is(#retest,#basket-retest) p {max-width:54ch}
+#pilot h2 {font-size:clamp(40px,4.4vw,78px);line-height:1.18}
+#pilot .split {margin-top:48px;align-items:start}
+#pilot .split>div+div {border-top:var(--line);padding-top:20px}
+#pilot .contact {font-size:clamp(27px,3.15vw,54px)}
+@media(min-width:721px) and (max-aspect-ratio:6/5) {
+  .pitch {top:44%;width:35vw}
+  .pitch h1 {font-size:4.35vw}
+  .pitch:lang(en) h1 {font-size:3.25vw}
+  .pitch p {max-width:32vw;font-size:15px}
+}
+@media(min-width:721px) and (max-width:990px) {
+  .pitch h1 {font-size:min(4.4vw,7.3svh)}
+  .pitch p {font-size:15px}
+  :is(#report,#basket-report) .split {grid-template-columns:1fr 1fr;gap:4vw}
+  .choice button {padding-inline:8px}
+}
+@media(max-width:720px) {
+  .pitch {top:auto;bottom:calc(8% + 14vw)}
+  .pitch h1 {font-size:clamp(32px,10.35vw,53px)}
+  .pitch:lang(en) h1 {font-size:min(8.25vw,48px)}
+  .pitch p {max-width:42ch;margin-top:10px;line-height:1.52}
+  .pitch:lang(zh) p {max-width:min(100%,25em)}
+  .hero .action {margin-top:16px}
+  .motion {bottom:calc(8% + 14vw + 1px)}
+  .night-plate {top:7.5%;width:min(206vw,90cqh)}
+  .chapter .split,:is(#report,#basket-report) .split {grid-template-columns:minmax(0,1fr);gap:30px}
+  .outcomes figcaption,.closeups figcaption {font-size:13px}
+  .outcomes time {width:100%;font-size:12px}
+  .timestamp {font-size:22vw}
+  :is(#review,#basket-review) .label {margin-bottom:10px}
+  .record-head {gap:14px;margin-bottom:14px}
+  .choice,.cameras {max-width:100%;flex-wrap:wrap}
+  .choice button,.cameras button {padding-inline:12px}
+  .trace {margin-top:10px}
+  #pilot .split {margin-top:30px}
+  #pilot h2 {font-size:clamp(29px,7.8vw,46px)}
+}
+@media(max-width:374px) {
+  .hero .action {gap:22px}
+  .choice button,.cameras button {font-size:13px;padding-inline:8px}
+  .closeups figcaption {font-size:12px}
+}
+@media(max-width:720px) and (max-height:750px) {
+  .night-plate {width:81cqh;top:8%}
+  .pitch h1 {font-size:clamp(30px,9.5vw,40px)}
+  .pitch:lang(en) h1 {font-size:min(8vw,37px)}
+  .pitch p {font-size:14px}
+  .pitch,.motion {bottom:calc(7% + 14vw)}
+}
+@media(max-width:380px) and (max-height:600px) {
+  .night-plate {width:72cqh;top:9%}
+  .pitch p {margin-top:7px;line-height:1.4}
+  .hero .action {margin-top:10px;height:42px}
+}
+@media(orientation:landscape) and (max-height:550px) {
+  .night-plate {top:0;width:min(100vw,167cqh)}
+  .pitch {top:17%;bottom:auto;width:46vw}
+  .pitch h1,.pitch:lang(en) h1 {font-size:min(4.2vw,8.2svh);line-height:1.05}
+  .pitch p {font-size:13px;max-width:43vw;line-height:1.35;margin-top:7px}
+  .hero .action {margin-top:9px;height:37px}
+  .motion {bottom:auto}
+}
+@media(min-width:721px) and (max-height:620px) and (min-height:551px) {
+  .pitch {top:39%}
+  .pitch p {font-size:15px;line-height:1.5;margin-top:10px}
+  .hero .action {height:44px;margin-top:16px}
+}
+@media(min-width:551px) and (max-width:720px) and (min-height:551px) {
+  .hero {min-height:650px}
+  .pitch h1,.pitch:lang(en) h1 {font-size:min(5.9svh,45px)}
+  .pitch p {font-size:15px;max-width:54ch}
+  .night-plate {width:77cqh}
+}
+@media(min-width:721px) and (max-width:1100px) {
+  .home .mast,.home .mast nav,.home .utility {gap:1.9vw}
+  .home .mast {font-size:13px}
+}
+@media(scripting:none) {
+  .home .mast nav {flex-wrap:wrap}
+}

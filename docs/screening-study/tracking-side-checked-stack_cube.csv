@@ -1,0 +1,75 @@
+﻿uid,states,reasons,focus,seconds,score
+1,stationary,target_remained_in_place_across_recording,143,9.666666666666666,3471680
+10,stationary,target_remained_in_place_across_recording,144,10.933333333333334,3600494
+11,miss,jaw_left_target_stayed,190,10.233333333333333,5029307
+12,miss,jaw_left_target_stayed,180,11.533333333333333,5161511
+13,miss,jaw_left_target_stayed,182,10.1,5015748
+14,miss,jaw_left_target_stayed,162,9.966666666666667,5002189
+15,miss,jaw_left_target_stayed,176,11.0,5107274
+16,miss,jaw_left_target_stayed,144,9.366666666666667,4941172
+17,miss,jaw_left_target_stayed,142,9.6,4964901
+18,stationary,target_remained_in_place_across_recording,109,9.1,3414053
+19,stationary,target_remained_in_place_across_recording,118,9.333333333333334,3437782
+2,miss,jaw_left_target_stayed,144,9.4,4944562
+20,stationary,target_remained_in_place_across_recording,189,13.133333333333333,2835593
+21,unknown unknown,insufficient_visible_motion insufficient_visible_motion,112 206,10.5,1067797
+22,fall,descent_before_open,204,12.566666666666666,4277966
+23,fall,descent_before_open,150,9.0,3915254
+24,carried,co_motion_until_open,186,11.866666666666667,206780
+25,stationary,target_remained_in_place_across_recording,114,9.6,2476271
+26,fall,descent_before_open,174,10.066666666666666,4023729
+27,fall,descent_before_open,164,9.7,3986441
+28,miss,jaw_left_target_stayed,154,10.0,4016949
+29,miss,jaw_left_target_stayed,136,8.733333333333333,3888136
+3,miss,jaw_left_target_stayed,176,10.633333333333333,5069985
+30,fall,descent_before_open,168,10.166666666666666,4033898
+31,stationary unknown,target_remained_in_place_across_recording insufficient_visible_motion,116 186,9.933333333333334,2510169
+32,carried unknown,co_motion_until_open insufficient_visible_motion,120 160,8.6,874576
+33,unknown unknown,insufficient_visible_motion insufficient_visible_motion,173 221,11.0,1118644
+34,miss,jaw_left_target_stayed,156,9.6,3976271
+35,miss,jaw_left_target_stayed,190,11.3,4149153
+36,stationary unknown,target_remained_in_place_across_recording insufficient_visible_motion,107 157,10.8,2598305
+37,miss,jaw_left_target_stayed,154,9.366666666666667,3952542
+38,unknown miss,insufficient_visible_motion jaw_left_target_stayed,138 196,10.8,4098305
+39,stationary unknown,target_remained_in_place_across_recording insufficient_visible_motion,92 140,9.333333333333334,2449153
+4,miss,jaw_left_target_stayed,178,11.733333333333333,5181850
+40,fall,descent_near_open,240,11.9,4210169
+41,carried,co_motion_until_open,120,8.566666666666666,-128814
+42,carried,co_motion_until_open,132,9.266666666666667,-57627
+43,carried,co_motion_until_open,136,9.1,-74576
+44,carried,co_motion_until_open,146,9.666666666666666,-16949
+45,carried,co_motion_until_open,116,8.833333333333334,-101695
+46,carried,co_motion_until_open,114,8.4,-145763
+47,carried,co_motion_until_open,156,10.133333333333333,30508
+48,carried,co_motion_until_open,112,7.933333333333334,-193220
+49,carried,co_motion_until_open,150,10.9,108475
+5,miss,jaw_left_target_stayed,174,10.7,5076765
+50,carried,co_motion_until_open,156,11.366666666666667,155932
+51,carried,co_motion_until_open,134,9.4,-44068
+52,carried,co_motion_until_open,108,8.066666666666666,-179661
+53,carried,co_motion_until_open,142,9.466666666666667,-37288
+54,carried,co_motion_until_open,132,9.233333333333333,-61017
+55,carried,co_motion_until_open,126,8.733333333333333,-111864
+56,carried,co_motion_until_open,126,9.033333333333333,-81356
+57,carried,co_motion_until_open,140,9.866666666666667,3390
+58,carried,co_motion_until_open,146,10.133333333333333,30508
+59,carried,co_motion_until_open,142,9.5,-33898
+6,miss,jaw_left_target_stayed,192,10.833333333333334,5090324
+65,carried,co_motion_until_open,106,8.7,-115254
+66,carried,co_motion_until_open,118,9.533333333333333,-30508
+67,carried,co_motion_until_open,114,9.366666666666667,-47458
+68,carried,co_motion_until_open,112,8.8,-105085
+69,carried,co_motion_until_open,106,9.1,-74576
+7,miss,jaw_left_target_stayed,192,11.233333333333333,4142373
+70,carried,co_motion_until_open,120,8.2,-166102
+71,carried,co_motion_until_open,110,8.866666666666667,-98305
+72,carried,co_motion_until_open,112,8.433333333333334,-142373
+73,carried,co_motion_until_open,118,8.833333333333334,-101695
+74,carried,co_motion_until_open,118,8.2,-166102
+75,carried,co_motion_until_open,114,8.733333333333333,-111864
+76,carried,co_motion_until_open,102,8.166666666666666,-169492
+77,carried,co_motion_until_open,100,7.033333333333333,-284746
+78,carried,co_motion_until_open,102,8.233333333333333,-162712
+79,carried,co_motion_until_open,140,9.033333333333333,-81356
+8,stationary,target_remained_in_place_across_recording,128,10.6,3566596
+9,stationary,target_remained_in_place_across_recording,144,11.366666666666667,3644562

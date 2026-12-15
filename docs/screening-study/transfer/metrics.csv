@@ -1,0 +1,11 @@
+cohort,target,eligible,k,positives,visible,duration,motion,visual,tracking,retry,minimum,missed_ids
+so0,successful_retry,16,4,1,0,1,1,1,1,1,1,
+so0,any_issue,16,4,1,0,1,1,1,1,1,1,
+so1,successful_retry,16,4,2,0,2,1,1,1,2,2,81
+so1,any_issue,17,4,3,0,2,1,1,1,2,2,81 89
+so2,successful_retry,10,2,2,0,1,1,1,1,1,0,104
+so2,any_issue,15,3,7,0,2,3,3,3,2,2,95 98 104 105
+r30,failed,4,1,3,3,1,1,1,1,1,1,2 3
+r30,assisted,4,1,0,3,0,0,0,0,0,0,
+r32,failed,8,2,1,3,0,0,0,0,0,0,13
+r32,assisted,8,2,3,3,2,2,2,1,2,1,18 24

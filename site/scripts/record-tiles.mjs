@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 import { execFile } from "node:child_process";
-import { access, mkdir, readdir, rm } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readdir } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
 
 const run = promisify(execFile);
 
-const ARTIFACT_DIR = "C:\\Users\\z\\.gemini\\antigravity\\brain\\9ac4f8fe-6fad-4c50-ba72-9ab12cca7c22";
-const TILES = [
-  { key: "proto_a_v4", url: "http://127.0.0.1:4173/prototypes/proto-a/index.html" },
-  { key: "proto_b_v4", url: "http://127.0.0.1:4173/prototypes/proto-b/index.html" },
-  { key: "proto_c_v4", url: "http://127.0.0.1:4173/prototypes/proto-c/index.html" },
-];
+const ARTIFACT_DIR = path.resolve(process.env.VLARUX_RECORD_DIR ?? "qa/klein");
+await mkdir(ARTIFACT_DIR, { recursive: true });
+const production = process.env.VLARUX_VIEW === "night";
+const TILES = production ? [{key:"VLARUX",url:(process.env.VLARUX_PREVIEW ?? "http://127.0.0.1:4373")+"/zh"}] : ["a", "b", "c"].filter(view => !process.env.VLARUX_VIEW || view === process.env.VLARUX_VIEW).map(view => ({
+  key: "klein-" + view,
+  url: "http://127.0.0.1:4173/prototypes/klein/" + view + ".html",
+}));
 
 const EDGE = [
   process.env.EDGE_PATH,
@@ -48,10 +49,7 @@ const browser = await chromium.launch({
 });
 
 for (const tile of TILES) {
-  const raw = path.join(ARTIFACT_DIR, "scratch", `_raw_${tile.key}`);
-  await rm(raw, { recursive: true, force: true });
-  await mkdir(raw, { recursive: true });
-
+  const raw = await mkdtemp(path.join(ARTIFACT_DIR, "capture-"));
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     deviceScaleFactor: 1,
@@ -64,37 +62,57 @@ for (const tile of TILES) {
   });
   page.on("pageerror", (e) => errors.push(String(e)));
 
-  await page.goto(tile.url, { waitUntil: "networkidle", timeout: 30000 });
+  await page.goto(tile.url, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(1200);
+  await page.waitForSelector(production?".planet[data-live=true]":".sphere[data-live=true]");
+  await page.waitForTimeout(600);
 
   // Capture crisp Hero still & hold 3s to showcase ambient real-3D motion
   await page.screenshot({ path: path.join(ARTIFACT_DIR, `${tile.key}_hero.png`) });
-  await page.waitForTimeout(2600);
+  await page.waitForTimeout(production?3500:5900);
 
-  // Smoothly scroll through all sections
-  await page.evaluate(async () => {
-    const total = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const t0 = performance.now();
-    const ms = 5500;
-    await new Promise((done) => {
-      const step = () => {
-        const p = Math.min(1, (performance.now() - t0) / ms);
-        window.scrollTo(0, total * p);
-        if (p < 1) requestAnimationFrame(step);
-        else done();
-      };
-      requestAnimationFrame(step);
-    });
-  });
+  async function scrollToPart(section,hold=1500){
+    await page.evaluate(async ({section,ms}) => {
+      const start=scrollY;
+      const total=document.querySelector(section).getBoundingClientRect().top;
+      const t0=performance.now();
+      await new Promise(done=>{
+        const step=now=>{
+          const p=Math.min(1,Math.max(0,(now-t0)/ms));
+          scrollTo(0,start+total*(1-Math.cos(Math.PI*p))/2);
+          if(p<1)requestAnimationFrame(step);
+          else done();
+        };
+        requestAnimationFrame(step);
+      });
+    },{section,ms:production?1120:2850});
+    await page.waitForTimeout(hold);
+  }
 
-  await page.evaluate(() => {
-    window.scrollTo(0, Math.round((document.documentElement.scrollHeight - window.innerHeight) * 0.52));
-  });
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: path.join(ARTIFACT_DIR, `${tile.key}_mid.png`) });
-  await page.waitForTimeout(900);
-
+  if(production){
+    await scrollToPart("#case",2800);
+    await scrollToPart("#review",2300);
+  }
+  await scrollToPart(production?"#recordings":"#film",1100);
+  await page.screenshot({ path: path.join(ARTIFACT_DIR, tile.key + "_mid.png") });
+  if(production){
+    await page.locator(".start-film").click();
+    await page.waitForTimeout(11850);
+    await scrollToPart("#evidence",1300);
+    for(let i=0;i<4;i++) await page.locator("#budget").press("ArrowLeft");
+    await page.waitForTimeout(1000);
+    await scrollToPart("#report",2200);
+    await scrollToPart("#retest",1900);
+    await scrollToPart("#local",1600);
+    await scrollToPart("#pilot",3000);
+  }else{
+    await page.locator(".transport button").first().click();
+    await page.waitForTimeout(tile.key.endsWith("b") ? 1300 : 3200);
+    await page.locator(".lenses button").last().click();
+    await page.waitForTimeout(600);
+    await page.locator(".transport button").first().click();
+    await page.waitForTimeout(1900);
+  }
   await ctx.close();
   const [webm] = (await readdir(raw)).filter((f) => f.endsWith(".webm"));
   if (!webm) {
@@ -104,6 +122,7 @@ for (const tile of TILES) {
   const mp4Path = path.join(ARTIFACT_DIR, `${tile.key}.mp4`);
   await run("ffmpeg", [
     "-y",
+    "-ss", "1.05",
     "-i",
     webmPath,
     "-c:v",
@@ -116,7 +135,7 @@ for (const tile of TILES) {
     "+faststart",
     mp4Path,
   ]);
-  await rm(raw, { recursive: true, force: true });
+  if (errors.length) throw Error(errors.join(" | "));
   console.log(`Recorded ${tile.key}.mp4 | errors=${errors.length}`);
 }
 

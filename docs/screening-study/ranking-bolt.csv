@@ -1,0 +1,87 @@
+method,rank,episode,duration,score,events,label
+duration,1,106,64.5,5,438 699,visible
+duration,2,123,57.06666666666667,2,324,visible
+duration,3,131,55.266666666666666,2,459,visible
+duration,4,143,54.03333333333333,0,,not_observed
+duration,5,111,53.733333333333334,2,617,visible
+duration,6,101,49.6,2,475,visible
+duration,7,113,48.6,0,,not_observed
+duration,8,107,48.3,2,372,visible
+duration,9,103,47.36666666666667,5,413 571,visible
+duration,10,108,46.4,5,305 391,visible
+duration,11,137,44.333333333333336,2,353,visible
+duration,12,127,44.0,0,,not_observed
+duration,13,112,42.46666666666667,0,,not_observed
+duration,14,119,42.0,0,,not_observed
+duration,15,125,41.46666666666667,0,,not_observed
+duration,16,145,40.4,0,,not_observed
+duration,17,138,39.63333333333333,0,,not_observed
+duration,18,117,39.36666666666667,0,,not_observed
+duration,19,135,39.36666666666667,0,,not_observed
+duration,20,132,39.0,0,,not_observed
+duration,21,146,38.5,0,,uncertain
+duration,22,120,38.333333333333336,0,,not_observed
+duration,23,116,38.233333333333334,0,,not_observed
+duration,24,109,37.9,0,,not_observed
+duration,25,144,37.4,0,,not_observed
+duration,26,100,36.13333333333333,0,,not_observed
+duration,27,140,36.03333333333333,0,,not_observed
+duration,28,133,35.666666666666664,4,277 397,visible
+duration,29,124,34.53333333333333,0,,not_observed
+duration,30,115,34.233333333333334,2,334,visible
+duration,31,104,34.13333333333333,0,,not_observed
+duration,32,122,33.8,0,,not_observed
+duration,33,149,32.9,0,,not_observed
+duration,34,118,32.766666666666666,2,475,not_observed
+duration,35,139,32.7,0,,not_observed
+duration,36,136,31.233333333333334,2,430,not_observed
+duration,37,141,30.633333333333333,2,409,not_observed
+duration,38,142,29.933333333333334,0,,not_observed
+duration,39,114,29.566666666666666,2,440,not_observed
+duration,40,134,27.733333333333334,2,390,not_observed
+duration,41,147,26.866666666666667,2,346,visible
+duration,42,126,26.033333333333335,2,371,not_observed
+duration,43,148,24.466666666666665,2,313,not_observed
+signals,1,106,64.5,5,438 699,visible
+signals,2,103,47.36666666666667,5,413 571,visible
+signals,3,108,46.4,5,305 391,visible
+signals,4,133,35.666666666666664,4,277 397,visible
+signals,5,123,57.06666666666667,2,324,visible
+signals,6,131,55.266666666666666,2,459,visible
+signals,7,111,53.733333333333334,2,617,visible
+signals,8,101,49.6,2,475,visible
+signals,9,107,48.3,2,372,visible
+signals,10,137,44.333333333333336,2,353,visible
+signals,11,115,34.233333333333334,2,334,visible
+signals,12,118,32.766666666666666,2,475,not_observed
+signals,13,136,31.233333333333334,2,430,not_observed
+signals,14,141,30.633333333333333,2,409,not_observed
+signals,15,114,29.566666666666666,2,440,not_observed
+signals,16,134,27.733333333333334,2,390,not_observed
+signals,17,147,26.866666666666667,2,346,visible
+signals,18,126,26.033333333333335,2,371,not_observed
+signals,19,148,24.466666666666665,2,313,not_observed
+signals,20,143,54.03333333333333,0,,not_observed
+signals,21,113,48.6,0,,not_observed
+signals,22,127,44.0,0,,not_observed
+signals,23,112,42.46666666666667,0,,not_observed
+signals,24,119,42.0,0,,not_observed
+signals,25,125,41.46666666666667,0,,not_observed
+signals,26,145,40.4,0,,not_observed
+signals,27,138,39.63333333333333,0,,not_observed
+signals,28,117,39.36666666666667,0,,not_observed
+signals,29,135,39.36666666666667,0,,not_observed
+signals,30,132,39.0,0,,not_observed
+signals,31,146,38.5,0,,uncertain
+signals,32,120,38.333333333333336,0,,not_observed
+signals,33,116,38.233333333333334,0,,not_observed
+signals,34,109,37.9,0,,not_observed
+signals,35,144,37.4,0,,not_observed
+signals,36,100,36.13333333333333,0,,not_observed
+signals,37,140,36.03333333333333,0,,not_observed
+signals,38,124,34.53333333333333,0,,not_observed
+signals,39,104,34.13333333333333,0,,not_observed
+signals,40,122,33.8,0,,not_observed
+signals,41,149,32.9,0,,not_observed
+signals,42,139,32.7,0,,not_observed
+signals,43,142,29.933333333333334,0,,not_observed

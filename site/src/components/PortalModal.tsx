@@ -1,87 +1,59 @@
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import type { Dict } from "../i18n/en";
+import {useEffect,useRef,useState,type ReactNode} from "react"
+import {createPortal} from "react-dom"
+import {Check,Copy,X} from "lucide-react"
+import {archive,installTracking,screenCube} from "../lib/cube"
+import type {Dict} from "../i18n/en"
 
-interface PortalModalProps {
-  open: boolean;
-  onClose: () => void;
-  copy: Dict["modal"];
+export function Dialog({label,close,children}:{label:string;close:()=>void;children:ReactNode}){
+  const modal=useRef<HTMLDialogElement>(null)
+  useEffect(()=>{
+    const node=modal.current!
+    node.showModal()
+    return ()=>node.close()
+  },[])
+  return createPortal(<dialog ref={modal} aria-label={label} onCancel={close}
+    onClick={e=>{if(e.target===e.currentTarget)close()}}><div className="sheet">{children}</div></dialog>,document.body)
 }
-
-export const PortalModal: React.FC<PortalModalProps> = ({ open, onClose, copy }) => {
-  const [mounted, setMounted] = useState(false);
-  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open || !mounted || typeof document === "undefined") {
-    return null;
-  }
-
-  const handleCopy = async (code: string, idx: number) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedIdx(idx);
-      window.setTimeout(() => setCopiedIdx(null), 1600);
-    } catch {
-      setCopiedIdx(idx);
+export function Command({code,label,done,fail}:{code:string;label:string;done:string;fail:string}){
+  const [status,set]=useState("")
+  const input=useRef<HTMLElement>(null)
+  useEffect(()=>{
+    if(status!==done)return
+    const timer=setTimeout(()=>set(""),1800)
+    return ()=>clearTimeout(timer)
+  },[status,done])
+  async function copy(){
+    try{
+      await navigator.clipboard.writeText(code)
+      set(done)
+    }catch{
+      const text=document.createRange()
+      text.selectNodeContents(input.current!)
+      const selected=window.getSelection()
+      selected?.removeAllRanges()
+      selected?.addRange(text)
+      set(fail)
     }
-  };
-
-  return createPortal(
-    <div
-      className="vx-portal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label={copy.title}
-      onClick={onClose}
-    >
-      <div className="vx-portal-dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="vx-portal-head">
-          <div>
-            <h3>{copy.title}</h3>
-            <p>{copy.subtitle}</p>
-          </div>
-          <button
-            type="button"
-            className="vx-portal-close"
-            onClick={onClose}
-            aria-label={copy.closeLabel}
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="vx-cmd-list">
-          {copy.commands.map((item, idx) => (
-            <div key={item.label} className="vx-cmd-row">
-              <div className="vx-cmd-meta">
-                <span className="vx-cmd-label">{item.label}</span>
-                <code className="vx-cmd-code">{item.code}</code>
-              </div>
-              <button
-                type="button"
-                className="vx-btn-outline vx-btn-sm"
-                onClick={() => handleCopy(item.code, idx)}
-              >
-                {copiedIdx === idx ? copy.copiedLabel : copy.copyLabel}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>,
-    document.body,
-  );
-};
+  }
+  return <div className="command">
+    <code ref={input}>{code}</code><button onClick={copy} aria-label={label} title={label}>{status===done?<Check/>:<Copy/>}</button>
+    <span role="status">{status}</span>
+  </div>
+}
+export function PortalModal({close,copy,example}:{close:()=>void;copy:Dict["modal"];example?:"zh"|"en"}){
+  const zh=example==="zh"
+  const title=example?(zh?"在本机复查 74 次测试":"Review 74 runs locally"):copy.title
+  const commands=example?[
+    {label:zh?"从 GitHub 下载项目，在源码目录安装跟踪版。":"Install tracking from a GitHub source checkout.",code:installTracking},
+    {label:zh?"在解压后的样例目录生成新报告":"Run in the unzipped sample folder",code:screenCube},
+    {label:zh?"负责人导出 panel.json 后生成复测单":"After exporting panel.json from the review desk",code:"vlarux decide report.json panel.json -o decision"}
+  ]:copy.commands
+  return <Dialog label={title} close={close}>
+    <button className="close" aria-label={copy.closeLabel} onClick={close}><X/></button>
+    <h2>{title}</h2>
+    {example?<p>{zh?"直接看报告无需安装。解压后打开 review.html 即可。":"No installation is needed to open review.html. "}<a href={archive} download>{zh?"下载样例":"Download sample"}</a></p>:<p>{copy.subtitle}</p>}
+    {commands.map(item=><section key={item.code}><h3>{item.label}</h3>
+      <Command label={copy.copyLabel} code={item.code} done={copy.copiedLabel} fail={copy.failedLabel}/>
+    </section>)}
+  </Dialog>
+}

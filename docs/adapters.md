@@ -4,6 +4,8 @@
 
 For a LeRobot comparison, use the evaluation directory containing `eval_info.json`. Prefer `per_task` entries with `task_group`, `task_id` and `metrics.per_episode` rows containing an integer `seed` and boolean `success`. For single-environment `per_episode` records, supply an explicit `task_name`. Unlabeled inputs remain useful for replay. Optional `protocol_id` on the run and `initial_state_id` on a row can expose inconsistent conditions. These are project extensions. See [CI rules](ci-integration.md).
 
+LeRobot v3 episode metadata can also carry a boolean `episode_success` or the exact strings `success` and `failure`. An operator can mark a task successful even when a human helped. The label supplies neither a seed nor evidence of autonomous completion. Where both this field and the frame-level `next.success` outcome are present, conflicting labels become unknown with a warning. Explicit evaluation overrides retain their previous precedence.
+
 ## Auto-Detection Priority Order
 
 `vlarux.adapters.detect.load_run_auto()` checks inputs in strict descending richness order:

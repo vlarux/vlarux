@@ -1,0 +1,14 @@
+cohort,refs,remaining,pending,error
+so0,0 1 2 3 4,16,50,
+so1,71 72 73 74 75,17,0,
+so2,93 94 96 97 99,15,0,
+so3,,0,50,insufficient references or no evaluated recordings
+r30,0 1 4 6 7,4,0,
+r31,9 10 11,0,0,insufficient references or no evaluated recordings
+r32,12 14 15 16 17,8,0,
+sessions0,0 1 2 3 4,41,0,
+sessions1,46,0,0,insufficient references or no evaluated recordings
+sessions2,47 48 49 50 51,5,0,
+sessions3,57 58 59 60 61,17,0,
+sessions4,79 80 81 82 83,4,0,
+sessions5,88 89 90 91 92,35,0,

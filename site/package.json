@@ -13,7 +13,8 @@
     "build:ssr": "vite build --ssr src/entry-server.tsx",
     "prerender": "node scripts/prerender.mjs",
     "budget": "node scripts/check-budget.mjs",
-    "build:all": "npm run tokens && npm run typecheck && npm run lint:gates && npm run build && npm run build:ssr && npm run prerender && npm run budget"
+    "qa:site": "node scripts/run-live-qa.mjs",
+    "build:all": "npm run tokens && npm run typecheck && npm run lint:gates && npm run build && npm run build:ssr && npm run prerender && node --test scripts/test-night.mjs && npm run budget"
   },
   "dependencies": {
     "@types/three": "^0.187.0",

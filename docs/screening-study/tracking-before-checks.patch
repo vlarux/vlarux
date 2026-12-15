@@ -1,0 +1,120 @@
+--- a/scripts/side_check.py
++++ b/scripts/side_check.py
+@@ -6,10 +6,10 @@
+ import av
+ import numpy as np
+ from tracking_bench import LAB, STUDY, lot, sha
+-from verify_tracking import compare_table
+ 
+ from vlarux.acceptance.adaptive import calibrate
+ from vlarux.acceptance.adaptive_cli import adaptive_screen
++from vlarux.acceptance.commands import write_table
+ from vlarux.acceptance.models import digest
+ from vlarux.acceptance.tracking import Tracker
+ from vlarux.acceptance.visual import read_views
+@@ -54,8 +54,8 @@
+     ]:
+         (dest / (name + ".json")).write_text(model.model_dump_json(), encoding="utf8")
+     assert e.tracks
+-    compare_table(
+-        STUDY / f"tracking-side-checked-{task}.csv",
++    write_table(
++        STUDY / f"tracking-side-{task}.csv",
+         ["uid", "states", "reasons", "focus", "seconds", "score"],
+         (
+             (
+--- a/scripts/turntable_check.py
++++ b/scripts/turntable_check.py
+@@ -4,10 +4,10 @@
+ 
+ import numpy as np
+ import pyarrow.parquet as pq
+-from verify_tracking import compare_table
+ 
+ from vlarux.acceptance.adaptive import calibrate
+ from vlarux.acceptance.adaptive_cli import adaptive_screen
++from vlarux.acceptance.commands import write_table
+ from vlarux.acceptance.models import Batch, Protocol, Trial, digest
+ from vlarux.acceptance.tracking import Box, Tracker
+ from vlarux.acceptance.visual import read_views
+@@ -104,7 +104,7 @@
+         ]
+         print(group[0], len(records), k, hits, flush=True)
+         all_rows.extend(records)
+-    compare_table(
++    write_table(
+         ROOT / "docs/screening-study/tracking-turntable-final.csv",
+         ["id", "session", "seconds", "old", "tracking", "states"],
+         all_rows,
+--- a/src/vlarux/acceptance/tracking.py
++++ b/src/vlarux/acceptance/tracking.py
+@@ -202,7 +202,7 @@
+         if i and (i % 3 == 0 or i == len(images) - 1) and camera_shift(initial, rgb):
+             unstable = True
+         hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+-        labels, stats, centers = components(tracker.target.mask(hsv))
++        _, stats, centers = components(tracker.target.mask(hsv))
+         candidates = []
+         for idx in range(1, len(stats)):
+             x, y = centers[idx]
+@@ -211,24 +211,16 @@
+                 xy = (round(float(x), 2), round(float(y), 2))
+                 delta = dist(last, xy) / scale if last else 0.0
+                 if delta <= 3.2:
+-                    candidates.append(
+-                        (delta + 0.5 * abs(np.log(area / tracker.area)), xy, area, idx)
+-                    )
++                    candidates.append((delta + 0.5 * abs(np.log(area / tracker.area)), xy, area))
+         target: XY | None = None
+         jaw: XY | None = None
+         size = scale
+         candidates.sort()
+         if candidates and (len(candidates) == 1 or candidates[1][0] - candidates[0][0] > 0.5):
+-            _, target, area, component = candidates[0]
++            _, target, area = candidates[0]
+             last = target
+             size = sqrt(area)
+             mask = tracker.jaw.mask(hsv)
+-            if tracker.format == "vlarux.side/1":
+-                # White lettering and specular highlights move with the object.
+-                # Exclude enclosed marks before looking for a separating finger.
+-                shape = cv2.findNonZero((labels == component).astype(np.uint8))
+-                if shape is not None:
+-                    cv2.fillConvexPoly(mask, cv2.convexHull(shape), 0)
+             # Exclude static surfaces in the same color as the jaw.
+             if i:
+                 change = cv2.cvtColor(cv2.absdiff(initial, rgb), cv2.COLOR_RGB2GRAY)
+--- a/src/vlarux/acceptance/side.py
++++ b/src/vlarux/acceptance/side.py
+@@ -37,8 +37,6 @@
+                 lift = p.frame
+             # Falling in the image alone is also consistent with an intentional lowering.
+             # Require the hand to diverge while the target descends quickly and stays apart.
+-            previous = p
+-            rapid = False
+             for k in range(j + 1, len(points) - 1):
+                 q = points[k]
+                 r = points[k + 1]
+@@ -47,21 +45,13 @@
+                     or q.frame - p.frame > 0.23 * fps
+                     or q.target is None
+                     or q.jaw is None
+-                    or previous.jaw is None
+-                    or previous.target is None
+-                    or dist(previous.jaw, q.jaw) > 1.5 * unit
+                 ):
+                     break
+-                rapid |= (q.target[1] - previous.target[1]) * fps > 6 * unit * (
+-                    q.frame - previous.frame
+-                )
+-                previous = q
+                 if r.target is None or r.jaw is None or r.frame >= until:
+                     continue
+                 down = q.target[1] - p.target[1]
+                 if (
+-                    rapid
+-                    and down > 0.6 * unit
++                    down > 0.6 * unit
+                     and down - (q.jaw[1] - p.jaw[1]) > 0.65 * unit
+                     and dist(q.target, q.jaw) > 1.35 * unit
+                     and dist(r.target, r.jaw) > 1.35 * unit

@@ -27,24 +27,34 @@ export const tokens = {
     "panelGlass": "rgba(6, 9, 20, 0.70)",
     "hairDark": "rgba(214, 226, 255, 0.14)",
     "hairSubtle": "rgba(214, 226, 255, 0.08)",
-    "hairLight": "rgba(11, 16, 32, 0.14)"
+    "hairLight": "rgba(11, 16, 32, 0.14)",
+    "night": "#020305",
+    "black": "#000000",
+    "slate": "#111419",
+    "graphite": "#1C2027",
+    "blue": "#1535EB",
+    "azure": "#3959FF",
+    "paper": "#F4F5F6",
+    "white": "#FFFFFF",
+    "silver": "#BBC1CC",
+    "steel": "#4E5869",
+    "sky": "#A5B7FF",
+    "divider": "rgba(212,222,242,.22)"
   },
   "font": {
     "display": [
-      "\"Space Grotesk\"",
-      "\"Noto Sans SC\"",
-      "system-ui",
+      "Arial",
+      "\"PingFang SC\"",
+      "\"Microsoft YaHei\"",
       "sans-serif"
     ],
     "sans": [
-      "\"Space Grotesk\"",
-      "\"Noto Sans SC\"",
-      "system-ui",
-      "-apple-system",
+      "Arial",
+      "\"PingFang SC\"",
+      "\"Microsoft YaHei\"",
       "sans-serif"
     ],
     "mono": [
-      "\"JetBrains Mono\"",
       "ui-monospace",
       "\"SFMono-Regular\"",
       "Consolas",
@@ -99,6 +109,18 @@ export type TokenName =
   | 'color-hairDark'
   | 'color-hairSubtle'
   | 'color-hairLight'
+  | 'color-night'
+  | 'color-black'
+  | 'color-slate'
+  | 'color-graphite'
+  | 'color-blue'
+  | 'color-azure'
+  | 'color-paper'
+  | 'color-white'
+  | 'color-silver'
+  | 'color-steel'
+  | 'color-sky'
+  | 'color-divider'
   | 'font-display'
   | 'font-sans'
   | 'font-mono'

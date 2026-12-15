@@ -61,8 +61,10 @@ Issues = "https://github.com/vlarux/vlarux/issues"
 Changelog = "https://github.com/vlarux/vlarux/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
+tracking = ["opencv-python-headless>=4.10,<5"]
 hdf5 = ["h5py>=3.10.0"]
 dev = [
+  "opencv-python-headless>=4.10,<5",
   "h5py>=3.10.0",
   "httpx>=0.27.0",
   "mypy>=1.11.0",

@@ -1,0 +1,201 @@
+group,episode,method,frame,hit,windows
+check,62,middle,1231,1,0-76 1223-1355
+check,62,first,163,0,0-76 1223-1355
+check,62,longest,1312,1,0-76 1223-1355
+check,62,visual,1312,1,0-76 1223-1355
+check,64,middle,835,0,183-295
+check,64,first,185,1,183-295
+check,64,longest,344,0,183-295
+check,64,visual,344,0,183-295
+check,65,middle,1086,1,266-340 868-1117
+check,65,first,173,0,266-340 868-1117
+check,65,longest,173,0,266-340 868-1117
+check,65,visual,173,0,266-340 868-1117
+check,66,middle,1286,0,1734-1851
+check,66,first,496,0,1734-1851
+check,66,longest,1061,0,1734-1851
+check,66,visual,1725,0,1734-1851
+check,67,middle,558,0,
+check,67,first,,0,
+check,67,longest,,0,
+check,67,visual,,0,
+check,68,middle,1064,0,18-198 680-903
+check,68,first,208,0,18-198 680-903
+check,68,longest,208,0,18-198 680-903
+check,68,visual,208,0,18-198 680-903
+check,69,middle,1322,0,178-315 1736-1939
+check,69,first,181,1,178-315 1736-1939
+check,69,longest,379,0,178-315 1736-1939
+check,69,visual,1724,0,178-315 1736-1939
+check,70,middle,825,0,
+check,70,first,220,0,
+check,70,longest,220,0,
+check,70,visual,220,0,
+check,71,middle,1013,0,33-193 589-796
+check,71,first,204,0,33-193 589-796
+check,71,longest,204,0,33-193 589-796
+check,71,visual,204,0,33-193 589-796
+check,74,middle,846,0,30-183
+check,74,first,205,0,30-183
+check,74,longest,205,0,30-183
+check,74,visual,205,0,30-183
+check,75,middle,956,0,257-530 1018-1272
+check,75,first,487,1,257-530 1018-1272
+check,75,longest,1312,0,257-530 1018-1272
+check,75,visual,1312,0,257-530 1018-1272
+check,76,middle,893,0,18-198 555-771
+check,76,first,209,0,18-198 555-771
+check,76,longest,209,0,18-198 555-771
+check,76,visual,209,0,18-198 555-771
+check,77,middle,1051,0,177-305 837-936
+check,77,first,175,0,177-305 837-936
+check,77,longest,966,0,177-305 837-936
+check,77,visual,175,0,177-305 837-936
+check,78,middle,948,0,477-575 1026-1300
+check,78,first,179,0,477-575 1026-1300
+check,78,longest,1315,0,477-575 1026-1300
+check,78,visual,1315,0,477-575 1026-1300
+check,80,middle,1005,0,925-1001
+check,80,first,287,0,925-1001
+check,80,longest,287,0,925-1001
+check,80,visual,986,1,925-1001
+check,83,middle,1303,0,0-160 1329-1593
+check,83,first,186,0,0-160 1329-1593
+check,83,longest,186,0,0-160 1329-1593
+check,83,visual,186,0,0-160 1329-1593
+check,85,middle,995,0,33-193
+check,85,first,199,0,33-193
+check,85,longest,199,0,33-193
+check,85,visual,199,0,33-193
+check,87,middle,900,0,14-196 551-755 1102-1320
+check,87,first,196,1,14-196 551-755 1102-1320
+check,87,longest,196,1,14-196 551-755 1102-1320
+check,87,visual,196,1,14-196 551-755 1102-1320
+check,89,middle,965,0,0-213 601-789
+check,89,first,178,1,0-213 601-789
+check,89,longest,831,0,0-213 601-789
+check,89,visual,831,0,0-213 601-789
+check,90,middle,980,0,34-179 1166-1360
+check,90,first,215,0,34-179 1166-1360
+check,90,longest,1369,0,34-179 1166-1360
+check,90,visual,215,0,34-179 1166-1360
+check,91,middle,692,0,258-410
+check,91,first,,0,258-410
+check,91,longest,,0,258-410
+check,91,visual,,0,258-410
+check,92,middle,717,0,
+check,92,first,,0,
+check,92,longest,,0,
+check,92,visual,,0,
+check,93,middle,992,0,28-164
+check,93,first,230,0,28-164
+check,93,longest,230,0,28-164
+check,93,visual,230,0,28-164
+check,94,middle,1079,0,26-176 616-866 1210-1470
+check,94,first,197,0,26-176 616-866 1210-1470
+check,94,longest,197,0,26-176 616-866 1210-1470
+check,94,visual,851,1,26-176 616-866 1210-1470
+check,95,middle,724,0,261-436
+check,95,first,400,1,261-436
+check,95,longest,400,1,261-436
+check,95,visual,400,1,261-436
+check,96,middle,705,0,380-458
+check,96,first,485,0,380-458
+check,96,longest,485,0,380-458
+check,96,visual,485,0,380-458
+check,97,middle,689,1,654-842
+check,97,first,852,0,654-842
+check,97,longest,852,0,654-842
+check,97,visual,852,0,654-842
+check,98,middle,655,0,
+check,98,first,,0,
+check,98,longest,,0,
+check,98,visual,,0,
+check,99,middle,847,0,27-183
+check,99,first,178,1,27-183
+check,99,longest,178,1,27-183
+check,99,visual,178,1,27-183
+check,100,middle,870,0,23-190
+check,100,first,187,1,23-190
+check,100,longest,187,1,23-190
+check,100,visual,187,1,23-190
+check,101,middle,810,0,317-572
+check,101,first,561,1,317-572
+check,101,longest,561,1,317-572
+check,101,visual,561,1,317-572
+check,102,middle,803,0,254-489
+check,102,first,500,0,254-489
+check,102,longest,500,0,254-489
+check,102,visual,500,0,254-489
+check,104,middle,882,1,246-502 863-1147
+check,104,first,493,1,246-502 863-1147
+check,104,longest,1137,1,246-502 863-1147
+check,104,visual,493,1,246-502 863-1147
+test,105,middle,1161,1,183-355 1035-1166
+test,105,first,176,0,183-355 1035-1166
+test,105,longest,349,1,183-355 1035-1166
+test,105,visual,176,0,183-355 1035-1166
+test,106,middle,971,0,184-362
+test,106,first,177,0,184-362
+test,106,longest,959,0,184-362
+test,106,visual,177,0,184-362
+test,107,middle,1398,0,178-350 837-1196 1968-2257
+test,107,first,185,1,178-350 837-1196 1968-2257
+test,107,longest,346,1,178-350 837-1196 1968-2257
+test,107,visual,346,1,178-350 837-1196 1968-2257
+test,108,middle,1252,0,1552-1680
+test,108,first,186,0,1552-1680
+test,108,longest,420,0,1552-1680
+test,108,visual,420,0,1552-1680
+test,109,middle,1080,0,
+test,109,first,185,0,
+test,109,longest,901,0,
+test,109,visual,185,0,
+test,110,middle,1115,0,1449-1582
+test,110,first,554,0,1449-1582
+test,110,longest,819,0,1449-1582
+test,110,visual,554,0,1449-1582
+test,111,middle,1234,0,180-298 1673-1832
+test,111,first,187,1,180-298 1673-1832
+test,111,longest,1836,0,180-298 1673-1832
+test,111,visual,1662,0,180-298 1673-1832
+test,112,middle,1279,0,177-344 724-1037 1745-1912
+test,112,first,169,0,177-344 724-1037 1745-1912
+test,112,longest,1014,1,177-344 724-1037 1745-1912
+test,112,visual,169,0,177-344 724-1037 1745-1912
+test,113,middle,1002,0,385-524 1136-1261
+test,113,first,395,1,385-524 1136-1261
+test,113,longest,1289,0,385-524 1136-1261
+test,113,visual,1289,0,385-524 1136-1261
+test,114,middle,1146,0,280-389
+test,114,first,191,0,280-389
+test,114,longest,1392,0,280-389
+test,114,visual,398,0,280-389
+test,115,middle,1508,0,2157-2361
+test,115,first,2118,0,2157-2361
+test,115,longest,2396,0,2157-2361
+test,115,visual,2118,0,2157-2361
+test,116,middle,1432,0,291-493 1307-1426 2130-2339
+test,116,first,194,0,291-493 1307-1426 2130-2339
+test,116,longest,499,0,291-493 1307-1426 2130-2339
+test,116,visual,281,0,291-493 1307-1426 2130-2339
+test,117,middle,923,0,581-694
+test,117,first,183,0,581-694
+test,117,longest,706,0,581-694
+test,117,visual,183,0,581-694
+test,118,middle,1111,0,1387-1526
+test,118,first,193,0,1387-1526
+test,118,longest,334,0,1387-1526
+test,118,visual,334,0,1387-1526
+test,119,middle,850,0,292-538
+test,119,first,491,1,292-538
+test,119,longest,491,1,292-538
+test,119,visual,491,1,292-538
+test,121,middle,1024,0,1213-1480
+test,121,first,178,0,1213-1480
+test,121,longest,728,0,1213-1480
+test,121,visual,1489,0,1213-1480
+test,122,middle,1213,0,178-319 1071-1185 1758-1909
+test,122,first,197,1,178-319 1071-1185 1758-1909
+test,122,longest,1188,0,178-319 1071-1185 1758-1909
+test,122,visual,1188,0,178-319 1071-1185 1758-1909

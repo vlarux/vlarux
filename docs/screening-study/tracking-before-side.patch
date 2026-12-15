@@ -1,0 +1,114 @@
+--- a/src/vlarux/acceptance/tracking.py
++++ b/src/vlarux/acceptance/tracking.py
+@@ -22,7 +22,7 @@
+ 
+ XY = Annotated[tuple[float, float], BeforeValidator(coordinates)]
+ Box = Annotated[tuple[int, int, int, int], BeforeValidator(coordinates)]
+-State = Literal["miss", "carried", "retry", "separated", "stationary", "fall", "unknown"]
++State = Literal["miss", "carried", "retry", "separated", "stationary", "unknown"]
+ TRANSPORT_PRIOR = (3.0, 3.0, -1.0)
+ 
+ 
+@@ -59,9 +59,6 @@
+             return cv2.inRange(
+                 hsv, (0, 0, max(0, self.value - 55)), (179, 95, min(255, self.value + 55))
+             )
+-        # At the black level sensor tint can produce a saturated but meaningless hue.
+-        if self.value < 40:
+-            return cv2.inRange(hsv, (0, 0, 0), (179, 255, self.value + 35))
+         lo, hi = self.hue - 10, self.hue + 10
+ 
+         def band(a: int, b: int) -> np.ndarray:
+@@ -80,7 +77,7 @@
+ 
+ 
+ class Tracker(Model):
+-    format: Literal["vlarux.tracker/1", "vlarux.side/1"] = "vlarux.tracker/1"
++    format: Literal["vlarux.tracker/1"] = "vlarux.tracker/1"
+     profile: Text
+     reference: Text
+     frame: int = Field(ge=0)
+@@ -152,7 +149,7 @@
+         states = [e.state for e in self.events]
+         return [
+             1.0 if "miss" in states or "retry" in states else 0.5 * float("stationary" in states),
+-            float("separated" in states or "fall" in states),
++            float("separated" in states),
+             float(bool(states) and all(s == "carried" for s in states)),
+         ]
+ 
+@@ -409,8 +406,6 @@
+     if tracker.profile != digest(profile):
+         raise ValueError("Tracker requires the original calibration and camera")
+     traces: dict[str, Trace] = {}
+-    side = tracker.format == "vlarux.side/1"
+-    hz = 15 if side else 10
+     by_id = {t.uid: t for t in batch.trials}
+ 
+     def finish(uid: str, images: Frames) -> None:
+@@ -422,22 +417,13 @@
+                 Transport(start=a, end=b, focus=a, state="unknown", reason="camera_shift")
+                 for a, b in periods
+             ]
+-        elif side and t.fps < 12:
+-            raise ValueError("Side analysis requires at least 12 frames per second")
+-        elif side:
+-            from .side import assess_side
+-
+-            trace.events = assess_side(trace.points, periods, t.fps)
+         else:
+             trace.events = transfers(trace.points, periods, t.fps)
+         traces[uid] = trace
+ 
+     read_views(
+         root,
+-        (
+-            (t, set(range(0, t.frames, max(1, int(t.fps / hz) if side else round(t.fps / hz)))))
+-            for t in batch.trials
+-        ),
++        ((t, set(range(0, t.frames, max(1, round(t.fps / 10))))) for t in batch.trials),
+         consume=finish,
+     )
+     return traces
+--- a/src/vlarux/acceptance/adaptive_cli.py
++++ b/src/vlarux/acceptance/adaptive_cli.py
+@@ -115,7 +115,7 @@
+             focus = [
+                 a.focus
+                 for a in tracks[row.uid].events
+-                if a.state in ("miss", "separated", "retry", "stationary", "fall")
++                if a.state in ("miss", "separated", "retry", "stationary")
+             ]
+             row.events = list(dict.fromkeys(focus + row.events))
+     report.input_sha256 = digest(e)
+@@ -253,12 +253,6 @@
+         video_root: Annotated[Path, typer.Option("--video-root")],
+         object_box: str | None = None,
+         jaw_box: str | None = None,
+-        side_view: Annotated[
+-            bool,
+-            typer.Option(
+-                "--side-view", help="Enable vertical descent checks on an upright side camera."
+-            ),
+-        ] = False,
+         lerobot: Path | None = None,
+         origins: Path | None = None,
+     ) -> None:
+@@ -283,12 +277,12 @@
+                 video_root, [(trial, {frame})], consume=lambda _, frames: images.update(frames)
+             )
+             if object_box and jaw_box:
+-                target = Tracker.build(
+-                    digest(p), uid, frame, images[frame], parse(object_box), parse(jaw_box)
++                save(
++                    Tracker.build(
++                        digest(p), uid, frame, images[frame], parse(object_box), parse(jaw_box)
++                    ),
++                    out,
+                 )
+-                if side_view:
+-                    target.format = "vlarux.side/1"
+-                save(target, out)
+             else:
+                 with out.open("xb") as handle:
+                     Image.fromarray(images[frame]).save(handle, format="PNG")

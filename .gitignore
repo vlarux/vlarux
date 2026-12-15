@@ -20,6 +20,9 @@ web/.vite/
 fixtures_real/
 *.mp4
 !demo/*.mp4
+!site/prototypes/review/motion.mp4
+!site/prototypes/klein/assets/*.mp4
+!site/public/assets/runs/*.mp4
 *.sqlite
 *.sqlite-journal
 *.pt

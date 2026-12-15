@@ -1,0 +1,101 @@
+﻿episode,frames,review,candidate,event_frames,old_rule,longest,longest_flagged,both,wrist_file,first_event_s,wrist_start_s,wrist_end_s
+1821,474,yes,True,61 109 201 258,True,True,True,True,122,3.05,113.45,116.45
+1782,464,yes,True,72 230,True,True,True,True,120,3.6,32.5,35.5
+1731,421,yes,True,56 170 216,True,True,True,True,117,2.8,137.05,140.05
+1736,392,yes,True,69 159 245 340,True,True,True,True,117,3.45,215.05,218.05
+1775,382,yes,True,89 111 126 142 160 207 224 270,True,True,True,True,119,4.45,167.1,170.1
+1769,366,yes,True,61 93 145 202 233,True,True,True,True,119,3.05,89.7,92.7
+1664,304,yes,True,71,True,True,True,True,113,3.55,109.0,112.0
+1767,300,yes,True,76 144,True,True,True,True,119,3.8,53.55,56.55
+1781,296,yes,True,68 108 153,True,True,True,True,120,3.4,17.5,20.5
+1786,278,yes,True,77 130,True,True,True,True,120,3.85,88.75,91.75
+1637,260,yes,True,58 74 133 233,True,True,True,True,111,2.9,134.35,137.35
+1785,257,yes,True,76 131,True,True,True,True,120,3.8,75.85,78.85
+1679,251,yes,True,64 110,True,True,True,True,113,3.2,377.9,380.9
+1695,240,yes,True,58,True,True,True,True,115,2.9,127.7,130.7
+1743,237,yes,True,60,True,True,True,True,117,3.0,338.15,341.15
+1787,232,yes,True,79,True,True,True,True,120,3.95,102.75,105.75
+1808,222,yes,True,76,True,True,True,True,121,3.8,185.1,188.1
+1661,210,not_seen,True,105,True,True,True,True,113,5.25,51.95,54.95
+1806,204,not_seen,False,,True,True,False,False,121,,,
+1631,194,yes,True,56 79 172,True,True,True,True,111,2.8,52.1,55.1
+1635,192,not_seen,True,117,True,True,True,True,111,5.85,83.1,86.1
+1642,188,yes,True,68 127,True,True,True,True,111,3.4,216.35,219.35
+1641,185,yes,True,58 69,True,True,True,True,111,2.9,206.6,209.6
+1772,183,yes,True,64,True,True,True,True,119,3.2,127.7,130.7
+1719,181,not_seen,False,,True,True,False,False,117,,,
+1789,179,not_seen,False,,True,False,False,False,120,,,
+1815,176,not_seen,False,,True,False,False,False,122,,,
+1728,173,not_seen,False,,True,False,False,False,117,,,
+1797,172,not_seen,False,,True,False,False,False,121,,,
+1800,171,not_seen,False,,True,False,False,False,121,,,
+1770,170,not_seen,True,65,True,False,True,False,119,3.25,108.2,111.2
+1807,170,not_seen,False,,True,False,False,False,121,,,
+1788,167,not_seen,False,,True,False,False,False,120,,,
+1727,163,not_seen,False,,True,False,False,False,117,,,
+1805,162,not_seen,False,,True,False,False,False,121,,,
+1810,162,not_seen,False,,True,False,False,False,122,,,
+1817,161,not_seen,False,,True,False,False,False,122,,,
+1754,160,not_seen,False,,True,False,False,False,118,,,
+1756,160,not_seen,False,,True,False,False,False,118,,,
+1791,160,not_seen,True,72,True,False,True,False,120,3.6,139.1,142.1
+1814,160,not_seen,False,,True,False,False,False,122,,,
+1818,160,not_seen,False,,True,False,False,False,122,,,
+1822,160,not_seen,False,,True,False,False,False,122,,,
+1780,159,not_seen,False,,True,False,False,False,120,,,
+1653,156,not_seen,True,116,True,False,False,False,111,5.8,522.8,525.8
+1790,156,not_seen,False,,True,False,False,False,120,,,
+1820,156,not_seen,False,,True,False,False,False,122,,,
+1739,155,not_seen,True,61,True,False,False,False,117,3.05,278.25,281.25
+1724,154,not_seen,False,,True,False,False,False,117,,,
+1639,153,not_seen,True,115,True,False,False,False,111,5.75,157.8,160.7
+1647,152,not_seen,False,,True,False,False,False,111,,,
+1721,151,not_seen,False,,True,False,False,False,117,,,
+1744,151,not_seen,True,108,True,False,False,False,117,5.4,352.4,355.4
+1758,151,not_seen,False,,True,False,False,False,118,,,
+1804,151,not_seen,False,,True,False,False,False,121,,,
+1812,151,not_seen,False,,True,False,False,False,122,,,
+1726,150,not_seen,False,,True,False,False,False,117,,,
+1759,150,not_seen,True,113,True,False,False,False,118,5.65,110.95,113.8
+1746,149,not_seen,False,,True,False,False,False,117,,,
+1763,149,not_seen,True,113,True,False,False,False,118,5.65,155.95,158.75
+1783,149,not_seen,False,,True,False,False,False,120,,,
+1725,148,not_seen,False,,True,False,False,False,117,,,
+1741,148,not_seen,False,,True,False,False,False,117,,,
+1762,148,not_seen,False,,True,False,False,False,118,,,
+1794,148,not_seen,False,,True,False,False,False,121,,,
+1819,147,not_seen,False,,True,False,False,False,122,,,
+1674,146,not_seen,False,,True,False,False,False,113,,,
+1749,145,not_seen,False,,True,False,False,False,118,,,
+1778,145,not_seen,False,,True,False,False,False,119,,,
+1798,145,not_seen,False,,True,False,False,False,121,,,
+1730,144,not_seen,False,,True,False,False,False,117,,,
+1811,144,not_seen,False,,True,False,False,False,122,,,
+1816,144,not_seen,False,,True,False,False,False,122,,,
+1747,143,not_seen,False,,True,False,False,False,117,,,
+1753,143,not_seen,True,112,True,False,False,False,118,5.6,52.95,55.5
+1779,143,not_seen,False,,True,False,False,False,120,,,
+1649,142,not_seen,True,68,True,False,False,False,111,3.4,417.65,420.65
+1656,141,not_seen,True,111,True,False,False,False,111,5.55,619.4,621.9
+1678,140,unclear,True,64,True,False,False,False,113,3.2,367.25,370.25
+1751,140,not_seen,False,,True,False,False,False,118,,,
+1757,140,not_seen,False,,True,False,False,False,118,,,
+1760,140,not_seen,True,110,True,False,False,False,118,5.5,121.9,124.4
+1771,140,not_seen,False,,True,False,False,False,119,,,
+1732,137,not_seen,False,,True,False,False,False,117,,,
+1809,137,not_seen,False,,True,False,False,False,122,,,
+1652,136,not_seen,True,110,True,False,False,False,111,5.5,515.7,518.0
+1733,135,not_seen,False,,True,False,False,False,117,,,
+1657,133,not_seen,False,,True,False,False,False,111,,,
+1755,131,not_seen,False,,True,False,False,False,118,,,
+1750,130,not_seen,False,,True,False,False,False,118,,,
+1643,129,not_seen,False,,True,False,False,False,111,,,
+1634,128,not_seen,True,111,True,False,False,False,111,5.55,76.4,78.25
+1720,128,not_seen,False,,True,False,False,False,117,,,
+1632,119,not_seen,False,,True,False,False,False,111,,,
+1633,118,not_seen,False,,True,False,False,False,111,,,
+1630,115,not_seen,False,,True,False,False,False,111,,,
+1686,115,not_seen,False,,True,False,False,False,113,,,
+1638,111,not_seen,False,,False,False,False,False,111,,,
+1676,110,not_seen,False,,False,False,False,False,113,,,
+1658,90,not_seen,True,51,True,False,False,False,112,2.55,1.55,4.5

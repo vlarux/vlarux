@@ -1,0 +1,516 @@
+﻿episode,task,policy,frames,closures,candidate,close_frames
+3,Insert the colourful ring into the central wooden peg,diffusion,240,2,True,3 207
+4,Insert the colourful ring into the central wooden peg,diffusion,360,5,True,3 116 153 180 310
+5,Insert the colourful ring into the central wooden peg,diffusion,229,2,True,3 177
+7,Insert the colourful ring into the central wooden peg,diffusion,272,3,True,3 127 238
+11,Insert the colourful ring into the central wooden peg,diffusion,236,2,True,3 199
+12,Insert the colourful ring into the central wooden peg,diffusion,224,2,True,3 185
+22,Insert the colourful ring into the central wooden peg,diffusion,240,2,True,3 205
+30,Insert the colourful ring into the central wooden peg,act,220,2,True,3 178
+31,Insert the colourful ring into the central wooden peg,act,226,2,True,3 183
+33,Insert the colourful ring into the central wooden peg,act,240,2,True,3 192
+36,Insert the colourful ring into the central wooden peg,act,214,2,True,3 167
+38,Insert the colourful ring into the central wooden peg,act,213,2,True,3 183
+39,Insert the colourful ring into the central wooden peg,act,260,2,True,3 210
+41,Insert the colourful ring into the central wooden peg,act,218,2,True,3 176
+42,Insert the colourful ring into the central wooden peg,act,240,2,True,3 190
+44,Insert the colourful ring into the central wooden peg,act,228,2,True,3 185
+45,Insert the colourful ring into the central wooden peg,act,404,3,True,3 194 353
+46,Insert the colourful ring into the central wooden peg,act,213,2,True,3 169
+47,Insert the colourful ring into the central wooden peg,act,200,2,True,3 163
+48,Insert the colourful ring into the central wooden peg,act,230,2,True,3 186
+50,Insert the colourful ring into the central wooden peg,act,479,5,True,3 73 115 312 456
+56,Insert the colourful ring into the central wooden peg,act,246,2,True,3 213
+62,Insert the colourful ring into the central wooden peg,smolvla,236,2,True,3 190
+64,Insert the colourful ring into the central wooden peg,smolvla,365,4,True,3 87 124 320
+67,Insert the colourful ring into the central wooden peg,smolvla,210,2,True,3 168
+72,Insert the colourful ring into the central wooden peg,smolvla,246,2,True,3 205
+74,Insert the colourful ring into the central wooden peg,smolvla,240,2,True,3 199
+76,Insert the colourful ring into the central wooden peg,smolvla,250,2,True,3 207
+79,Insert the colourful ring into the central wooden peg,smolvla,250,2,True,3 215
+84,Insert the colourful ring into the central wooden peg,smolvla,192,2,True,3 168
+85,Insert the colourful ring into the central wooden peg,smolvla,400,3,True,3 101 366
+86,Insert the colourful ring into the central wooden peg,smolvla,210,2,True,3 173
+87,Insert the colourful ring into the central wooden peg,smolvla,200,2,True,3 173
+88,Insert the colourful ring into the central wooden peg,smolvla,220,2,True,3 187
+90,Insert the colourful ring into the central wooden peg,smolvla,204,2,True,3 168
+92,Insert the colourful ring into the central wooden peg,smolvla,200,2,True,3 170
+99,Insert the colourful ring into the central wooden peg,smolvla,220,2,True,3 186
+103,Insert the colourful ring into the central wooden peg,smolvla,216,2,True,3 174
+104,Insert the colourful ring into the central wooden peg,smolvla,200,2,True,3 175
+107,Insert the colourful ring into the central wooden peg,molmoact2,280,4,True,3 115 143 259
+125,Insert the colourful ring into the central wooden peg,molmoact2,198,2,True,3 172
+138,Insert the colourful ring into the central wooden peg,molmoact2,238,3,True,3 88 195
+143,Insert the colourful ring into the central wooden peg,molmoact2,235,2,True,3 188
+156,Insert the colourful ring into the central wooden peg,molmoact2,217,2,True,2 162
+160,Insert the colourful ring into the central wooden peg,molmoact2,239,2,True,3 180
+165,Insert the colourful ring into the central wooden peg,grootn1.7,192,3,True,3 35 164
+166,Insert the colourful ring into the central wooden peg,grootn1.7,210,2,True,3 193
+167,Insert the colourful ring into the central wooden peg,grootn1.7,230,2,True,4 186
+168,Insert the colourful ring into the central wooden peg,grootn1.7,236,2,True,3 207
+169,Insert the colourful ring into the central wooden peg,grootn1.7,229,2,True,4 198
+171,Insert the colourful ring into the central wooden peg,grootn1.7,340,3,True,4 110 302
+172,Insert the colourful ring into the central wooden peg,grootn1.7,304,2,True,3 278
+175,Insert the colourful ring into the central wooden peg,grootn1.7,209,2,True,3 174
+177,Insert the colourful ring into the central wooden peg,grootn1.7,202,2,True,3 175
+178,Insert the colourful ring into the central wooden peg,grootn1.7,260,3,True,3 108 235
+179,Insert the colourful ring into the central wooden peg,grootn1.7,250,2,True,3 221
+180,Insert the colourful ring into the central wooden peg,grootn1.7,204,2,True,3 175
+183,Insert the colourful ring into the central wooden peg,grootn1.7,223,2,True,4 196
+184,Insert the colourful ring into the central wooden peg,grootn1.7,236,3,True,3 97 209
+186,Insert the colourful ring into the central wooden peg,grootn1.7,250,3,True,3 98 233
+187,Insert the colourful ring into the central wooden peg,grootn1.7,360,7,True,3 94 128 156 177 209 337
+188,Insert the colourful ring into the central wooden peg,grootn1.7,224,2,True,3 199
+192,Insert the colourful ring into the central wooden peg,grootn1.7,273,2,True,3 241
+195,Insert the colourful ring into the central wooden peg,pi0,224,3,True,3 86 205
+198,Insert the colourful ring into the central wooden peg,pi0,328,3,True,4 106 302
+214,Insert the colourful ring into the central wooden peg,pi0,470,4,True,4 175 322 451
+217,Insert the colourful ring into the central wooden peg,pi0,536,5,True,4 180 204 288 513
+218,Insert the colourful ring into the central wooden peg,pi0,310,2,True,4 273
+225,Insert the colourful ring into the central wooden peg,pi0.5,426,4,True,3 194 273 388
+227,Insert the colourful ring into the central wooden peg,pi0.5,380,6,True,3 96 145 195 246 360
+228,Insert the colourful ring into the central wooden peg,pi0.5,200,2,True,4 169
+229,Insert the colourful ring into the central wooden peg,pi0.5,467,3,True,3 201 430
+230,Insert the colourful ring into the central wooden peg,pi0.5,204,2,True,3 179
+236,Insert the colourful ring into the central wooden peg,pi0.5,400,4,True,3 176 251 371
+238,Insert the colourful ring into the central wooden peg,pi0.5,304,2,True,3 275
+239,Insert the colourful ring into the central wooden peg,pi0.5,216,2,True,4 182
+240,Insert the colourful ring into the central wooden peg,pi0.5,184,2,True,3 159
+241,Insert the colourful ring into the central wooden peg,pi0.5,200,2,True,3 173
+242,Insert the colourful ring into the central wooden peg,pi0.5,196,2,True,4 163
+244,Insert the colourful ring into the central wooden peg,pi0.5,530,8,True,4 97 128 155 217 316 361 512
+250,Insert the colourful ring into the central wooden peg,pi0.5,429,3,True,4 214 376
+253,Insert the colourful ring into the central wooden peg,pi0.5,224,3,True,4 181 205
+370,Stack the colouful blocks on top of each other,smolvla,390,2,False,4 379
+391,Stack the colouful blocks on top of each other,smolvla,230,2,True,3 225
+409,Stack the colouful blocks on top of each other,smolvla,220,2,True,2 200
+411,Stack the colouful blocks on top of each other,molmoact2,276,2,True,3 262
+453,Stack the colouful blocks on top of each other,molmoact2,269,2,True,3 240
+466,Stack the colouful blocks on top of each other,molmoact2,451,3,True,3 231 440
+476,Stack the colouful blocks on top of each other,grootn1.7,304,2,True,3 295
+478,Stack the colouful blocks on top of each other,grootn1.7,290,2,True,3 273
+479,Stack the colouful blocks on top of each other,grootn1.7,240,2,True,3 232
+486,Stack the colouful blocks on top of each other,grootn1.7,180,2,True,3 165
+489,Stack the colouful blocks on top of each other,grootn1.7,451,2,True,3 223
+495,Stack the colouful blocks on top of each other,grootn1.7,216,2,True,3 204
+498,Stack the colouful blocks on top of each other,grootn1.7,250,2,True,3 235
+499,Stack the colouful blocks on top of each other,grootn1.7,448,2,True,3 103
+504,Stack the colouful blocks on top of each other,pi0,176,2,True,3 165
+508,Stack the colouful blocks on top of each other,pi0,180,1,False,167
+511,Stack the colouful blocks on top of each other,pi0,200,2,True,3 189
+513,Stack the colouful blocks on top of each other,pi0,320,2,False,4 307
+514,Stack the colouful blocks on top of each other,pi0,324,2,False,3 316
+524,Stack the colouful blocks on top of each other,pi0,170,2,True,3 158
+525,Stack the colouful blocks on top of each other,pi0,244,2,True,3 234
+526,Stack the colouful blocks on top of each other,pi0,204,2,True,3 196
+527,Stack the colouful blocks on top of each other,pi0,230,2,True,3 218
+529,Stack the colouful blocks on top of each other,pi0,230,2,True,3 218
+530,Stack the colouful blocks on top of each other,pi0.5,250,2,True,4 235
+531,Stack the colouful blocks on top of each other,pi0.5,220,2,True,2 202
+534,Stack the colouful blocks on top of each other,pi0.5,480,1,False,3
+537,Stack the colouful blocks on top of each other,pi0.5,209,2,True,3 197
+539,Stack the colouful blocks on top of each other,pi0.5,240,2,True,3 219
+540,Stack the colouful blocks on top of each other,pi0.5,236,2,True,3 225
+542,Stack the colouful blocks on top of each other,pi0.5,400,2,False,3 385
+545,Stack the colouful blocks on top of each other,pi0.5,190,2,True,3 184
+546,Stack the colouful blocks on top of each other,pi0.5,300,4,True,3 90 135 294
+548,Stack the colouful blocks on top of each other,pi0.5,190,2,True,3 177
+549,Stack the colouful blocks on top of each other,pi0.5,250,2,True,3 238
+550,Stack the colouful blocks on top of each other,pi0.5,388,2,False,4 359
+557,Stack the colouful blocks on top of each other,pi0.5,500,5,True,4 167 266 311 482
+621,Insert the missing tool into the empty slot on the toolbox,diffusion,398,2,True,3 203
+622,Insert the missing tool into the empty slot on the toolbox,diffusion,333,2,True,3 217
+626,Insert the missing tool into the empty slot on the toolbox,diffusion,312,2,True,3 203
+627,Insert the missing tool into the empty slot on the toolbox,diffusion,350,2,True,3 178
+629,Insert the missing tool into the empty slot on the toolbox,diffusion,304,2,True,3 191
+630,Insert the missing tool into the empty slot on the toolbox,diffusion,316,2,True,3 178
+637,Insert the missing tool into the empty slot on the toolbox,diffusion,410,2,True,3 240
+641,Insert the missing tool into the empty slot on the toolbox,act,456,2,False,3 351
+683,Insert the missing tool into the empty slot on the toolbox,act,638,2,False,3 438
+684,Insert the missing tool into the empty slot on the toolbox,act,557,4,True,3 189 257 552
+694,Insert the missing tool into the empty slot on the toolbox,act,330,2,True,3 212
+696,Insert the missing tool into the empty slot on the toolbox,act,543,3,True,3 164 224
+697,Insert the missing tool into the empty slot on the toolbox,act,364,2,True,3 220
+699,Insert the missing tool into the empty slot on the toolbox,act,536,2,True,4 204
+731,Insert the missing tool into the empty slot on the toolbox,smolvla,320,2,True,3 213
+733,Insert the missing tool into the empty slot on the toolbox,smolvla,580,2,True,3 215
+774,Insert the missing tool into the empty slot on the toolbox,molmoact2,329,2,True,3 228
+778,Insert the missing tool into the empty slot on the toolbox,molmoact2,324,2,True,3 201
+779,Insert the missing tool into the empty slot on the toolbox,molmoact2,324,2,True,3 204
+784,Insert the missing tool into the empty slot on the toolbox,molmoact2,351,3,True,3 273 318
+816,Insert the missing tool into the empty slot on the toolbox,molmoact2,335,2,True,3 177
+820,Insert the missing tool into the empty slot on the toolbox,grootn1.7,354,4,True,3 35 225 293
+824,Insert the missing tool into the empty slot on the toolbox,grootn1.7,340,2,True,3 276
+828,Insert the missing tool into the empty slot on the toolbox,grootn1.7,347,3,True,3 172 232
+830,Insert the missing tool into the empty slot on the toolbox,grootn1.7,330,2,True,3 237
+848,Insert the missing tool into the empty slot on the toolbox,grootn1.7,319,2,True,2 248
+852,Insert the missing tool into the empty slot on the toolbox,pi0,260,2,True,3 193
+853,Insert the missing tool into the empty slot on the toolbox,pi0,300,2,True,3 253
+854,Insert the missing tool into the empty slot on the toolbox,pi0,324,2,True,3 288
+859,Insert the missing tool into the empty slot on the toolbox,pi0,365,2,True,3 194
+863,Insert the missing tool into the empty slot on the toolbox,pi0,330,2,True,3 251
+867,Insert the missing tool into the empty slot on the toolbox,pi0,338,2,True,2 224
+871,Insert the missing tool into the empty slot on the toolbox,pi0,331,2,True,3 253
+872,Insert the missing tool into the empty slot on the toolbox,pi0,296,2,True,3 231
+875,Insert the missing tool into the empty slot on the toolbox,pi0,368,2,False,4 327
+876,Insert the missing tool into the empty slot on the toolbox,pi0,350,2,True,3 258
+877,Insert the missing tool into the empty slot on the toolbox,pi0,332,2,True,3 228
+879,Insert the missing tool into the empty slot on the toolbox,pi0,650,5,True,3 83 138 253 571
+880,Insert the missing tool into the empty slot on the toolbox,pi0.5,303,2,True,3 210
+883,Insert the missing tool into the empty slot on the toolbox,pi0.5,316,2,True,3 185
+885,Insert the missing tool into the empty slot on the toolbox,pi0.5,310,2,True,3 237
+887,Insert the missing tool into the empty slot on the toolbox,pi0.5,300,2,True,3 215
+888,Insert the missing tool into the empty slot on the toolbox,pi0.5,333,2,True,3 191
+890,Insert the missing tool into the empty slot on the toolbox,pi0.5,318,2,True,3 197
+891,Insert the missing tool into the empty slot on the toolbox,pi0.5,350,3,True,3 83 268
+892,Insert the missing tool into the empty slot on the toolbox,pi0.5,416,2,True,3 298
+893,Insert the missing tool into the empty slot on the toolbox,pi0.5,350,2,True,3 237
+895,Insert the missing tool into the empty slot on the toolbox,pi0.5,304,2,True,3 222
+899,Insert the missing tool into the empty slot on the toolbox,pi0.5,280,2,True,2 173
+902,Insert the missing tool into the empty slot on the toolbox,pi0.5,296,2,True,3 195
+903,Insert the missing tool into the empty slot on the toolbox,pi0.5,358,2,True,3 268
+905,Insert the missing tool into the empty slot on the toolbox,pi0.5,300,3,True,3 185 245
+908,Insert the missing tool into the empty slot on the toolbox,pi0.5,280,2,True,3 172
+909,Insert the missing tool into the empty slot on the toolbox,pi0.5,240,2,True,3 167
+963,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,340,5,True,3 129 186 266 333
+964,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,484,7,True,3 131 194 274 336 420 454
+965,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,380,5,True,3 126 208 309 366
+966,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,460,6,True,4 123 190 256 338 452
+968,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,480,5,True,3 129 226 386 445
+970,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,404,5,True,3 166 199 321 382
+972,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,440,6,True,3 124 185 242 305 416
+973,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,389,6,True,5 144 165 201 316 371
+974,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,629,9,True,3 134 204 229 277 345 398 455 574
+977,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,480,5,True,4 165 202 350 429
+979,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,257,3,True,3 141 194
+980,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,296,4,True,3 129 253 265
+981,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,200,3,True,3 127 184
+983,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,332,4,True,3 155 206 314
+984,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,225,3,True,3 134 195
+985,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,243,4,True,3 137 195 227
+986,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,300,4,True,3 130 226 279
+987,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,360,5,True,3 142 205 264 329
+988,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,diffusion,385,5,True,3 165 203 310 359
+997,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,359,2,False,4 321
+1007,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,200,3,True,4 123 166
+1008,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,240,4,True,3 133 183 219
+1009,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,340,2,True,4 272
+1011,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,282,4,True,4 131 183 261
+1014,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,290,4,True,4 153 217 268
+1017,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,310,3,True,3 243 276
+1018,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,act,540,4,True,3 216 374 515
+1021,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,smolvla,216,3,True,3 120 175
+1051,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,molmoact2,400,3,True,258 318 371
+1055,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,molmoact2,356,1,False,343
+1059,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,molmoact2,510,2,False,3 475
+1062,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,molmoact2,250,3,True,3 166 231
+1066,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,molmoact2,260,3,True,3 169 235
+1076,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,molmoact2,250,2,True,3 232
+1111,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,296,3,True,35 166 256
+1112,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,361,3,True,5 132 342
+1114,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,260,3,True,3 195 229
+1117,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,353,4,True,3 211 228 333
+1120,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,230,3,True,20 163 216
+1126,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,310,3,True,3 179 299
+1127,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,280,3,True,2 163 267
+1132,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,316,3,True,18 197 300
+1138,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,grootn1.7,260,3,True,3 176 254
+1141,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,pi0,243,3,True,3 159 205
+1145,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,pi0,210,3,True,3 103 180
+1163,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,pi0,234,3,True,3 153 187
+1171,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,pi0.5,628,7,True,4 129 245 328 504 583 600
+1175,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,pi0.5,666,9,True,4 108 159 214 270 352 392 490 622
+1184,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,pi0.5,200,1,False,127
+1192,Remove the small middle tool (3/8 Extension Bar 75mm) from the toolbox,pi0.5,653,5,True,178 279 418 459 612
+1252,Put the eye drops on the shelf,diffusion,320,3,True,8 117 296
+1255,Put the eye drops on the shelf,diffusion,321,3,True,8 112 289
+1256,Put the eye drops on the shelf,diffusion,297,3,True,8 114 288
+1271,Put the eye drops on the shelf,diffusion,321,3,True,7 120 287
+1277,Put the eye drops on the shelf,diffusion,282,3,True,8 104 252
+1346,Put the eye drops on the shelf,smolvla,178,2,True,8 145
+1377,Put the eye drops on the shelf,smolvla,157,2,True,8 144
+1387,Put the eye drops on the shelf,smolvla,157,2,True,8 136
+1388,Put the eye drops on the shelf,smolvla,174,2,True,8 142
+1433,Put the eye drops on the shelf,molmoact2,181,2,True,7 143
+1435,Put the eye drops on the shelf,molmoact2,185,3,True,7 76 133
+1437,Put the eye drops on the shelf,molmoact2,160,3,True,7 82 135
+1438,Put the eye drops on the shelf,molmoact2,181,2,True,7 151
+1441,Put the eye drops on the shelf,molmoact2,170,2,True,8 146
+1443,Put the eye drops on the shelf,molmoact2,180,3,True,7 111 158
+1444,Put the eye drops on the shelf,molmoact2,170,3,True,7 80 146
+1446,Put the eye drops on the shelf,molmoact2,170,2,True,8 151
+1447,Put the eye drops on the shelf,molmoact2,170,3,True,7 80 149
+1449,Put the eye drops on the shelf,molmoact2,171,2,True,8 155
+1451,Put the eye drops on the shelf,molmoact2,170,2,True,7 145
+1455,Put the eye drops on the shelf,molmoact2,170,2,True,8 142
+1456,Put the eye drops on the shelf,molmoact2,180,2,True,8 148
+1459,Put the eye drops on the shelf,molmoact2,178,2,True,8 151
+1460,Put the eye drops on the shelf,grootn1.7,130,2,True,8 126
+1462,Put the eye drops on the shelf,grootn1.7,146,2,True,8 128
+1463,Put the eye drops on the shelf,grootn1.7,160,2,True,8 140
+1464,Put the eye drops on the shelf,grootn1.7,244,2,True,8 156
+1467,Put the eye drops on the shelf,grootn1.7,161,2,True,7 126
+1470,Put the eye drops on the shelf,grootn1.7,204,2,True,7 175
+1471,Put the eye drops on the shelf,grootn1.7,161,2,True,7 145
+1473,Put the eye drops on the shelf,grootn1.7,145,2,True,7 128
+1476,Put the eye drops on the shelf,grootn1.7,187,2,True,7 141
+1480,Put the eye drops on the shelf,grootn1.7,173,2,True,8 156
+1486,Put the eye drops on the shelf,grootn1.7,180,2,True,8 145
+1488,Put the eye drops on the shelf,grootn1.7,147,2,True,7 126
+1489,Put the eye drops on the shelf,grootn1.7,181,2,True,8 145
+1491,Put the eye drops on the shelf,pi0,181,2,True,8 147
+1493,Put the eye drops on the shelf,pi0,266,3,True,8 76 244
+1494,Put the eye drops on the shelf,pi0,184,2,True,8 137
+1495,Put the eye drops on the shelf,pi0,300,5,True,8 75 89 173 272
+1496,Put the eye drops on the shelf,pi0,320,4,True,8 84 148 296
+1497,Put the eye drops on the shelf,pi0,176,2,True,8 133
+1498,Put the eye drops on the shelf,pi0,160,2,True,8 130
+1500,Put the eye drops on the shelf,pi0,414,5,True,8 90 195 264 387
+1501,Put the eye drops on the shelf,pi0,194,2,True,8 146
+1502,Put the eye drops on the shelf,pi0,245,3,True,8 90 223
+1504,Put the eye drops on the shelf,pi0,316,3,True,8 85 267
+1505,Put the eye drops on the shelf,pi0,168,2,True,8 134
+1506,Put the eye drops on the shelf,pi0,182,2,True,8 146
+1507,Put the eye drops on the shelf,pi0,196,2,True,8 139
+1508,Put the eye drops on the shelf,pi0,178,2,True,8 142
+1509,Put the eye drops on the shelf,pi0,175,2,True,8 137
+1512,Put the eye drops on the shelf,pi0,392,5,True,8 90 170 227 365
+1513,Put the eye drops on the shelf,pi0,196,2,True,8 136
+1514,Put the eye drops on the shelf,pi0,180,2,True,8 143
+1516,Put the eye drops on the shelf,pi0,183,2,True,8 143
+1517,Put the eye drops on the shelf,pi0,181,2,True,8 160
+1518,Put the eye drops on the shelf,pi0,242,2,True,8 138
+1519,Put the eye drops on the shelf,pi0.5,482,3,True,8 220 444
+1521,Put the eye drops on the shelf,pi0.5,300,4,True,8 93 165 269
+1522,Put the eye drops on the shelf,pi0.5,189,2,True,8 158
+1523,Put the eye drops on the shelf,pi0.5,200,2,True,8 140
+1524,Put the eye drops on the shelf,pi0.5,170,2,True,8 141
+1526,Put the eye drops on the shelf,pi0.5,148,2,True,8 138
+1527,Put the eye drops on the shelf,pi0.5,203,2,True,8 156
+1528,Put the eye drops on the shelf,pi0.5,164,2,True,8 139
+1532,Put the eye drops on the shelf,pi0.5,170,2,True,8 139
+1534,Put the eye drops on the shelf,pi0.5,164,2,True,8 134
+1535,Put the eye drops on the shelf,pi0.5,163,2,True,8 125
+1537,Put the eye drops on the shelf,pi0.5,160,2,True,8 132
+1539,Put the eye drops on the shelf,pi0.5,176,2,True,8 147
+1540,Put the eye drops on the shelf,pi0.5,163,2,True,8 139
+1541,Put the eye drops on the shelf,pi0.5,158,2,True,8 134
+1542,Put the eye drops on the shelf,pi0.5,174,2,True,8 144
+1543,Put the eye drops on the shelf,pi0.5,260,4,True,8 77 168 217
+1545,Put the eye drops on the shelf,pi0.5,177,2,True,8 145
+1546,Put the eye drops on the shelf,pi0.5,347,5,True,8 74 87 259 316
+1547,Put the eye drops on the shelf,pi0.5,169,2,True,8 140
+1548,Put the eye drops on the shelf,pi0.5,162,2,True,7 136
+1599,Put the eye drops into the basket,diffusion,164,2,True,7 121
+1604,Put the eye drops into the basket,diffusion,161,2,True,8 123
+1605,Put the eye drops into the basket,diffusion,304,4,True,8 74 122 289
+1607,Put the eye drops into the basket,diffusion,193,2,True,8 127
+1609,Put the eye drops into the basket,diffusion,178,2,True,8 130
+1610,Put the eye drops into the basket,diffusion,187,2,True,8 129
+1611,Put the eye drops into the basket,diffusion,132,1,False,8
+1612,Put the eye drops into the basket,diffusion,143,2,True,8 128
+1618,Put the eye drops into the basket,diffusion,323,4,True,8 84 137 316
+1619,Put the eye drops into the basket,diffusion,340,4,True,8 83 139 316
+1620,Put the eye drops into the basket,diffusion,340,4,True,8 74 123 304
+1622,Put the eye drops into the basket,diffusion,132,2,True,8 122
+1626,Put the eye drops into the basket,diffusion,175,2,True,8 125
+1630,Put the eye drops into the basket,act,115,2,True,8 111
+1631,Put the eye drops into the basket,act,194,4,True,8 56 79 172
+1632,Put the eye drops into the basket,act,119,2,True,8 111
+1633,Put the eye drops into the basket,act,118,2,True,8 112
+1634,Put the eye drops into the basket,act,128,2,True,8 111
+1635,Put the eye drops into the basket,act,192,3,True,8 117 140
+1637,Put the eye drops into the basket,act,260,6,True,7 58 74 133 233 252
+1638,Put the eye drops into the basket,act,111,1,False,7
+1639,Put the eye drops into the basket,act,153,3,True,8 115 138
+1641,Put the eye drops into the basket,act,185,4,True,6 58 69 171
+1642,Put the eye drops into the basket,act,188,4,True,7 68 127 172
+1643,Put the eye drops into the basket,act,129,2,True,8 112
+1647,Put the eye drops into the basket,act,152,2,True,7 109
+1649,Put the eye drops into the basket,act,142,3,True,8 68 111
+1652,Put the eye drops into the basket,act,136,2,True,8 110
+1653,Put the eye drops into the basket,act,156,3,True,7 116 138
+1656,Put the eye drops into the basket,act,141,3,True,8 111 136
+1657,Put the eye drops into the basket,act,133,2,True,8 111
+1658,Put the eye drops into the basket,act,90,3,True,8 51 82
+1661,Put the eye drops into the basket,smolvla,210,3,True,8 105 196
+1664,Put the eye drops into the basket,smolvla,304,3,True,8 71 284
+1674,Put the eye drops into the basket,smolvla,146,2,True,8 121
+1676,Put the eye drops into the basket,smolvla,110,1,False,8
+1678,Put the eye drops into the basket,smolvla,140,3,True,8 64 109
+1679,Put the eye drops into the basket,smolvla,251,4,True,8 64 110 245
+1686,Put the eye drops into the basket,smolvla,115,2,True,8 105
+1695,Put the eye drops into the basket,molmoact2,240,3,True,8 58 215
+1719,Put the eye drops into the basket,molmoact2,181,2,True,7 147
+1720,Put the eye drops into the basket,molmoact2,128,2,True,8 115
+1721,Put the eye drops into the basket,molmoact2,151,2,True,7 112
+1724,Put the eye drops into the basket,molmoact2,154,2,True,7 109
+1725,Put the eye drops into the basket,molmoact2,148,2,True,7 125
+1726,Put the eye drops into the basket,molmoact2,150,2,True,8 118
+1727,Put the eye drops into the basket,molmoact2,163,2,True,7 127
+1728,Put the eye drops into the basket,molmoact2,173,2,True,6 144
+1730,Put the eye drops into the basket,molmoact2,144,2,True,8 115
+1731,Put the eye drops into the basket,molmoact2,421,5,True,6 56 170 216 397
+1732,Put the eye drops into the basket,molmoact2,137,2,True,8 109
+1733,Put the eye drops into the basket,molmoact2,135,2,True,8 114
+1736,Put the eye drops into the basket,molmoact2,392,6,True,7 69 159 245 340 359
+1739,Put the eye drops into the basket,molmoact2,155,3,True,8 61 115
+1741,Put the eye drops into the basket,molmoact2,148,2,True,8 107
+1743,Put the eye drops into the basket,molmoact2,237,3,True,8 60 207
+1744,Put the eye drops into the basket,molmoact2,151,3,True,7 108 127
+1746,Put the eye drops into the basket,molmoact2,149,2,True,8 109
+1747,Put the eye drops into the basket,molmoact2,143,2,True,8 115
+1749,Put the eye drops into the basket,grootn1.7,145,2,True,7 124
+1750,Put the eye drops into the basket,grootn1.7,130,2,True,8 107
+1751,Put the eye drops into the basket,grootn1.7,140,2,True,8 122
+1753,Put the eye drops into the basket,grootn1.7,143,3,True,7 112 136
+1754,Put the eye drops into the basket,grootn1.7,160,2,True,8 128
+1755,Put the eye drops into the basket,grootn1.7,131,2,True,8 111
+1756,Put the eye drops into the basket,grootn1.7,160,2,True,8 136
+1757,Put the eye drops into the basket,grootn1.7,140,2,True,7 118
+1758,Put the eye drops into the basket,grootn1.7,151,2,True,8 126
+1759,Put the eye drops into the basket,grootn1.7,150,3,True,7 113 133
+1760,Put the eye drops into the basket,grootn1.7,140,3,True,7 110 135
+1762,Put the eye drops into the basket,grootn1.7,148,2,True,8 125
+1763,Put the eye drops into the basket,grootn1.7,149,3,True,7 113 134
+1767,Put the eye drops into the basket,grootn1.7,300,4,True,8 76 144 282
+1769,Put the eye drops into the basket,grootn1.7,366,7,True,8 61 93 145 202 233 335
+1770,Put the eye drops into the basket,grootn1.7,170,3,True,8 65 138
+1771,Put the eye drops into the basket,grootn1.7,140,2,True,7 110
+1772,Put the eye drops into the basket,grootn1.7,183,3,True,8 64 177
+1775,Put the eye drops into the basket,grootn1.7,382,10,True,7 89 111 126 142 160 207 224 270 353
+1778,Put the eye drops into the basket,grootn1.7,145,2,True,8 120
+1779,Put the eye drops into the basket,pi0,143,2,True,8 115
+1780,Put the eye drops into the basket,pi0,159,2,True,8 117
+1781,Put the eye drops into the basket,pi0,296,5,True,8 68 108 153 259
+1782,Put the eye drops into the basket,pi0,464,4,True,8 72 230 407
+1783,Put the eye drops into the basket,pi0,149,2,True,8 126
+1785,Put the eye drops into the basket,pi0,257,4,True,8 76 131 234
+1786,Put the eye drops into the basket,pi0,278,4,True,8 77 130 222
+1787,Put the eye drops into the basket,pi0,232,3,True,8 79 190
+1788,Put the eye drops into the basket,pi0,167,2,True,8 118
+1789,Put the eye drops into the basket,pi0,179,2,True,8 128
+1790,Put the eye drops into the basket,pi0,156,2,True,8 122
+1791,Put the eye drops into the basket,pi0,160,3,True,8 72 126
+1794,Put the eye drops into the basket,pi0,148,2,True,8 123
+1797,Put the eye drops into the basket,pi0,172,2,True,8 121
+1798,Put the eye drops into the basket,pi0,145,2,True,8 120
+1800,Put the eye drops into the basket,pi0,171,2,True,8 120
+1804,Put the eye drops into the basket,pi0,151,2,True,8 121
+1805,Put the eye drops into the basket,pi0,162,2,True,8 126
+1806,Put the eye drops into the basket,pi0,204,2,True,8 143
+1807,Put the eye drops into the basket,pi0,170,2,True,8 136
+1808,Put the eye drops into the basket,pi0,222,3,True,8 76 186
+1809,Put the eye drops into the basket,pi0.5,137,2,True,8 114
+1810,Put the eye drops into the basket,pi0.5,162,2,True,8 109
+1811,Put the eye drops into the basket,pi0.5,144,2,True,8 120
+1812,Put the eye drops into the basket,pi0.5,151,2,True,8 112
+1814,Put the eye drops into the basket,pi0.5,160,2,True,8 130
+1815,Put the eye drops into the basket,pi0.5,176,2,True,5 130
+1816,Put the eye drops into the basket,pi0.5,144,2,True,8 117
+1817,Put the eye drops into the basket,pi0.5,161,2,True,8 129
+1818,Put the eye drops into the basket,pi0.5,160,2,True,8 129
+1819,Put the eye drops into the basket,pi0.5,147,2,True,8 112
+1820,Put the eye drops into the basket,pi0.5,156,2,True,8 116
+1821,Put the eye drops into the basket,pi0.5,474,6,True,8 61 109 201 258 401
+1822,Put the eye drops into the basket,pi0.5,160,2,True,8 132
+1827,Put the eye drops into the basket,pi0.5,156,2,True,8 128
+1829,Put the eye drops into the basket,pi0.5,155,2,True,8 132
+1830,Put the eye drops into the basket,pi0.5,140,2,True,8 123
+1831,Put the eye drops into the basket,pi0.5,312,4,True,8 70 129 270
+1832,Put the eye drops into the basket,pi0.5,148,2,True,8 117
+1837,Put the eye drops into the basket,pi0.5,330,5,True,8 74 133 161 303
+1838,Put the eye drops into the basket,pi0.5,330,6,True,7 67 109 161 198 311
+2218,Remove the power cable from cable holder,diffusion,380,5,True,8 97 180 298 357
+2222,Remove the power cable from cable holder,diffusion,200,3,True,8 97 166
+2239,Remove the power cable from cable holder,act,123,2,True,7 61
+2240,Remove the power cable from cable holder,act,107,2,True,7 61
+2241,Remove the power cable from cable holder,act,116,3,True,8 60 94
+2242,Remove the power cable from cable holder,act,115,2,True,8 75
+2243,Remove the power cable from cable holder,act,140,2,True,8 64
+2244,Remove the power cable from cable holder,act,140,2,True,8 60
+2246,Remove the power cable from cable holder,act,140,2,True,8 61
+2247,Remove the power cable from cable holder,act,129,3,True,8 61 96
+2248,Remove the power cable from cable holder,act,142,2,True,7 59
+2249,Remove the power cable from cable holder,act,162,3,True,8 68 144
+2250,Remove the power cable from cable holder,act,179,2,True,8 79
+2251,Remove the power cable from cable holder,act,125,2,True,7 68
+2252,Remove the power cable from cable holder,act,180,2,True,7 80
+2253,Remove the power cable from cable holder,act,183,3,True,8 77 177
+2254,Remove the power cable from cable holder,act,150,2,True,8 78
+2255,Remove the power cable from cable holder,act,170,3,True,7 79 154
+2262,Remove the power cable from cable holder,act,169,3,True,8 67 145
+2266,Remove the power cable from cable holder,act,361,7,True,8 73 110 172 190 233 306
+2274,Remove the power cable from cable holder,smolvla,311,4,True,8 81 174 231
+2276,Remove the power cable from cable holder,smolvla,162,2,True,8 81
+2277,Remove the power cable from cable holder,smolvla,160,2,True,8 79
+2278,Remove the power cable from cable holder,smolvla,164,2,True,8 87
+2279,Remove the power cable from cable holder,smolvla,206,3,True,8 70 167
+2288,Remove the power cable from cable holder,smolvla,181,3,True,8 78 169
+2292,Remove the power cable from cable holder,smolvla,400,5,True,8 73 167 255 369
+2293,Remove the power cable from cable holder,smolvla,380,5,True,8 73 170 279 372
+2296,Remove the power cable from cable holder,smolvla,771,10,True,8 81 172 301 375 426 517 579 672 732
+2297,Remove the power cable from cable holder,smolvla,180,3,True,8 82 165
+2298,Remove the power cable from cable holder,smolvla,200,3,True,8 80 165
+2304,Remove the power cable from cable holder,molmoact2,342,6,True,8 75 115 134 168 267
+2306,Remove the power cable from cable holder,molmoact2,141,2,True,7 81
+2309,Remove the power cable from cable holder,molmoact2,180,3,True,7 71 159
+2311,Remove the power cable from cable holder,molmoact2,195,3,True,8 71 162
+2312,Remove the power cable from cable holder,molmoact2,202,4,True,7 73 129 196
+2313,Remove the power cable from cable holder,molmoact2,174,3,True,7 68 147
+2314,Remove the power cable from cable holder,molmoact2,224,3,True,7 111 210
+2318,Remove the power cable from cable holder,molmoact2,207,2,True,7 103
+2321,Remove the power cable from cable holder,molmoact2,181,3,True,7 70 163
+2322,Remove the power cable from cable holder,molmoact2,164,3,True,8 72 159
+2336,Remove the power cable from cable holder,molmoact2,214,3,True,8 67 151
+2337,Remove the power cable from cable holder,molmoact2,202,4,True,8 73 108 151
+2339,Remove the power cable from cable holder,molmoact2,448,6,True,8 72 162 267 355 386
+2340,Remove the power cable from cable holder,molmoact2,180,3,True,8 70 153
+2342,Remove the power cable from cable holder,molmoact2,186,3,True,8 72 154
+2345,Remove the power cable from cable holder,molmoact2,245,3,True,7 115 211
+2354,Remove the power cable from cable holder,molmoact2,180,3,True,7 61 161
+2359,Remove the power cable from cable holder,grootn1.7,145,3,True,7 78 101
+2361,Remove the power cable from cable holder,grootn1.7,177,3,True,8 79 170
+2363,Remove the power cable from cable holder,grootn1.7,296,4,True,8 73 101 132
+2367,Remove the power cable from cable holder,grootn1.7,260,4,True,7 78 140 251
+2378,Remove the power cable from cable holder,grootn1.7,377,7,True,8 55 88 101 118 182 357
+2379,Remove the power cable from cable holder,grootn1.7,380,6,True,8 70 96 136 197 257
+2380,Remove the power cable from cable holder,grootn1.7,250,4,True,8 72 113 234
+2385,Remove the power cable from cable holder,grootn1.7,390,5,True,8 69 174 220 314
+2386,Remove the power cable from cable holder,grootn1.7,391,6,True,8 74 158 187 279 317
+2387,Remove the power cable from cable holder,grootn1.7,385,5,True,8 81 136 168 303
+2389,Remove the power cable from cable holder,pi0,477,8,True,8 76 125 173 199 221 346 463
+2391,Remove the power cable from cable holder,pi0,482,6,True,8 92 275 313 371 424
+2393,Remove the power cable from cable holder,pi0,354,6,True,8 99 147 198 249 344
+2396,Remove the power cable from cable holder,pi0,180,3,True,8 72 166
+2397,Remove the power cable from cable holder,pi0,210,3,True,8 76 115
+2400,Remove the power cable from cable holder,pi0,481,7,True,8 97 147 199 270 368 414
+2401,Remove the power cable from cable holder,pi0,200,3,True,8 96 183
+2403,Remove the power cable from cable holder,pi0,200,2,True,8 91
+2404,Remove the power cable from cable holder,pi0,396,6,True,8 72 111 243 305 390
+2405,Remove the power cable from cable holder,pi0,200,3,True,8 69 169
+2407,Remove the power cable from cable holder,pi0,200,3,True,8 70 149
+2409,Remove the power cable from cable holder,pi0,190,3,True,8 73 122
+2416,Remove the power cable from cable holder,pi0,167,3,True,8 66 158
+2418,Remove the power cable from cable holder,pi0,378,5,True,8 71 142 264 372
+2419,Remove the power cable from cable holder,pi0.5,180,2,True,8 81
+2420,Remove the power cable from cable holder,pi0.5,160,2,True,8 75
+2421,Remove the power cable from cable holder,pi0.5,199,3,True,8 76 176
+2422,Remove the power cable from cable holder,pi0.5,310,4,True,8 88 201 301
+2423,Remove the power cable from cable holder,pi0.5,480,6,True,8 95 126 244 351 459
+2425,Remove the power cable from cable holder,pi0.5,388,5,True,8 74 162 281 375
+2426,Remove the power cable from cable holder,pi0.5,174,3,True,8 67 161
+2429,Remove the power cable from cable holder,pi0.5,330,6,True,8 70 120 172 224 318
+2431,Remove the power cable from cable holder,pi0.5,283,5,True,8 76 126 173 261
+2432,Remove the power cable from cable holder,pi0.5,218,4,True,8 75 114 203
+2433,Remove the power cable from cable holder,pi0.5,224,3,True,8 72 117
+2434,Remove the power cable from cable holder,pi0.5,217,2,True,7 70
+2435,Remove the power cable from cable holder,pi0.5,233,4,True,8 72 124 219
+2436,Remove the power cable from cable holder,pi0.5,173,3,True,8 67 160
+2440,Remove the power cable from cable holder,pi0.5,200,3,True,8 85 176
+2441,Remove the power cable from cable holder,pi0.5,259,3,True,8 67 143
+2442,Remove the power cable from cable holder,pi0.5,146,2,True,8 70
+2443,Remove the power cable from cable holder,pi0.5,246,4,True,8 69 125 224
+2444,Remove the power cable from cable holder,pi0.5,194,3,True,8 70 144
+2445,Remove the power cable from cable holder,pi0.5,220,3,True,8 69 145
+2447,Remove the power cable from cable holder,pi0.5,194,3,True,8 71 161

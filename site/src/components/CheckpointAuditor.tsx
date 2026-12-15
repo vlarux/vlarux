@@ -1,3 +1,4 @@
+import { Command } from "./PortalModal";
 import React, { useMemo, useRef, useState } from "react";
 import type { Dict } from "../i18n/en";
 import {
@@ -5,10 +6,28 @@ import {
   parseLocalCheckpointFile,
   runCheckpointAudit,
   type BinaryParseSummary,
+  type ContractFinding,
 } from "../lib/ckptAudit";
 
 interface CheckpointAuditorProps {
   dict: Dict;
+}
+
+function chineseFinding(f: ContractFinding) {
+  const label = f.title.split(" · ")[0];
+  const labels: Record<string, [string,string]> = {
+    json_syntax:[f.id.slice(-1)+" 的 JSON 格式无效","请检查 JSON 语法，输入应为对象。"],
+    invalid_count:[label+" 的步数无效","步数必须是正整数。"],
+    horizon:[label+" 的执行步数超过动作块长度","请核对控制端的实际执行记录。"],
+    zero_std:[f.title.split(" · ").slice(0,2).join(" · ")+" 标准差接近零","请检查原始数据与归一化配置。"],
+    incomplete:[f.id==="single"?"当前只查看一份文件":label+" 的统计量无法配对",f.id==="single"?"加入第二份文件即可比较。":"请核对动作字段、均值和标准差的维度与取值。"],
+    cadence:[f.title.replace("Configured steps","配置步数"),"请在客户端日志中确认实际执行步数。"],
+    mode:["归一化方式不同","请检查运行时加载的归一化配置。"],
+    mean:[f.title,"均值变化最大的维度，按基线标准差折算。"],
+    scale:[f.title,"两份输入中标准差比值最大的维度。"],
+  };
+  const [title,detail]=labels[f.rule] ?? [f.title,f.detail];
+  return {...f,title,detail};
 }
 
 export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) => {
@@ -19,7 +38,6 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
   const [dragging, setDragging] = useState(false);
   const [binaryMeta, setBinaryMeta] = useState<BinaryParseSummary | null>(null);
   const [parseErr, setParseErr] = useState<string | null>(null);
-  const [copiedCli, setCopiedCli] = useState(false);
 
   const fileInputARef = useRef<HTMLInputElement | null>(null);
   const fileInputBRef = useRef<HTMLInputElement | null>(null);
@@ -82,37 +100,30 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
   };
 
   const findings = useMemo(
-    () => runCheckpointAudit(runA, compareMode ? runB : undefined),
-    [runA, runB, compareMode],
+    () => {
+      const result=runCheckpointAudit(runA,compareMode ? runB : undefined);
+      return dict.locale==="zh"?result.map(chineseFinding):result;
+    },
+    [runA,runB,compareMode,dict.locale],
   );
 
   const cliCmd = AUDIT_PRESETS[0].cliCommand;
 
-  const copyCli = async () => {
-    try {
-      await navigator.clipboard.writeText(cliCmd);
-      setCopiedCli(true);
-      window.setTimeout(() => setCopiedCli(false), 1500);
-    } catch {
-      setCopiedCli(false);
-    }
-  };
 
   return (
     <div className="vx-auditor">
       {/* Preset Bar + Mode Toggle */}
       <div className="vx-auditor-bar">
-        <div className="vx-preset-group" role="tablist" aria-label="Checkpoint audit presets">
-          {AUDIT_PRESETS.map((p) => (
+        <div className="vx-preset-group" role="group" aria-label={dict.locale==="zh"?"合成参数示例":"Checkpoint audit presets"}>
+          {AUDIT_PRESETS.map((p,i) => (
             <button
               key={p.id}
               type="button"
-              role="tab"
-              aria-selected={presetId === p.id}
+              aria-pressed={presetId === p.id}
               className={presetId === p.id ? "vx-preset active" : "vx-preset"}
               onClick={() => selectPreset(p.id)}
             >
-              {p.label}
+              {dict.locale==="zh"?["均值偏移","50 步动作","零方差"][i]:p.label}
             </button>
           ))}
         </div>
@@ -145,7 +156,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
             ref={fileInputARef}
             type="file"
             accept=".safetensors,.json"
-            className="vx-sr-only"
+            hidden
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void ingestFiles([f], "A");
@@ -156,7 +167,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
             ref={fileInputBRef}
             type="file"
             accept=".safetensors,.json"
-            className="vx-sr-only"
+            hidden
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void ingestFiles([f], "B");
@@ -184,7 +195,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
         </div>
       )}
 
-      {parseErr && <div className="vx-parse-err">{parseErr}</div>}
+      {parseErr && <div className="vx-parse-err" role="alert">{parseErr}</div>}
 
       {/* Dual Split Editors + Live Diagnostic Findings */}
       <div className="vx-auditor-grid">
@@ -214,18 +225,12 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
 
         <div className="vx-findings-col" aria-live="polite">
           <div className="vx-cli-strip">
-            <div>
-              <span className="vx-cli-label">{dict.home.auditorCliLabel}</span>
-              <code>{cliCmd}</code>
-            </div>
-            <button type="button" className="vx-btn-outline vx-btn-sm" onClick={copyCli}>
-              {copiedCli ? dict.nav.copied : dict.nav.copy}
-            </button>
+            <span className="vx-cli-label">{dict.home.auditorCliLabel}</span>
+            <Command code={cliCmd} label={dict.modal.copyLabel} done={dict.modal.copiedLabel} fail={dict.modal.failedLabel}/>
           </div>
 
           {findings.length === 0 ? (
             <div className="vx-finding vx-sev-pass">
-              <span className="vx-sev-badge">[PASS]</span>
               <h3>{dict.home.auditorEmptyOk}</h3>
             </div>
           ) : (
@@ -235,7 +240,7 @@ export const CheckpointAuditor: React.FC<CheckpointAuditorProps> = ({ dict }) =>
                 className={`vx-finding vx-sev-${f.severity.toLowerCase()}`}
               >
                 <div className="vx-finding-head">
-                  <span className="vx-sev-badge">[{f.severity}]</span>
+                  <span className="vx-sev-badge">{dict.locale==="zh"?{CRITICAL:"严重",WARNING:"警告",INFO:"提示"}[f.severity]:f.severity}</span>
                   <span className="vx-rule-tag">{f.rule}</span>
                 </div>
                 <h3>{f.title}</h3>
