@@ -11,6 +11,7 @@
 #events button{font-size:14px;font-variant-numeric:tabular-nums;padding:6px 9px}
 #events button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#f4f6ff}
 #matches:empty{display:none}
+button:disabled,textarea:disabled{cursor:not-allowed;background:#f2f4f8;color:#687183;border-color:#d7dce6}
 #transfer{border-top:1px solid var(--line);padding-top:12px;margin:18px 0}
 #transfer .toolbar{margin:6px 0}
 #transfer small,#marker{display:block}
@@ -26,6 +27,8 @@ header a{font-size:.95rem;margin-left:auto;color:white}
 #tick{font-variant-numeric:tabular-nums}
 #peers:not(:empty){background:#f4f6fa;padding:14px;line-height:1.7}
 #reason{color:var(--ink)}
+#timing:not(:empty){border-left:3px solid var(--blue);padding:8px 12px;background:#f4f6ff;color:var(--ink);line-height:1.6}
+#timing:empty{display:none}
 @media(max-width:740px){
  .paper{grid-row:1}
  .jump{display:inline-block;color:var(--blue)}
@@ -49,7 +52,7 @@ header a{font-size:.95rem;margin-left:auto;color:white}
 <button id="export" class="primary" data-en="Export review">导出我的意见</button><output id="progress"></output></div>
 <p id="hint" data-en="Review independently. Export your judgments for the lead before closing this page.">两位复核人各自打开原始报告。先独立判断，导出意见后再交负责人。离开前请导出文件保存进度。</p><p id="alert" role="alert"></p>
 <div class="desk"><aside><input id="query" type="search" placeholder="搜索编号、摆位或动作" data-en-placeholder="Search by ID, setup or event" aria-label="搜索编号、摆位或动作" data-en-aria-label="Search by ID, setup or event"><div id="events" role="group" aria-label="按动作筛选整批记录" data-en-aria-label="Filter the batch by event"></div><output id="matches" aria-live="polite"></output><div class="toolbar"><button id="scope" data-en="All runs">显示全部</button><button id="next" data-en="Next pending">下一条待办</button></div><div id="list"></div><a class="jump" href="#run" data-en="Back to video">返回录像</a></aside>
-<section class="paper" id="run"><h2 id="item"></h2><p id="reason"></p>
+<section class="paper" id="run"><h2 id="item"></h2><p id="reason"></p><p id="timing"></p>
 <video id="film" controls playsinline hidden></video>
 <div id="tools" class="toolbar" hidden><button id="backFrame" data-en="Previous frame">上帧</button><button id="forwardFrame" data-en="Next frame">下帧</button><output id="tick"></output></div>
 <div id="times" class="toolbar"></div>
@@ -87,12 +90,21 @@ if(english){
  const lang=document.getElementById("lang");lang.lang="zh-CN";lang.textContent="中文";
 }
 
-const {report:r,hash,transport,previews}=JSON.parse(document.querySelector("#data").textContent),p=r.protocol,rows=r.records;
+const {report:r,hash,transport,timing,previews}=JSON.parse(document.querySelector("#data").textContent),p=r.protocol,rows=r.records;
 const observations={miss:say("夹爪移开了，物体还在原处","The gripper moved away but the object stayed put"),stationary:say("物体始终在原处附近","The object barely moved"),retry:say("再次合爪后物体才移动","The object moved after a second grip"),separated:say("物体跟着夹爪移动后分开了","The object moved with the gripper and then separated"),fall:say("物体抬起后突然下落","The object fell rapidly after being lifted"),carried:say("物体跟着夹爪移动","The object moved with the gripper"),unknown:say("这次看不清是否抓住","Could not tell whether the fingers held the object")};
 const $=s=>document.getElementById(s),put=(s,t)=>$(s).textContent=t;
 const lanes={required:say("必查","Required"),priority:say("优先","Priority"),audit:say("抽查","Spot check"),remaining:say("其余","Other")},names={retry:say("确认重试","Retry"),clear:say("未见重试","No retry"),uncertain:say("证据不足","Insufficient evidence")};
 const flags={failed:say("任务未完成","Task failed"),outcome_missing:say("缺少结果","Missing result"),assisted:say("人工接管","Human takeover"),control_missing:say("缺控制权记录","Missing control log"),late:say("超时","Timed out"),retry_logged:say("有多次尝试","Multiple attempts recorded"),signal_missing:say("缺过程记录","Missing process data"),source_missing:say("缺原片编号","Missing source ID"),training_overlap:say("与训练集同源","Training overlap"),duplicate_source:say("原片重复","Repeated source"),duplicate_trace:say("动作重复","Repeated trace")};
-let cur=rows[0],all=false,lead=false,ballots=[],votes=new Map(),src="",dirty=false;
+let revision=0;
+$("name").oninput=()=>revision++;
+let cur=rows[0],all=false,lead=false,ballots=[],votes=new Map(),src="";
+const edited=new Set();
+const signature=v=>v?JSON.stringify([v.result,v.note,v.transfer?.state,v.transfer?.frame]):null;
+let saved=new Map();
+function checkpoint(){
+ saved=new Map(votes);
+ edited.clear();
+}
 const required=()=>new Set([...rows.filter(x=>x.lane!=="remaining").map(x=>x.uid),...ballots.flatMap(b=>Object.keys(b.votes))]);
 const tracked=r.format==="vlarux.review/2";
 const outcomes={drop:say("途中掉落","Dropped in transit"),miss:say("没有抓起","Missed pickup"),held:say("未见失手","No loss seen"),unclear:say("看不清","Unclear")};
@@ -107,15 +119,19 @@ const done=(x,row)=>x&&Object.hasOwn(names,x.result)&&typeof x.note==="string"&&
 const media=new Map(),fileName=x=>x.video?.split("/").pop();
 const review=(b,x)=>Object.hasOwn(b.votes,x.uid)?b.votes[x.uid]:null;
 const peers=x=>ballots.map(b=>review(b,x));
+const canRule=x=>ballots.length>=2&&ballots.every(b=>Object.hasOwn(b.votes,x.uid));
 const conflict=x=>lead&&new Set(peers(x).map(v=>JSON.stringify([v?.result,v?.transfer?.state,v?.transfer?.frame]))).size>1;
 const pending=x=>lead?conflict(x)&&!done(votes.get(x.uid),x):!done(votes.get(x.uid),x);
 const button=(txt,fn)=>{let b=document.createElement("button");b.textContent=txt;b.onclick=fn;return b};
 const eventNames={fall:say("掉落","Drops"),miss:say("抓空","Misses"),retry:say("重抓","Regrasps"),separated:say("分离","Separation"),stationary:say("位移小","Little motion"),carried:say("跟随","Carried"),unknown:say("看不清","Unclear")};
+if(timing)eventNames.timing=say("核对同步","Check timing");
 let filter="";
 function states(x){
  if(!transport)return [];
  const known=(transport[x.uid]||[]).map(a=>a.state).filter(s=>s!=="unknown");
- return known.length?known:["unknown"];
+ const tags=known.length?known:["unknown"];
+ if(timing&&Object.hasOwn(timing,x.uid))tags.push("timing");
+ return tags;
 }
 const gaps={
  target_not_visible_at_close:say("合爪前后未定位到物体，检查遮挡和目标颜色","Target not found at closure. Check for occlusion and color overlap"),
@@ -143,14 +159,15 @@ const choices=[...document.querySelectorAll("#choices button")];
 const transferButtons=[...document.querySelectorAll("[data-transfer]")];
 $("transfer").hidden=!tracked;
 put("task",english&&previews?"Move the red block into the box":p.task);put("desc",[p.station,r.version,r.batch].join(" · "));
-const visible=rows.filter(x=>eventIndex.get(x.uid).some(s=>s!=="unknown")).length;
+const visible=rows.filter(x=>eventIndex.get(x.uid).some(s=>s!=="unknown"&&s!=="timing")).length;
 const controlled=rows.filter(x=>x.interventions!==null);
 const stats=[rows.length+say(" 条记录"," runs"),rows.filter(x=>x.success).length+say(" 条最终成功"," successes")];
+if(p.mode==="duration"&&p.grip)stats.push(say("最长优先，信号用于对照","Longest first, signals for comparison"));
 if(transport)stats.push(visible?say("物体跟踪有提示 ","Tracking cues on ")+visible+" / "+rows.length:say("全批没有可用跟踪提示。检查合爪时的视角、遮挡和夹爪开度。","No tracking cues. Check the camera view at closure, occlusions and aperture readings."));
 if(controlled.length)stats.push(say("记录到接管 ","Takeovers in ")+controlled.filter(x=>x.interventions.length).length+" / "+controlled.length);
 if(controlled.length<rows.length)stats.push((rows.length-controlled.length)+say(" 条无控制权记录"," without control logs"));
 put("stats",stats.join(" · "));
-put("policy",(english&&previews?"Place the red block inside the cardboard box":p.procedure)+say("。",". ")+(p.first_try?say("要求一次完成","One attempt only"):say("允许重试","Retries allowed"))+say("，",", ")+(p.require_autonomy?say("禁止接管","No takeovers"):say("允许接管","Takeovers allowed"))+say("，",", ")+(p.limit_s?p.limit_s+say(" 秒内完成"," s limit"):say("不限时","No deadline"))+say("。",". ")+(r.training_checked?say("已核对训练来源表","Training manifest checked"):say("未提供训练来源表","No training manifest"))+say("。排序依据为",". Ranked by ")+(transport?say("夹爪动作和物体轨迹","gripper motion and object path"):p.mode==="signals"?say("夹爪动作，同分时先看较慢的","gripper motion, then duration"):say("完成用时","duration"))+say("。",". "));
+put("policy",(english&&previews?"Place the red block inside the cardboard box":p.procedure)+say("。",". ")+(p.first_try?say("要求一次完成","One attempt only"):say("允许重试","Retries allowed"))+say("，",", ")+(p.require_autonomy?say("禁止接管","No takeovers"):say("允许接管","Takeovers allowed"))+say("，",", ")+(p.limit_s?p.limit_s+say(" 秒内完成"," s limit"):say("不限时","No deadline"))+say("。",". ")+(r.training_checked?say("已核对训练来源表","Training manifest checked"):say("未提供训练来源表","No training manifest"))+say("。排序依据为",". Ranked by ")+(p.mode==="duration"?say("完成用时","duration"):transport?say("夹爪动作和物体轨迹","gripper motion and object path"):say("夹爪动作，同分时先看较慢的","gripper motion, then duration"))+say("。",". "));
 function list(){
  const target=required(),el=$("list"),top=el.scrollTop,subset=matching(),active=filter||$("query").value.trim();el.replaceChildren();
  for(const b of $("events").children)b.setAttribute("aria-pressed",String(filter===b.dataset.event));
@@ -159,15 +176,26 @@ function list(){
  put("continue",active?say("下一条匹配","Next match"):say("下一条待办","Next pending"));
  put("next",active?say("下一条匹配","Next match"):say("下一条待办","Next pending"));
  for(const x of subset){
- let b=button((pending(x)?"":"✓ ")+x.uid+" · "+lanes[x.lane]+" · "+x.seconds.toFixed(2)+" s",()=>{show(x);if(matchMedia("(max-width:740px)").matches)$("run").scrollIntoView()});
+ let b=button((pending(x)||(lead&&!canRule(x))?"":"✓ ")+x.uid+" · "+lanes[x.lane]+" · "+x.seconds.toFixed(2)+" s",()=>{show(x);if(matchMedia("(max-width:740px)").matches)$("run").scrollIntoView()});
  b.setAttribute("aria-pressed",String(x===cur));el.append(b)}
  if(!el.childElementCount)el.textContent=say("没有匹配的记录","No matches");el.scrollTop=top;
- put("progress",lead?say("分歧待裁决 ","Disagreements left · ")+rows.filter(pending).length:say("待复核 ","Pending · ")+rows.filter(x=>target.has(x.uid)&&pending(x)).length+" / "+target.size);
+ put("progress",lead&&!ballots.length?say("尚未导入复核意见","Awaiting reviews"):lead?say("分歧待裁决 ","Disagreements left · ")+rows.filter(pending).length:say("待复核 ","Pending · ")+rows.filter(x=>target.has(x.uid)&&pending(x)).length+" / "+target.size);
 }
 function show(x){
  cur=x;list();put("alert","");put("item",x.uid+" · "+(x.success===null?say("结果未知","Unknown outcome"):x.success?say("最终成功","Succeeded"):say("最终失败","Failed"))+" · "+x.seconds.toFixed(2)+" s");
  put("condition",(english&&previews?"Block transfer":x.condition)+" · "+(x.source||say("未提供来源","No source ID"))+" · "+(x.attempts?x.attempts+say(" 次尝试"," attempts"):say("未记录尝试次数","No attempt count")));
  const moves=transport?.[x.uid]||[];
+ const check=timing&&Object.hasOwn(timing,x.uid)?timing[x.uid]:null;
+ let compareFrame=null;
+ put("timing","");
+ if(check){
+  const delay=check.delay_frames,offset=Math.abs(delay);
+  const index=check.events.findIndex((a,i)=>a.state!==moves[i]?.state||a.reason!==moves[i]?.reason);
+  const alt=check.events[index];
+  compareFrame=alt?.focus??moves[check.events.length]?.frame??null;
+  const finding=!alt?say("少了一次动作提示","one cue disappears"):alt.reason==="descent_near_open"?say("会提示物体在张爪前后下落","the cue suggests a fall near release"):say("会提示“"+observations[alt.state]+"”","the cue changes to “"+observations[alt.state]+"”");
+  put("timing",say("若把夹爪读数相对录像"+(delay<0?"提前":"推迟")+" "+offset+" 帧，"+finding+"。请先核对原始时间戳。","If the gripper readings shift "+offset+(offset===1?" frame":" frames")+(delay<0?" earlier, ":" later, ")+finding+". Check both timestamps before deciding."));
+ }
  const hint=transport?(moves.map(a=>a.reason==="descent_near_open"?say("物体在张爪前后下落，请核对放置位置","Descent near release. Check the landing location"):a.state==="unknown"&&gaps[a.reason]?gaps[a.reason]:observations[a.state]).join(say("。",". "))||say("未找到完整的夹取动作","No complete grasp observed")):(x.events.length?say("有 ","Check ")+x.events.length+say(" 处动作需要复核"," moments"):say("未定位到可疑动作","No motion cue found"));
  put("reason",[...x.findings.map(f=>flags[f]),hint,x.duration_rank?say("同条件下耗时排第 ","Duration rank in group ")+x.duration_rank+say("，信号排第 ",", score rank ")+x.signal_rank:""].filter(Boolean).join(say("。",". ")));
  let film=$("film");film.pause();film.removeAttribute("src");film.hidden=true;film.load();if(src)URL.revokeObjectURL(src);src="";
@@ -176,13 +204,13 @@ function show(x){
    media.set(x.uid,new Blob([bytes],{type:"video/mp4"}));
  }
  $("tools").hidden=true;$("files").open=!media.has(x.uid);
- if(media.has(x.uid))openFilm(media.get(x.uid));
+ if(media.has(x.uid))openFilm(media.get(x.uid),filter==="timing"?compareFrame:null);
  const lang=$("lang");
  lang.href="?lang="+(english?"zh":"en")+(filter?"&event="+filter:"")+"#"+encodeURIComponent(x.uid);
  put("path",x.video||say("可手动选择本条原片","Choose a file for this run"));const times=$("times");times.replaceChildren();
  const moments=[...new Set([...x.events,...moves.filter(a=>a.state==="carried").map(a=>a.frame)])];
  const cue={miss:say("抓空疑点","Possible miss"),stationary:say("位置核对","Check position"),retry:say("重抓疑点","Possible retry"),separated:say("分离疑点","Separation"),fall:say("掉落疑点","Possible drop"),carried:say("跟随移动","Carried")};
- for(const [txt,s] of [[say("开头","Start"),0],...moments.map(f=>[cue[moves.find(a=>a.frame===f)?.state]||say("动作疑点","Motion cue"),f/x.fps]),...(x.interventions||[]).map(([a,b])=>[say("接管","Takeover"),a/x.fps])]){
+ for(const [txt,s] of [[say("开头","Start"),0],...moments.map(f=>[cue[moves.find(a=>a.frame===f)?.state]||say("动作疑点","Motion cue"),f/x.fps]),...(compareFrame!==null&&!moments.includes(compareFrame)?[[say("核对同步","Check timing"),compareFrame/x.fps]]:[]),...(x.interventions||[]).map(([a,b])=>[say("接管","Takeover"),a/x.fps])]){
  times.append(button(txt+" "+s.toFixed(2)+" s",()=>{if(!src){put("alert",say("请先打开原片。文件内位置 ","Open the video to inspect ")+(x.offset_s+s).toFixed(2)+say(" 秒"," s"));return}
  film.pause();film.currentTime=x.offset_s+s}))}
  put("peers",ballots.map(b=>{
@@ -191,6 +219,12 @@ function show(x){
    return b.reviewer+" · "+(vote?names[vote.result]+transfer+" · "+vote.note:say("未评","Not reviewed"))
  }).join(String.fromCharCode(10)));
  const v=votes.get(x.uid);$("note").value=v?.note||"";paint(v);
+ const locked=lead&&!canRule(x);
+ for(const field of [...choices,...transferButtons,$("note"),$("stamp")])field.disabled=locked;
+ if(locked){
+   put("result",ballots.length?say("这条记录没有独立意见，只能查看。","Read only. This run has no independent reviews."):say("导入两位同事的独立意见后，就可以裁决。","Import two independent reviews to begin."));
+   return;
+ }
  put("result",lead?(conflict(x)?say("判断或标记帧有分歧，请填写裁决及依据。","Different judgments or frames. Enter your ruling and reason."):say("意见一致时沿用原判断。改判须注明依据。","Matching reviews stand unless you record a change and reason.")):tracked&&p.first_try?say("要求一次完成。确认抓空、掉落或重试都要复测。","One attempt required. Confirmed misses, drops and retries require a retest."):"");
 }
 function marker(f,x){return say("第 ","Frame ")+f+say(" 帧 · "," · ")+(f/x.fps).toFixed(3)+" s"}
@@ -202,8 +236,13 @@ function paint(v){
  put("marker",Number.isInteger(t?.frame)?marker(t.frame,cur):say("请暂停录像，记录失手时刻","Pause and mark the first failure"));
 }
 function edit(changes={}){
+ if(lead&&!canRule(cur))return;
+ revision++;
  const v={result:"",...votes.get(cur.uid),...changes,note:$("note").value};
- votes.set(cur.uid,v);paint(v);dirty=true;list();put("alert","");
+ if(!v.note.trim()&&!v.result&&!v.transfer)votes.delete(cur.uid);else votes.set(cur.uid,v);
+ if(signature(votes.get(cur.uid))===signature(saved.get(cur.uid)))edited.delete(cur.uid);
+ else edited.add(cur.uid);
+ paint(v);list();put("alert","");
 }
 choices.forEach(b=>b.onclick=()=>edit({result:b.dataset.value}));$("note").oninput=()=>edit();
 transferButtons.forEach(b=>b.onclick=()=>{
@@ -265,26 +304,37 @@ function clock(){
 }
 $("film").onseeked=clock;
 $("film").ontimeupdate=clock;
-function openFilm(file){
+function openFilm(file,focus){
  if(src)URL.revokeObjectURL(src);let film=$("film");src=URL.createObjectURL(file);film.hidden=false;film.src=src;
- film.onloadedmetadata=()=>{if(film.duration+0.1<cur.offset_s+cur.seconds){put("alert",say("原片短于记录，请核对。","The video is shorter than the recording."));return}$("tools").hidden=false;film.currentTime=cur.offset_s+((cur.events[0]||0)+.1)/cur.fps;clock();put("alert","")};
+ film.onloadedmetadata=()=>{if(film.duration+0.1<cur.offset_s+cur.seconds){put("alert",say("原片短于记录，请核对。","The video is shorter than the recording."));return}$("tools").hidden=false;film.currentTime=cur.offset_s+((focus??cur.events[0]??0)+.1)/cur.fps;clock();put("alert","")};
  film.onerror=()=>{if(src)put("alert",say("无法读取此录像，请检查编码。","Cannot read this video. Check the codec."))}}
-function mode(v){if(v===lead)return;if(dirty){put("alert",say("请先导出当前意见。","Export your current review first."));return}
- clearSearch();lead=v;votes=new Map();ballots=[];$("name").value="";$("name").placeholder=v?say("负责人姓名","Lead name"):say("复核人姓名","Reviewer name");
+function mode(v){if(v===lead)return;if(edited.size){put("alert",say("请先导出当前意见。","Export your current review first."));return}
+ revision++;
+ clearSearch();lead=v;votes=new Map();checkpoint();ballots=[];$("name").value="";$("name").placeholder=v?say("负责人姓名","Lead name"):say("复核人姓名","Reviewer name");
  $("personal").setAttribute("aria-pressed",String(!lead));$("lead").setAttribute("aria-pressed",String(lead));
  put("upload",lead?say("选择两份或更多意见","Import two or more reviews"):say("恢复我的意见","Resume review"));put("export",lead?say("导出裁决","Export decision"):say("导出我的意见","Export review"));
  put("hint",lead?say("同时选择同一批次的独立意见。逐条解决分歧，导出 panel.json 后运行 vlarux decide。","Import independent reviews together, resolve differences, export panel.json and run vlarux decide."):say("离开前导出文件保存进度。","Export to save your work before leaving."));show(rows[0])}
 $("lead").onclick=()=>mode(true);$("personal").onclick=()=>mode(false);
 $("load").onchange=async()=>{try{
  const files=[...$("load").files];$("load").value="";
- if(dirty)throw Error(say("请先导出当前意见。","Export your current review first."));
+ if(edited.size)throw Error(say("请先导出当前意见。","Export your current review first."));
  if(lead?files.length<2:files.length!==1)throw Error(say("请选择正确数量的文件。","Select the required number of files."));
+ const incoming=++revision;
  const data=await Promise.all(files.map(async f=>JSON.parse(await f.text())));
+ if(incoming!==revision){
+   if(edited.size)put("alert",say("已保留刚写的意见，没有导入旧文件。","Your latest edits were kept. The file was not imported."));
+   return;
+ }
  for(const b of data)if(b.report_sha256!==hash||!b.reviewer?.trim()||b.reviewer.trim().length>500||Object.entries(b.votes).some(([k,v])=>!byId.has(k)||!done(v,byId.get(k))))throw Error(say("请检查批次、姓名和意见。","Check the batch, reviewer and judgments."));
  if(lead){
  const scope=new Set([...rows.filter(x=>x.lane!=="remaining").map(x=>x.uid),...data.flatMap(b=>Object.keys(b.votes))]);
  if(new Set(data.map(b=>b.reviewer.trim().toLowerCase())).size!==data.length||data.some(b=>[...scope].some(k=>!Object.hasOwn(b.votes,k))))throw Error(say("请让不同复核人评完相同的记录。","Different reviewers must complete the same runs."));
- ballots=data;votes=new Map()}else{votes=new Map(Object.entries(data[0].votes));$("name").value=data[0].reviewer}clearSearch();show(rows.find(conflict)||rows[0])
+ ballots=data;votes=new Map()}else{votes=new Map(Object.entries(data[0].votes));$("name").value=data[0].reviewer}
+ checkpoint();
+ clearSearch();
+ const target=required();
+ show(rows.find(x=>target.has(x.uid)&&pending(x))||rows[0]);
+ $("list").querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest"})
  }catch(e){put("alert",e.message)}};
 $("export").onclick=()=>{
  const name=$("name").value.trim();
@@ -296,9 +346,9 @@ $("export").onclick=()=>{
  }
  if(lead&&(ballots.length<2||ballots.some(b=>b.reviewer.trim().toLowerCase()===name.toLowerCase())||rows.some(pending)))return put("alert",say("请选择其他复核人的意见并处理全部分歧。","Import reviews by other people and resolve every disagreement."));
  const data=lead?{owner:name,reviewers:ballots,rulings:Object.fromEntries(votes)}:{report_sha256:hash,reviewer:name,votes:Object.fromEntries(votes)};
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download=lead?"panel.json":"review-"+name+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);dirty=false;put("alert",say("已请求下载，请核对文件。","Download requested. Check the saved file."))
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download=lead?"panel.json":"review-"+name+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);checkpoint();put("alert",say("已请求下载，请核对文件。","Download requested. Check the saved file."))
 };
-window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+window.addEventListener("beforeunload",e=>{if(edited.size){e.preventDefault();e.returnValue=true}});
 const selected=options.get("event");
 const entry=rows.find(x=>encodeURIComponent(x.uid)===location.hash.slice(1))||cur;
 if(selected&&eventIndex.get(entry.uid).includes(selected))filter=selected;

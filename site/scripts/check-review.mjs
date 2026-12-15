@@ -28,7 +28,7 @@ const errors=[]
 const browser=await chromium.launch({executablePath:process.env.EDGE_PATH??"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"})
 async function page(path,width=1280){
  const p=await browser.newPage({viewport:{width,height:900},acceptDownloads:true})
- p.setDefaultTimeout(5500)
+ p.setDefaultTimeout(process.env.CI?15000:5500)
  p.on("pageerror",e=>errors.push(e.message))
  p.on("console",m=>{if(m.type()==="error")errors.push(m.text())})
  await p.goto(pathToFileURL(join(dir,path)).href+"#1743")
@@ -77,7 +77,77 @@ async function round(label,id){
  run("decide",label+"/report.json",panel,"-o",label+"-reviewed")
  return label+"-reviewed/decision.json"
 }
+async function importDuringEdit(path){
+ const p=await page(path)
+ // Hold a file read open while a reviewer enters a note.
+ await p.evaluate(async()=>{
+   const input=document.querySelector("#load")
+   const {hash}=JSON.parse(document.querySelector("#data").textContent)
+   const file=new File([], "old.json")
+   let finish
+   file.text=()=>new Promise(resolve=>{finish=resolve})
+   Object.defineProperty(input,"files",{value:[file],configurable:true})
+   const restoring=input.onchange()
+   const note=document.querySelector("#note")
+   note.value="A new observation"
+   note.dispatchEvent(new Event("input"))
+   finish(JSON.stringify({reviewer:"before",report_sha256:hash,votes:{}}))
+   await restoring
+ })
+ assert.equal(await p.inputValue("#note"),"A new observation","A slow import must never discard an edit")
+ assert.equal(await p.inputValue("#name"),"")
+ await p.close()
+}
+async function resumeBatch(){
+ run("screen","batch.json","-o","resume")
+ const body=await readFile(join(dir,"resume","review.html"),"utf8")
+ const {report,hash}=JSON.parse(body.split('id="data">')[1].split("</script>")[0])
+ const required=report.records.filter(x=>x.lane!=="remaining")
+ assert.equal(required.length,28)
+ const extra=report.records.find(x=>x.lane==="remaining")
+ const file=(reviewer,votes)=>({name:reviewer+".json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({report_sha256:hash,reviewer,votes}))})
+ const entry={result:"clear",note:"Test input only"}
+ const partial=Object.fromEntries(required.slice(0,26).map(x=>[x.uid,entry]))
+ const p=await page("resume/review.html",390)
+ await p.setInputFiles("#load",file("first",partial))
+ await p.waitForFunction(()=>document.querySelector("#name").value==="first")
+ assert.ok((await p.innerText("#item")).startsWith(required[26].uid+" "),"Resume at the first unfinished review")
+ assert.match(await p.innerText("#progress"),/2 \/ 28/)
+ await p.fill("#note","Accidental edit")
+ await p.click("#lead")
+ assert.equal(await p.getAttribute("#lead","aria-pressed"),"false","Pending changes must survive role switches")
+ assert.equal(await p.inputValue("#note"),"Accidental edit")
+ await p.fill("#note","")
+ await p.click("#lead")
+ assert.equal(await p.getAttribute("#lead","aria-pressed"),"true","A cleared note should not block role changes")
+ assert.ok(await p.isDisabled("#note"),"No rulings before two reviews arrive")
+ assert.equal(await p.locator("#list button").filter({hasText:"✓"}).count(),0)
+ const complete=Object.fromEntries(required.map(x=>[x.uid,entry]))
+ const conflict=required[5].uid
+ await p.setInputFiles("#load",[file("first",complete),file("second",{...complete,[conflict]:{...entry,result:"retry"}})])
+ await p.waitForFunction(()=>document.querySelector("#peers").textContent.includes("second"))
+ assert.ok((await p.innerText("#item")).startsWith(conflict+" "))
+ await p.fill("#name","owner")
+ await vote(p,"retry")
+ await p.fill("#query",extra.uid)
+ await p.locator("#list button").first().click()
+ assert.ok((await p.innerText("#item")).startsWith(extra.uid+" "))
+ assert.ok(await p.isDisabled("#note"),"Do not trap a lead in an invalid out-of-scope ruling")
+ assert.ok(await p.isDisabled('[data-value="clear"]'))
+ assert.match(await p.innerText("#result"),/独立意见/)
+ assert.ok(!(await p.locator("#list button").first().innerText()).includes("✓"))
+ const panel=await save(p,"valid-panel.json")
+ assert.deepEqual(Object.keys((await read("valid-panel.json")).rulings),[conflict])
+ run("decide","resume/report.json",panel,"-o","approved")
+ assert.equal((await read("approved/decision.json")).results[extra.uid],"not_reviewed")
+ await p.click("#personal")
+ assert.ok(await p.isEnabled("#note"))
+ await p.close()
+}
 try{
+ await resumeBatch()
+ await importDuringEdit("resume/review.html")
+ await importDuringEdit("review.html")
  for(const width of [390,768,1280,1536]){
   const p=await page("review.html",width)
   await p.setInputFiles("#pick",join(dir,second.video))
@@ -97,5 +167,5 @@ try{
  const result=(await read("followup/followup.json")).conditions
  assert.equal(result[0]?.status,"checked_this_round")
  assert.deepEqual(errors,[])
- console.log("4 viewports, multi-file seek, independent votes, conflict, decision and retest passed",dir)
+ console.log("4 viewports, safe resume, read-only unreviewed runs, multi-file seek, independent votes, conflict, decision and retest passed",dir)
 }finally{await browser.close()}
