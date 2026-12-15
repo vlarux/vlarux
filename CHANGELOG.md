@@ -4,6 +4,9 @@ All notable changes to `vlarux` are documented in this file.
 
 ## Unreleased
 
+- Retain the longest-first queue while testing tracking with `screen --profile … --keep-duration`. Read the retest summary in English or Chinese with `decide --lang en` or `--lang zh`.
+- Compare equal counts after excluding mandatory reviews. Report overlapping clips, unseen or uncertain cases and footage lengths. Count retries and transport issues separately. Fit and test new ranking policies on eligible successes only. Require any lead to survive ties at the cutoff and check each condition for regressions.
+
 - Review batches offline with independent judgments, a lead decision and a follow-up check against new recordings. Compare rankings under the same review budget.
 - Calibrate from separate reference runs. Mark the object and a finger in a fixed view, inspect visible motion and review potential slips. Enable a learned ranking only after a separate comparison and owner approval.
 - Check a camera with `vlarux check-view` before a batch. With `screen --tracker`, opt into `--timing-frames N` to see which cues depend on the alignment of the video and aperture signal. This adds observations/3 and preserves the original queue. Existing evidence and ballot hashes remain valid for their original reports.

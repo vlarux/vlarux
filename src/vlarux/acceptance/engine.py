@@ -8,6 +8,7 @@ from typing import Literal
 
 import numpy as np
 
+from .benchmark import budget, eligible
 from .models import Ballot, Batch, Finding, Judgment, Record, Report, Trial, Verdict, digest
 from .signals import priority, rank_key, retry_events, spans
 
@@ -92,8 +93,8 @@ def screen(batch: Batch, *, scores: dict[str, int] | None = None) -> Report:
         for i, r in enumerate(sorted(group, key=lambda a: rank_key(a.score, a.seconds, a.uid)), 1):
             r.signal_rank = i
         # Hard exceptions never consume the budget for ostensibly clean successes.
-        pool = [r for r in group if r.lane == "remaining"]
-        size = max(1, int(p.fraction * len(pool)))
+        pool = [r for r in group if eligible(r)]
+        size = budget(len(pool), p.fraction)
         pool.sort(key=lambda r: r.signal_rank if p.mode == "signals" else r.duration_rank)
         for r in pool[:size]:
             r.lane = "priority"
@@ -104,9 +105,11 @@ def screen(batch: Batch, *, scores: dict[str, int] | None = None) -> Report:
             r.lane = "audit"
         # Require both sides of an equal-budget comparison, including the records the chosen ranker missed.
         if p.grip:
-            k = max(1, int(len(group) * p.fraction))
-            for r in group:
-                if r.lane == "remaining" and min(r.duration_rank, r.signal_rank) <= k:
+            other = sorted(
+                pool, key=lambda r: r.duration_rank if p.mode == "signals" else r.signal_rank
+            )
+            for r in other[:size]:
+                if r.lane == "remaining":
                     r.lane = "audit"
     rows.sort(
         key=lambda r: (

@@ -2,7 +2,8 @@ import {readFile,readdir,stat} from 'node:fs/promises'
 import {strict as assert} from 'node:assert'
 import {test} from 'node:test'
 
-const source = route=>readFile(new URL("../dist/"+route+"index.html",import.meta.url),"utf8")
+const source = async route=>(await readFile(new URL("../dist/"+route+"index.html",import.meta.url),"utf8"))
+  .replace(/<span>(--?[a-z][\w-]*)<\/span>/g,"$1")
 for(const lang of ["en","zh"]){
   test(lang+" renders the selected identity and exposes product paths before hydration",async()=>{
     const home=await source(lang+"/")
@@ -18,6 +19,10 @@ for(const lang of ["en","zh"]){
     assert.ok(guide.includes("vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json --timing-frames 3 -o sync"),"Missing timing check command")
     assert.ok(guide.includes("station.zh.md"),"Missing timing evaluation")
     assert.ok(guide.includes("/examples/cube-timing.html?lang="+lang+"&amp;event=timing#49"),"Missing direct timing example")
+    assert.ok(guide.includes("--keep-duration")&&guide.includes("summary.txt"))
+    assert.ok(guide.includes("vlarux decide compare/report.json compare/panel.json -o compared --lang "+lang))
+    assert.ok(guide.includes("compared/summary.txt"))
+    assert.ok(guide.includes("rerun/panel.json -o before --lang "+lang))
     for(const cmd of ["vlarux decide rerun/report.json rerun/panel.json -o before","vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json -o second","vlarux decide second/report.json second/panel.json -o after","vlarux retest before/decision.json after/decision.json -o followup --check"]){
       assert.ok(guide.includes(cmd),"Missing retest step "+cmd)
     }

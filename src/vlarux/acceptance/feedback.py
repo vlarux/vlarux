@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
@@ -12,8 +13,10 @@ from scipy.special import expit
 from scipy.stats import binomtest
 
 from .adaptive import PRIOR, Features, Origin, Profile, independent
+from .benchmark import budget, eligible
 from .engine import verify
-from .models import Model, Text, Verdict, digest
+from .models import Model, Protocol, Text, Verdict, digest
+from .signals import rank_key
 from .timing import TimingTest
 from .tracking import TRANSPORT_PRIOR, Trace, Tracker
 
@@ -106,6 +109,12 @@ class Candidate(Model):
         return self
 
 
+class TieCheck(Model):
+    minimum_gain: int
+    p_upper: float
+    possible_regression: list[str]
+
+
 class Comparison(Model):
     wins: int
     losses: int
@@ -114,6 +123,23 @@ class Comparison(Model):
     budget: int
     p_value: float
     degraded: list[str]
+    tie_check: TieCheck | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
+        # Preserve the digest of a comparison created before tie checks existed.
+        data: dict[str, object] = handler(self)
+        if self.tie_check is None:
+            data.pop("tie_check", None)
+        return data
+
+    def passes(self) -> bool:
+        if self.hits <= self.baseline_hits or self.p_value > 0.05 or self.degraded:
+            return False
+        tie = self.tie_check
+        return tie is None or (
+            tie.minimum_gain > 0 and tie.p_upper <= 0.05 and not tie.possible_regression
+        )
 
 
 class Challenge(Model):
@@ -190,6 +216,8 @@ def history(e: Evidence, v: Verdict) -> History:
         vote = v.rulings.get(uid, v.reviewers[0].votes[uid]).result
         if vote == "uncertain" or (vote == "clear" and "retry_logged" in record.findings):
             raise ValueError(f"{uid}: unresolved retry label")
+        if not eligible(record):
+            continue
         rows.append(
             Example(
                 uid=uid,
@@ -201,15 +229,25 @@ def history(e: Evidence, v: Verdict) -> History:
             )
         )
     if not rows:
-        raise ValueError("No successful recordings to evaluate")
+        raise ValueError("No eligible successful recordings after mandatory checks")
     return History(evidence=digest(e), verdict=digest(v), origin=e.origin, rows=rows)
 
 
-def compatible(c: Candidate, e: Evidence) -> None:
+def signal_scope(protocol: Protocol) -> str:
+    """Bind candidates to the signal ranking they would apply after approval."""
+    return digest(protocol.model_copy(update={"mode": "signals"}))
+
+
+def compatible(c: Candidate, e: Evidence, *, protocol: Protocol | None = None) -> None:
+    scope = e.protocol_hash
+    if protocol is not None:
+        if digest(protocol) != scope:
+            raise ValueError("Evidence and protocol do not match")
+        scope = signal_scope(protocol)
     if (
         c.profile != e.calibration()
         or len(c.weights) != (8 if e.tracker else 5)
-        or c.protocol != e.protocol_hash
+        or c.protocol != scope
         or any((x.view_hash is not None) != c.vision for x in e.features.values())
     ):
         raise ValueError("Calibration, camera mode or acceptance protocol changed")
@@ -220,12 +258,12 @@ def compatible(c: Candidate, e: Evidence) -> None:
 def learn(e: Evidence, v: Verdict, previous: Candidate | None = None) -> Candidate:
     hist = []
     if previous:
-        compatible(previous, e)
+        compatible(previous, e, protocol=v.report.protocol)
         hist.extend(previous.history)
     hist.append(history(e, v))
     return Candidate(
         profile=e.calibration(),
-        protocol=e.protocol_hash,
+        protocol=signal_scope(v.report.protocol),
         vision=all(x.view_hash is not None for x in e.features.values()),
         parent=digest(previous) if previous else None,
         history=hist,
@@ -237,24 +275,83 @@ def score(weights: list[float], vector: list[float]) -> int:
     return round(sum(x * y for x, y in zip(weights, vector, strict=True)) * 1_000_000)
 
 
+def _tail(wins: int, losses: int) -> float:
+    if wins <= losses:
+        return 1.0
+    return float(binomtest(wins, wins + losses, alternative="greater").pvalue)
+
+
+@dataclass(frozen=True)
+class _Cut:
+    picked: set[str]
+    fixed: set[str]
+    tied: set[str]
+    take: int
+
+
+def _cut(group: list[Example], scores: dict[str, int], k: int, *, favor_hits: bool) -> _Cut:
+    """Compute positive identifiers for the usual order and both sides of the last tie."""
+    ranked = sorted(group, key=lambda x: rank_key(scores[x.uid], x.seconds, x.uid))
+    picked = {x.uid for x in ranked[:k] if x.positive}
+    boundary = ranked[k - 1]
+    key = scores[boundary.uid], boundary.seconds
+    fixed = set()
+    tied = set()
+    slots = k
+    negatives = 0
+    for x in ranked:
+        value = scores[x.uid], x.seconds
+        if value > key:
+            slots -= 1
+            if x.positive:
+                fixed.add(x.uid)
+        elif value == key:
+            if x.positive:
+                tied.add(x.uid)
+            else:
+                negatives += 1
+    take = min(slots, len(tied)) if favor_hits else max(0, slots - negatives)
+    return _Cut(picked, fixed, tied, take)
+
+
+def _adverse(a: _Cut, b: _Cut) -> tuple[set[str], set[str]]:
+    """Minimum proposal hits and maximum baseline hits with minimum overlap.
+
+    Among equally good choices use proposal-only IDs first, then optional baseline
+    IDs, then forced baseline IDs. The baseline can avoid every other overlap.
+    At a fixed positive lead, more discordant pairs increase the one-sided p-value.
+    """
+    first = sorted(a.tied, key=lambda uid: (uid in b.fixed, uid in b.tied, uid))
+    selected = a.fixed.union(first[: a.take])
+    other = sorted(b.tied, key=lambda uid: (uid in selected, uid))
+    return selected, b.fixed.union(other[: b.take])
+
+
 def compare(
     rows: list[Example], weights: list[float], fraction: float, duration: bool
 ) -> Comparison:
     by_group: dict[str, list[Example]] = defaultdict(list)
     for r in rows:
         by_group[r.condition].append(r)
-    wins = losses = hits = base = budget = 0
+    wins = losses = hits = base = slots = 0
+    adverse_wins = adverse_losses = 0
     degraded = []
+    regressions = []
     for condition, group in sorted(by_group.items()):
-        k = max(1, int(fraction * len(group)))
-        budget += k
-
-        def key(x: Example, proposed: bool) -> tuple[int, float, str]:
-            rank = score(weights, x.vector) if proposed else (0 if duration else x.current)
-            return -rank, -x.seconds, x.uid.zfill(32) if x.uid.isdecimal() else x.uid
-
-        a = {x.uid for x in sorted(group, key=lambda x: key(x, True))[:k] if x.positive}
-        b = {x.uid for x in sorted(group, key=lambda x: key(x, False))[:k] if x.positive}
+        k = budget(len(group), fraction)
+        slots += k
+        proposal = _cut(
+            group, {x.uid: score(weights, x.vector) for x in group}, k, favor_hits=False
+        )
+        control = _cut(
+            group, {x.uid: 0 if duration else x.current for x in group}, k, favor_hits=True
+        )
+        a, b = proposal.picked, control.picked
+        low, high = _adverse(proposal, control)
+        if len(low) < len(high):
+            regressions.append(condition)
+        adverse_wins += len(low - high)
+        adverse_losses += len(high - low)
         if len(a) < len(b):
             degraded.append(condition)
         wins += len(a - b)
@@ -266,24 +363,30 @@ def compare(
         if wins + losses
         else 1.0
     )
+    ties = None
+    if (wins, losses, degraded) != (adverse_wins, adverse_losses, regressions):
+        ties = TieCheck(
+            minimum_gain=adverse_wins - adverse_losses,
+            p_upper=_tail(adverse_wins, adverse_losses),
+            possible_regression=regressions,
+        )
     return Comparison(
         wins=wins,
         losses=losses,
         hits=hits,
         baseline_hits=base,
-        budget=budget,
+        budget=slots,
         p_value=p,
         degraded=degraded,
+        tie_check=ties,
     )
 
 
 def challenge(c: Candidate, e: Evidence, v: Verdict) -> Challenge:
-    compatible(c, e)
+    compatible(c, e, protocol=v.report.protocol)
     h = history(e, v)
     a, b = [compare(h.rows, c.weights, v.report.protocol.fraction, flag) for flag in (True, False)]
-    ok = len(h.rows) >= 30 and all(
-        x.hits > x.baseline_hits and x.p_value <= 0.05 and not x.degraded for x in [a, b]
-    )
+    ok = len(h.rows) >= 30 and a.passes() and b.passes()
     return Challenge(
         candidate=digest(c),
         control=e.policy,
@@ -303,7 +406,7 @@ def approve(c: Candidate, e: Evidence, v: Verdict, test: Challenge, owner: str) 
     return Policy(candidate=c, challenge=test, approved_by=owner.strip(), seal=digest(test))
 
 
-def validate_policy(policy: Policy, e: Evidence) -> None:
+def validate_policy(policy: Policy, e: Evidence, *, protocol: Protocol | None = None) -> None:
     test = policy.challenge
     c = policy.candidate
     if (
@@ -313,5 +416,5 @@ def validate_policy(policy: Policy, e: Evidence) -> None:
         or test.owner != policy.approved_by
     ):
         raise ValueError("Invalid approved policy or comparison digest")
-    compatible(c, e)
+    compatible(c, e, protocol=protocol)
     independent(test.validation.origin, e.origin)

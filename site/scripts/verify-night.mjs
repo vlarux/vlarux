@@ -36,6 +36,24 @@ async function layouts(lang,name,reducedMotion){
     for(const [width,height] of bounds){
       await p.setViewportSize({width,height})
       await p.waitForTimeout(140)
+      if(name==="standard"){
+        const broken=await p.locator(".command code").evaluateAll(nodes=>nodes.flatMap(code=>{
+          const walker=document.createTreeWalker(code,NodeFilter.SHOW_TEXT)
+          const split=[]
+          while(walker.nextNode()){
+            const text=walker.currentNode
+            for(const part of text.data.matchAll(/(?:^|\s)(--?[a-z][a-z-]*)/g)){
+              const range=new Range()
+              const end=part.index+part[0].length
+              range.setStart(text,end-part[1].length)
+              range.setEnd(text,end)
+              if(range.getClientRects().length>1)split.push(part[1])
+            }
+          }
+          return split
+        }))
+        assert.deepEqual(broken,[],"Command flags split at "+route+" "+width)
+      }
       const data=await p.evaluate(()=>{
         const rect=s=>document.querySelector(s).getBoundingClientRect()
         const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top

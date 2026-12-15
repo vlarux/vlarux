@@ -23,6 +23,16 @@ In `sync/review.html`, choose **Check timing**. Five cues change when we shift t
 
 For a new fixed camera, mark the object and one finger in a reference frame with the offline mouse or touch picker. Keep the longest-first queue until a fresh comparison shows a benefit. On 42 successful runs from another setup, the combined ranking surfaced 3 of 5 known retries in ten slots. Duration found 4. [Study and per-run results](docs/screening-study/transfer-results.zh.md)
 
+Try tracking while keeping the longest runs first. In the extracted sample directory, run the following commands. Reviewers also check any other runs picked by signals, so the full review can be larger than either list.
+
+```sh
+vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json --keep-duration -o compare
+# Review compare/review.html independently. The lead saves panel.json in compare/.
+vlarux decide compare/report.json compare/panel.json -o compared
+```
+
+Read `compared/summary.txt` for the retest count, overlapping selections, confirmed misses and unresolved cases. Add `--lang zh` to `decide` for Chinese. Logged retries and other mandatory checks are excluded from the ranking comparison. The tables separate retries from missed pickups or drops. Footage length cannot tell you how much time reviewers saved. Keep the same queue option for a retest.
+
 ## Batch acceptance in the development build
 
 Use Python 3.11–3.13 and install this checkout with `python -m pip install .`. The commands below require the development build. Download the [100-run example](site/public/examples/basket-100.zip) and extract it into its own folder. From that folder run
@@ -38,7 +48,7 @@ vlarux retest before/decision.json after/decision.json -o followup --check
 
 The example uses gripper motion calibrated for that task. For new stations the default is longest first. Compare equal review budgets before switching. A flag is a cue to inspect evidence. Unreviewed records remain unreviewed. Use `vlarux lineage` on combined recordings to detect exact copies and subclips before splitting training and evaluation data.
 
-Use `vlarux calibrate` with a separate reference batch. Passing `--profile` to `screen` selects calibrated ranking. Add `--video-root` to inspect time-aligned camera evidence. With complete team decisions, `learn` fits a local candidate, `challenge` measures it on a separate batch, and `approve` lets the decision owner save a versioned policy. Only an explicit `--policy` applies that policy. Keep the old file to roll back.
+Use `vlarux calibrate` with a separate reference batch. Passing `--profile` to `screen` selects calibrated ranking unless you add `--keep-duration`. Add `--video-root` to inspect time-aligned camera evidence. With complete team decisions, `learn` fits a local candidate, `challenge` measures it on a separate batch, and `approve` lets the decision owner save a versioned policy. Only an explicit `--policy` applies that policy. Keep the old file to roll back.
 
 [中文接入与验收指南](docs/acceptance.zh.md) · [标定、影像与反馈](docs/adaptive.zh.md) · [Evidence and limits](docs/screening-study/adaptive-results.zh.md)
 

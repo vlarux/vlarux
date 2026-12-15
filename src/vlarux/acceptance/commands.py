@@ -12,10 +12,12 @@ from typing import TYPE_CHECKING, Annotated, TypeVar
 import typer
 from pydantic import BaseModel
 
+from .benchmark import Result, samples
 from .engine import decide, followup, screen
 from .lerobot import Selection, from_lerobot
 from .lineage import Origins, audit_sources
 from .models import Batch, Panel, Report, Verdict, digest
+from .summary import summary
 
 if TYPE_CHECKING:
     from .feedback import Evidence
@@ -121,7 +123,7 @@ def export_review(r: Report, out: Path, evidence: Evidence | None = None) -> Non
     )
 
 
-def export_verdict(v: Verdict, out: Path) -> None:
+def export_verdict(v: Verdict, out: Path, *, zh: bool = False) -> None:
     r = v.report
     counts = Counter(x.condition for x in r.records if v.results[x.uid] in {"retest", "unresolved"})
     out.mkdir(parents=True, exist_ok=False)
@@ -158,6 +160,8 @@ def export_verdict(v: Verdict, out: Path) -> None:
             for c, n in sorted(counts.items())
         ),
     )
+    groups = list(samples(r))
+    selected = {uid: choice for group in groups for uid, choice in group.membership().items()}
     write_table(
         out / "decisions.csv",
         [
@@ -171,6 +175,7 @@ def export_verdict(v: Verdict, out: Path) -> None:
             "transfer",
             "frame",
             "seconds",
+            "comparison",
         ],
         (
             (
@@ -186,47 +191,20 @@ def export_verdict(v: Verdict, out: Path) -> None:
                 f"{j.transfer.frame / x.fps:.3f}"
                 if j and j.transfer and j.transfer.frame is not None
                 else "",
+                selected.get(x.uid, "excluded"),
             )
             for x in r.records
             for j in [v.rulings.get(x.uid, v.reviewers[0].votes.get(x.uid))]
         ),
     )
 
-    # Only compare equally sized, fully reviewed lists. Never assume that unexamined rows are clean.
-    def comparison() -> Iterable[tuple[str, int, int, int, int, str]]:
-        for c in sorted({x.condition for x in r.records}):
-            group = [x for x in r.records if x.condition == c and x.success]
-            if not group:
-                continue
-            k = max(1, int(len(group) * r.protocol.fraction))
-            a = sorted(group, key=lambda x: x.signal_rank)[:k]
-            b = sorted(group, key=lambda x: x.duration_rank)[:k]
-            results = {
-                x.uid: (j.result if j else None)
-                for x in a + b
-                for j in [v.rulings.get(x.uid, v.reviewers[0].votes.get(x.uid))]
-            }
-            unknown = sum(t in (None, "uncertain") for t in results.values())
-            sa = sum(results[x.uid] == "retry" for x in a)
-            sb = sum(results[x.uid] == "retry" for x in b)
-            yield (
-                c,
-                k,
-                sa,
-                sb,
-                unknown,
-                "unverified"
-                if unknown
-                or not r.protocol.grip
-                or any("signal_missing" in x.findings for x in a + b)
-                else ("signals" if sa > sb else "duration" if sb > sa else "tie"),
-            )
-
-    write_table(
-        out / "benchmark.csv",
-        ["condition", "budget", "signal_hits", "duration_hits", "unjudged_or_unclear", "winner"],
-        comparison(),
-    )
+    retries = [group.result(v) for group in groups]
+    transfers = []
+    write_table(out / "benchmark.csv", Result._fields, retries)
+    if r.format == "vlarux.review/2":
+        transfers = [group.result(v, transfer=True) for group in groups]
+        write_table(out / "transport_benchmark.csv", Result._fields, transfers)
+    (out / "summary.txt").write_text(summary(v, retries, transfers, zh=zh), encoding="utf-8-sig")
 
 
 def load_batch(
@@ -275,6 +253,13 @@ def register(app: typer.Typer) -> None:
         profile: Path | None = None,
         video_root: Path | None = None,
         tracker: Path | None = None,
+        keep_duration: Annotated[
+            bool,
+            typer.Option(
+                "--keep-duration",
+                help="Keep the longest runs first while comparing against signal ranking. Requires --profile.",
+            ),
+        ] = False,
         timing_frames: Annotated[
             int | None,
             typer.Option(
@@ -295,6 +280,8 @@ def register(app: typer.Typer) -> None:
             from .feedback import Policy
             from .tracking import Tracker
 
+            if keep_duration and not profile:
+                raise ValueError("--keep-duration requires --profile")
             if timing_frames is not None and not tracker:
                 raise ValueError("--timing-frames requires --tracker")
             if tracker and not (profile and video_root):
@@ -312,6 +299,7 @@ def register(app: typer.Typer) -> None:
                     read(policy, Policy) if policy else None,
                     read(tracker, Tracker) if tracker else None,
                     timing_frames=timing_frames,
+                    keep_duration=keep_duration,
                 )
             else:
                 report = screen(data)
@@ -326,16 +314,23 @@ def register(app: typer.Typer) -> None:
 
     @app.command("decide")
     def decide_cmd(
-        report: Path, panel: Path, out: Annotated[Path, typer.Option("--out", "-o")]
+        report: Path,
+        panel: Path,
+        out: Annotated[Path, typer.Option("--out", "-o")],
+        lang: Annotated[str, typer.Option(help="Language for summary.txt (en or zh).")] = "en",
     ) -> None:
         """Validate independent reviews and lead rulings. Export a retest plan."""
         try:
+            if lang not in {"en", "zh"}:
+                raise ValueError("--lang must be en or zh")
             team = read(panel, Panel)
             decision = decide(read(report, Report), team.reviewers, team.owner, team.rulings)
-            export_verdict(decision, out)
+            export_verdict(decision, out, zh=lang == "zh")
         except (OSError, ValueError) as e:
             raise typer.BadParameter(str(e)) from e
-        typer.echo(f"{dict(Counter(decision.results.values()))} | {out / 'retest.csv'}")
+        typer.echo(
+            f"{dict(Counter(decision.results.values()))} | {out / 'summary.txt'} | {out / 'retest.csv'}"
+        )
 
     @app.command("retest")
     def retest_cmd(

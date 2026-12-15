@@ -36,7 +36,7 @@ export function Command({code,label,done,fail}:{code:string;label:string;done:st
     }
   }
   return <div className="command">
-    <code ref={input}>{code}</code><button onClick={copy} aria-label={label} title={label}>{status===done?<Check/>:<Copy/>}</button>
+    <code ref={input}>{code.split(/(\B--?[a-z][\w-]*)/g).map((part,i)=>i%2?<span key={i}>{part}</span>:part)}</code><button onClick={copy} aria-label={label} title={label}>{status===done?<Check/>:<Copy/>}</button>
     <span role="status">{status}</span>
   </div>
 }

@@ -1,0 +1,85 @@
+"""Reproduce the public queue counts. The basket study has a single set of AI labels."""
+
+import json
+from collections import Counter
+from pathlib import Path
+from zipfile import ZipFile
+
+import marking_study
+import pytest
+
+from vlarux.acceptance.adaptive import Profile
+from vlarux.acceptance.benchmark import samples
+from vlarux.acceptance.engine import decide, screen
+from vlarux.acceptance.feedback import Evidence
+from vlarux.acceptance.models import Ballot, Batch, Judgment, Report, digest
+from vlarux.acceptance.tracking import Tracker
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "site/public/examples"
+
+
+def test_two_lists_of_twenty_five_need_twenty_seven_distinct_recordings() -> None:
+    with ZipFile(EXAMPLES / "basket-100.zip") as z:
+        batch = Batch.model_validate_json(z.read("batch.json"))
+        published = Report.model_validate_json(z.read("report.json"))
+        labels = json.loads(z.read("study-labels.json"))
+    report = screen(batch)
+    assert report == published
+    assert Counter(row.lane for row in report.records) == {
+        "priority": 25,
+        "audit": 3,
+        "remaining": 72,
+    }
+    (sample,) = samples(report)
+    assert Counter(sample.membership().values()) == {
+        "both": 23,
+        "signals": 2,
+        "duration": 2,
+        "neither": 73,
+    }
+    # Exercise the exporter with one annotation duplicated for testing only.
+    votes = {
+        str(uid): Judgment(
+            result="retry" if key == "visible" else "uncertain" if key == "uncertain" else "clear",
+            note="Public test label",
+        )
+        for key in ("visible", "not_observed", "uncertain")
+        for uid in labels[key]
+    }
+    ballots = [
+        Ballot(report_sha256=digest(report), reviewer=name, votes=votes)
+        for name in ("test1", "test2")
+    ]
+    result = sample.result(decide(report, ballots, "test", {}))
+    assert (result.signal_hits, result.duration_hits, result.winner) == (21, 21, "tie")
+    assert (result.outside_confirmed, result.outside_unclear) == (0, 1)
+    assert (result.signal_seconds, result.duration_seconds) == (342.9, 345.65)
+
+
+def test_cube_report_compares_only_the_fifteen_apparent_successes() -> None:
+    with ZipFile(EXAMPLES / "cube-74.zip") as z:
+        report = Report.model_validate_json(z.read("report.json"))
+    (sample,) = samples(report)
+    assert (len(report.records), len(sample.signals), sample.k) == (74, 15, 3)
+    assert sample.selections[0] == sample.selections[1]
+
+
+def test_study_output_is_independent_of_video_worker_completion_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with ZipFile(EXAMPLES / "cube-74.zip") as z:
+        ref = Batch.model_validate_json(z.read("reference.json"))
+        batch = Batch.model_validate_json(z.read("batch.json"))
+        profile = Profile.model_validate_json(z.read("profile.json"))
+        tracker = Tracker.model_validate_json(z.read("tracker.json"))
+        traces = Evidence.model_validate_json(z.read("evidence.json")).tracks
+        (tmp_path / "cube-0.mp4").write_bytes(z.read("cube-0.mp4"))
+    assert traces
+    boxes = tracker.object_box, tracker.jaw_box
+    monkeypatch.setattr(marking_study, "variants", lambda _: [("baseline", *boxes)])
+    for key, entries in [("first", traces), ("second", dict(reversed(list(traces.items()))))]:
+        monkeypatch.setattr(marking_study, "track_batch", lambda *args, entries=entries: entries)
+        marking_study.measure(tmp_path, key, tmp_path, ref, batch, profile, boxes, tracker)
+    assert (tmp_path / "first-baseline.json").read_bytes() == (
+        tmp_path / "second-baseline.json"
+    ).read_bytes()

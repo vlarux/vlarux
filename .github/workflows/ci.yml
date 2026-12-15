@@ -71,7 +71,7 @@ jobs:
       - name: Pytest suite
         run: pytest -v
       - name: Verify study controls and timing on public footage
-        run: python -m pytest -q scripts/test_contact_bench.py scripts/test_context_bench.py scripts/test_recovery_bench.py scripts/test_timing.py
+        run: python -m pytest -q scripts/test_contact_bench.py scripts/test_context_bench.py scripts/test_recovery_bench.py scripts/test_timing.py scripts/test_sample_budget.py
 
   package:
     name: Wheel & sdist Verification (PEP 639 + Zero-Node Smoke)

@@ -1,6 +1,6 @@
 # 用一批真机记录决定下一轮重测什么
 
-开发版 0.3.0.dev1 新增[自动标定、相机证据和裁决学习](adaptive.zh.md)。普通 `screen` 仍可沿用原有输入，不会自动加载新规则。
+源码开发版支持[自动标定、相机证据和裁决学习](adaptive.zh.md)。普通 `screen` 仍可沿用原有输入，不会自动加载新规则。
 
 测试表只记了最后有没有完成任务。要判断能否交付，团队还得知道中途有没有多试一次、谁接过手、有没有超时。VLARUX 先把值得看的录像和时间点列出来。工程师看证据，负责人裁决，下一批再看同样的位置是否仍会出错。
 
@@ -79,10 +79,20 @@ vlarux screen selection.json --lerobot ./combined --origins sources.json -o chec
 3. 第三位负责人选择「负责人裁决」，一次导入所有复核文件，逐项裁决分歧，导出 `panel.json`。报告摘要用于防止串批。姓名由当事人填写，没有身份认证或数字签名。请在受控目录保留原件与各人意见。
 
 ```sh
-vlarux decide first/report.json panel.json -o before
+vlarux decide first/report.json panel.json -o before --lang zh
 ```
 
-`decisions.csv` 展示逐条结论。原始失败、超时、违反禁止接管或一次完成要求的记录进入复测。缺证据、同源或仍有疑问的记录留待处理。没看过的保留 `not_reviewed`。负责人不能用「未见重试」消除原始硬性失败。`benchmark.csv` 比较同组成功记录在相同名额下的重试命中数。缺标定、缺信号或入选项尚未判清时，胜负标为 `unverified`。换排序前先用新一批数据复验。
+先读 `before/summary.txt`。它列出要复测、证据不足、已核对和还没看的记录数。原始失败、超时、违反禁止接管或一次完成要求的记录进入复测。缺证据、同源或仍有疑问的记录留待处理。没看过的保留 `not_reviewed`。负责人不能用「未见重试」消除原始硬性失败。
+
+### 如果只能看 25 条，换个顺序能多找到问题吗？
+
+在前面的 100 条药盒记录中，两种办法各选 25 条，其中 23 条重合。想知道谁漏了什么，至少要看 27 条不同的录像。再加一条抽查，工作台显示 28 条待办。按下载包里一次 AI 抽帧检查的标注，两边各找到 21 条疑似重试，全在重合的名单里。两份名单以外还有一条看不清。本例不能证明换顺序有帮助。可用 `python -m pytest -q scripts/test_sample_budget.py` 复算选片和计数，试验标签没有经过团队裁决。
+
+- `decisions.csv` 里查 `comparison`。两边都选了记作 `both`，只有一边选了是 `signals` 或 `duration`，都没选是 `neither`。必查项等不在比较范围里的记录是 `excluded`。原始名次覆盖所有成功记录，比较时会跳过必查项。
+- `benchmark.csv` 比较确认重试的条数。有物体跟踪时，`transport_benchmark.csv` 另算抓空或掉落。一次掉落后重新抓起，可能在两张表里各出现一次，不能把两列加起来。
+- 已有重试日志、接管、超时、缺证据等必查记录先单独处理。各条件只从剩余的成功记录中按相同比例取名额。`shared_slots` 是名单重合数。`outside_confirmed` 是双方都漏选、经复核确认有问题的条数。`outside_unclear` 是名单之外还未看过或无法判断的条数。
+- 没有标定、没有名额或入选项没判清时，`winner` 为 `unverified`。如果名额边缘有并列项，程序也报告各自命中数可能的上下限。只要调换并列顺序可能抹去领先，就不判胜。单批结果只描述这次复核。换排序前需要[再拿一批做检验](adaptive.zh.md)。
+- `signal_seconds` 和 `duration_seconds` 是各自选中的整段录像总秒数。跳播、暂停和裁决都会影响实际耗时。请单独记录人工时间。
 
 ## 复测与自动检查
 
@@ -90,7 +100,7 @@ vlarux decide first/report.json panel.json -o before
 
 ```sh
 vlarux screen batch-next.json -o second
-vlarux decide second/report.json panel-next.json -o after
+vlarux decide second/report.json panel-next.json -o after --lang zh
 vlarux retest before/decision.json after/decision.json -o followup --check
 ```
 

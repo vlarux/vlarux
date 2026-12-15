@@ -54,6 +54,17 @@ vlarux screen batch.json --profile profile.json --video-root . --tracker tracker
 - `timing.csv` 的每行对应一条记录的一种偏移，记录前后状态、依据和帧号。依次区分状态改变、依据改变、无法判断、仅提示帧改变和三者均相同。机位不稳的记录不会被当成通过检查。
 - 只有启用此选项时才写入 `vlarux.observations/3`，证据摘要随之改变。两位复核人须用同一份报告，不能混用原始版本的意见。未启用时沿用原格式。[完整对照数据和复算方法](screening-study/station.zh.md)。
 
+## 保留原来的复核顺序
+
+如果之前先看最长的录像，可以继续这样做，同时核对信号会多选出什么。两名复核人各自打开 `compare/review.html`。负责人合并意见后，将 `panel.json` 存入 `compare` 目录。
+
+```sh
+vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json --keep-duration -o compare
+vlarux decide compare/report.json compare/panel.json -o compared --lang zh
+```
+
+打开 `compared/summary.txt`。两份名单中有不同的录像，都需要检查。已有日志的重试、接管等单列必查。成功录像里，确认重试和确认抓空或掉落分开计数。在这 74 条方块录像里，15 条标为成功，其中两种办法选中的前 3 条完全重合。这批适合看如何定位一帧，不能据此说排序更好。[怎么核对两份名单](acceptance.zh.md)
+
 ## 看报告时先分清三件事
 
 | 画面提示 | 对应文件状态 | 可核对的现象 |
@@ -72,4 +83,4 @@ vlarux screen batch.json --profile profile.json --video-root . --tracker tracker
 
 沿用[标定、影像与反馈](adaptive.zh.md)的两人独立复核、负责人裁决和审批步骤。学习器仍学习“最终成功的记录是否发生重试”。在原有五个特征上加入抓空或重抓、分离或下落、全程跟随三项。只改变排序权重，不能从一次重试意见中学会重新分割物体。证据不足、来源污染、重复批次不进入学习。
 
-`learn` 只生成候选。`challenge` 要求未用过的另一批至少 30 条完整裁决的成功记录，同时超过时长和当前方法，单侧配对检验均不高于 0.05，各条件无退步。通过后由该批负责人 `approve`，下一批显式传 `--policy` 才生效。换框、换视角或改量程后旧策略失配。回退时恢复原配置和原策略文件，或省略策略使用基础排序。复核人身份沿用本地文件签名字段，没有接入企业账号认证。
+`learn` 只生成候选。`challenge` 要求未用过的另一批剔除必查项后至少 30 条完整裁决的成功记录，同时超过时长和当前方法，单侧配对检验均不高于 0.05，各条件无退步，且调换并列记录后仍然达标。通过后由该批负责人 `approve`，下一批显式传 `--policy` 才生效。换框、换视角或改量程后旧策略失配。回退时恢复原配置和原策略文件，或省略策略使用基础排序。复核人身份沿用本地文件签名字段，没有接入企业账号认证。
