@@ -5,3 +5,4 @@ docs/screening-study/transfer/*.csv text eol=lf
 docs/screening-study/context/*.csv text eol=lf
 docs/screening-study/recovery/*.csv text eol=lf
 docs/screening-study/station/*.csv text eol=lf
+docs/screening-study/contact/*.csv text eol=lf
