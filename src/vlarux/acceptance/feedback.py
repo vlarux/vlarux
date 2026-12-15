@@ -14,11 +14,14 @@ from scipy.stats import binomtest
 from .adaptive import PRIOR, Features, Origin, Profile, independent
 from .engine import verify
 from .models import Model, Text, Verdict, digest
+from .timing import TimingTest
 from .tracking import TRANSPORT_PRIOR, Trace, Tracker
 
 
 class Evidence(Model):
-    format: Literal["vlarux.observations/1", "vlarux.observations/2"] = "vlarux.observations/1"
+    format: Literal["vlarux.observations/1", "vlarux.observations/2", "vlarux.observations/3"] = (
+        "vlarux.observations/1"
+    )
     profile: Profile
     protocol_hash: Text
     input_hash: Text
@@ -27,18 +30,25 @@ class Evidence(Model):
     features: dict[str, Features]
     tracker: Tracker | None = None
     tracks: dict[str, Trace] | None = None
+    timing: TimingTest | None = None
 
     @model_serializer(mode="wrap")
     def serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
-        # Preserve the exact hash of existing untracked evidence and ballots.
+        # Preserve the exact hash of existing evidence and ballots.
         data: dict[str, object] = handler(self)
         if self.tracker is None:
             data.pop("tracker", None)
             data.pop("tracks", None)
+        if self.timing is None:
+            data.pop("timing", None)
         return data
 
     @model_validator(mode="after")
     def aligned(self) -> Evidence:
+        if (self.format == "vlarux.observations/3") != (self.timing is not None):
+            raise ValueError("Only observations/3 requires timing checks")
+        if self.timing and (not self.tracks or self.timing.runs.keys() != self.tracks.keys()):
+            raise ValueError("Incomplete timing checks for tracked batch")
         if self.format == "vlarux.observations/1":
             if self.tracker or self.tracks is not None:
                 raise ValueError("Tracking requires observations/2")

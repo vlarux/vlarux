@@ -264,6 +264,119 @@ def test_reference_boxes_bind_to_calibration_and_exact_pixels(tmp_path: Path) ->
         boxes.build("abc", uid, 0, image)
 
 
+def test_view_check_never_treats_occlusion_or_an_empty_cycle_as_a_pass() -> None:
+    from vlarux.acceptance.tracking import Trace, Transport
+    from vlarux.acceptance.view_check import summarize
+
+    ref = lot("a", 5)
+    seen = Transport(start=10, end=25, focus=14, state="carried", reason="co_motion_until_open")
+    hidden = seen.model_copy(update={"state": "unknown", "reason": "target_not_visible_at_close"})
+    tracks = {
+        t.uid: Trace(pixels=t.uid, points=[], unstable=False, events=[hidden]) for t in ref.trials
+    }
+    tracks["0"] = tracks["0"].model_copy(update={"events": []})
+    report = summarize(ref, tracks, "tracker", [])
+    assert report.recommendation == "change_view"
+    assert report.unresolved == {"no_complete_contraction": 1, "target_not_visible_at_close": 4}
+    assert report.carried == report.readable == 0
+    assert report.trials[1].inspect_frames == [14]
+    tracks["1"] = tracks["1"].model_copy(update={"events": [hidden, seen]})
+    partial = summarize(ref, tracks, "tracker", [])
+    assert partial.carried == partial.readable == 1
+    assert partial.recommendation == "inspect"
+    assert partial.unresolved["target_not_visible_at_close"] == 4
+    for t in tracks.values():
+        t.events = [seen]
+    assert summarize(ref, tracks, "tracker", []).recommendation == "compare"
+    alert = seen.model_copy(update={"state": "fall", "reason": "descent_before_open"})
+    tracks["3"].events = [alert, seen]
+    # A successful final outcome can hide a drop earlier in that same run.
+    assert summarize(ref, tracks, "tracker", []).recommendation == "inspect"
+    tracks["3"].events = [seen]
+    ref.trials[4].success = False
+    tracks["4"].events = []
+    report = summarize(ref, tracks, "tracker", [])
+    assert report.successes == report.carried == 4
+    assert report.recommendation == "inspect"
+
+
+def test_view_check_uses_original_pixels_and_keeps_the_ranking_separate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from vlarux.acceptance.tracking import Tracker
+
+    ref = lot("a", 5)
+    movie = tmp_path / "ref.mp4"
+    import av
+
+    rgb = np.full((240, 320, 3), 130, dtype=np.uint8)
+    rgb[90:112, 80:100] = [214, 17, 31]
+    rgb[90:101, 80:100] = [230, 29, 41]
+    rgb[38:73, 90:96] = 248
+    with av.open(str(movie), "w") as container:
+        stream = container.add_stream("mpeg4", rate=20)
+        stream.width, stream.height, stream.pix_fmt = 320, 240, "yuv420p"
+        for _ in range(max(t.frames for t in ref.trials)):
+            for packet in stream.encode(av.VideoFrame.from_ndarray(rgb, format="rgb24")):
+                container.mux(packet)
+        for packet in stream.encode():
+            container.mux(packet)
+    for trial in ref.trials:
+        trial.video = movie.name
+    p = calibrate(ref, "front")
+    images: dict[int, np.ndarray] = {}
+    read_views(tmp_path, [(ref.trials[0], {0})], consume=lambda _, frames: images.update(frames))
+    tracker = Tracker.build(digest(p), "0", 0, images[0], (80, 90, 20, 22), (90, 38, 6, 35))
+    paths = [tmp_path / name for name in ["ref.json", "profile.json", "tracker.json"]]
+    for file, obj in zip(paths, [ref, p, tracker], strict=True):
+        file.write_text(obj.model_dump_json(), encoding="utf8")
+    out = tmp_path / "view.json"
+    command = [
+        "check-view",
+        *map(str, paths),
+        "--video-root",
+        str(tmp_path),
+        "--jitter-px",
+        "1",
+        "-o",
+        str(out),
+    ]
+    from unittest.mock import Mock
+
+    from vlarux.acceptance import tracking
+
+    reader = Mock(wraps=tracking.read_views)
+    monkeypatch.setattr(tracking, "read_views", reader)
+    runner = CliRunner()
+    result = runner.invoke(app, command)
+    assert result.exit_code == 0, result.output
+    assert reader.call_count == 1
+    report = json.loads(out.read_bytes())
+    assert report["recommendation"] == "change_view" and report["carried"] == 0
+    assert report["tracker"] == digest(tracker) and len(report["shifts"]) == 8
+    assert not (tmp_path / "policy.json").exists()
+    assert runner.invoke(app, command).exit_code != 0
+    for lang, label in [("zh", "机位检查"), ("en", "Camera check")]:
+        page = tmp_path / f"check-{lang}.html"
+        rc = runner.invoke(app, [*command[:-1], str(page), "--lang", lang])
+        assert rc.exit_code == 0, rc.output
+        html = page.read_text(encoding="utf8")
+        assert label in html and digest(tracker) in html and "data:image/" in html
+        assert str(tmp_path) not in html and "<script" not in html
+        assert html.count("<details") == len(ref.trials)
+        assert "http:" not in html and "https:" not in html
+        assert report["trials"][0]["pixels"] in html
+    assert reader.call_count == 3
+    tracker.pixels = "wrong"
+    paths[-1].write_text(tracker.model_dump_json(), encoding="utf8")
+    command[-1] = str(tmp_path / "wrong.json")
+    bad = runner.invoke(app, command)
+    assert bad.exit_code != 0 and "reference" in bad.output.lower()
+    assert not Path(command[-1]).exists()
+
+
 def test_video_requires_aligned_monotone_camera_frames(tmp_path: Path) -> None:
     import av
 

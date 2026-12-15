@@ -61,8 +61,17 @@ def export_review(r: Report, out: Path, evidence: Evidence | None = None) -> Non
         if evidence and evidence.tracks
         else None
     )
+    payload: dict[str, object] = {
+        "report": r.model_dump(mode="json"),
+        "hash": digest(r),
+        "transport": transport,
+    }
+    if evidence and evidence.tracks and evidence.timing:
+        payload["timing"] = {
+            uid: test.model_dump() for uid, test in evidence.timing.alerts(evidence.tracks).items()
+        }
     data = json.dumps(
-        {"report": r.model_dump(mode="json"), "hash": digest(r), "transport": transport},
+        payload,
         ensure_ascii=False,
         allow_nan=False,
     )
@@ -266,6 +275,14 @@ def register(app: typer.Typer) -> None:
         profile: Path | None = None,
         video_root: Path | None = None,
         tracker: Path | None = None,
+        timing_frames: Annotated[
+            int | None,
+            typer.Option(
+                "--timing-frames",
+                min=1,
+                help="Check each earlier and later aperture offset up to this many frames. Requires --tracker. Does not change ranking.",
+            ),
+        ] = None,
         policy: Path | None = None,
     ) -> None:
         """Screen a batch or LeRobot v3 selection. --profile selects calibrated ranking.
@@ -278,6 +295,8 @@ def register(app: typer.Typer) -> None:
             from .feedback import Policy
             from .tracking import Tracker
 
+            if timing_frames is not None and not tracker:
+                raise ValueError("--timing-frames requires --tracker")
             if tracker and not (profile and video_root):
                 raise ValueError("--tracker requires --profile and --video-root")
             if (video_root or policy) and not profile:
@@ -292,6 +311,7 @@ def register(app: typer.Typer) -> None:
                     video_root,
                     read(policy, Policy) if policy else None,
                     read(tracker, Tracker) if tracker else None,
+                    timing_frames=timing_frames,
                 )
             else:
                 report = screen(data)

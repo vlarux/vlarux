@@ -1,0 +1,12 @@
+group,reference,successful,visibly_carried,any_cue,2px_recommendation,perturbed,reference_changes,reference_timing_only,reference_rejected,held,held_with_cue,new_marks,new_marks_rejected,held_state_changes,max_records_changed,held_timing_changes,lost_falls,added_falls
+cube,6,5,5,6,inspect,24,0,2,0,74,65,35,0,9,6,11,0,0
+so0,5,5,0,0,change_view,24,0,0,0,16,0,34,0,0,0,0,0,0
+so1,5,5,0,0,change_view,24,0,0,0,17,0,35,0,0,0,0,0,0
+so2,5,5,1,2,inspect,24,0,0,0,15,0,36,0,0,0,0,0,0
+r30,5,5,0,2,change_view,24,0,0,0,4,3,36,0,0,0,0,0,0
+r32,5,5,1,4,inspect,24,0,0,0,8,3,36,0,0,0,0,0,0
+sessions0,5,5,0,0,change_view,24,0,0,0,41,1,36,0,4,1,0,0,0
+sessions2,5,5,0,0,change_view,24,0,0,0,5,0,36,0,0,0,0,0,0
+sessions3,5,5,0,0,change_view,24,0,0,0,17,0,36,0,0,0,0,0,0
+sessions4,5,5,0,0,change_view,24,0,0,0,4,0,36,0,0,0,0,0,0
+sessions5,5,5,0,0,change_view,24,0,0,0,35,0,36,0,0,0,0,0,0
