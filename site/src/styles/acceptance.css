@@ -1,0 +1,67 @@
+
+.home .chapter h2:lang(zh) {letter-spacing:-.025em;text-wrap:balance}
+.home .chapter p:lang(zh) {text-wrap:pretty}
+:is(.home,#basket-case) .story-intro h2 {font-size:clamp(28px,3.25vw,64px);line-height:1.22}
+.show-run {display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,1.55fr);align-items:center;gap:6vw}
+.run-info h2 {font-size:clamp(31px,3.05vw,56px)}
+.footage {background:var(--color-black)}
+.footage video {width:100%;height:100%}
+.show-run figcaption,.compare-ranks label {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.show-run figcaption {margin-top:12px}
+.cues {margin-top:30px;border-top:var(--line)}
+.cues button {display:flex;align-items:baseline;gap:24px;border-bottom:var(--line);min-height:49px;width:100%;text-align:left;padding:12px 0;color:var(--muted)}
+.cues button:hover,.cues button[aria-pressed=true] {color:var(--color-white)}
+.cues button[aria-pressed=true] time {color:var(--color-sky)}
+.cues time {font:14px var(--font-mono);min-width:68px}
+.rank-controls {display:flex;gap:8px}
+.rank-controls button {padding:12px 15px;background:var(--color-graphite)}
+.rank-controls [aria-pressed=true] {background:var(--color-blue)}
+.cells {display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(3px,.4vw,8px);margin:26px 0 10px}
+.cells i {aspect-ratio:1;background:var(--color-graphite)}
+.cells [data-hit=true] {box-shadow:inset 0 0 0 1px var(--color-steel)}
+.cells [data-in=true] {background:var(--color-white)}
+.cells [data-in=true][data-hit=true] {background:var(--color-azure);box-shadow:none}
+.cube-cells {grid-template-columns:repeat(19,minmax(0,1fr))}
+.cube-cells [data-cube=true] {display:grid;place-items:center}
+.cube-cells [data-cube=true]::before {content:"";width:35%;aspect-ratio:1;border-radius:50%;background:var(--color-white)}
+.compare-ranks small {display:block;margin-top:10px;line-height:1.55}
+.home .rank-controls {flex-wrap:wrap}
+.home .rank-controls button {padding-inline:clamp(7px,1.2vw,16px)}
+.exports .text-link+.text-link {margin-left:0}
+@media(max-width:720px){
+ .local .text-link+.text-link {margin-left:0}
+ .local .text-link {margin-right:16px}
+}
+.legend {font-size:14px;color:var(--muted)}
+.compare-ranks label {margin:24px 0 0}
+.compare-ranks input {width:100%;margin:0;accent-color:var(--color-azure);height:40px;cursor:pointer}
+.compare-ranks p {font-variant-numeric:tabular-nums;color:var(--color-white)}
+.ledger {padding:clamp(14px,3vw,54px);background:var(--color-white);font-variant-numeric:tabular-nums}
+.ledger>a,.ledger>div {display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:12px 16px;gap:6px;border-bottom:1px solid var(--color-hairLight)}
+.ledger>div:first-child {display:flex;flex-wrap:wrap;justify-content:space-between;padding-top:0}
+.ledger>div:nth-child(2) {color:var(--muted);font-size:14px}
+.ledger span:last-child {display:flex;gap:12px;align-items:center;justify-content:end}
+.ledger>a[data-focus=true],.ledger>a:hover {color:var(--color-white);background:var(--color-blue)}
+:is(.home #retest,#basket-retest) details {margin-top:24px}
+:is(.home #retest,#basket-retest) summary {font-size:17px;letter-spacing:normal}
+:is(.home #retest,#basket-retest) details p {font-size:15px;margin-top:12px}
+:is(.home #case,#basket-case) .outcomes figcaption {font-size:clamp(14px,1.12vw,19px)}
+@media(max-width:900px){
+ .show-run {gap:26px;grid-template-columns:1fr}
+ .run-info {display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+ .run-info .cues {grid-column:2;grid-row:1/4;margin:0}
+ .ledger>a,.ledger>div {font-size:13px;padding:10px 4px}
+ .ledger span:last-child {gap:4px}
+ .ledger svg {width:14px}
+}
+@media(max-width:720px){
+ .run-info {display:block}
+ .run-info .cues {margin-top:20px}
+ :is(.home #case,#basket-case) .outcomes {grid-template-columns:1fr;gap:22px}
+ :is(.home #case,#basket-case) .outcomes time {width:auto}
+ .cells {grid-template-columns:repeat(10,1fr);gap:5px}
+ .rank-controls button {flex:1;font-size:14px;padding:12px 7px}
+ .show-run .text-link {font-size:13px}
+ .show-run output {font-size:12px}
+ .ledger>a,.ledger>div {font-size:12px}
+}

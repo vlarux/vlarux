@@ -191,9 +191,9 @@ def export_static_html_bundle(
     `checkpoint.path`) to safe basenames so shareable HTML bundles never leak user directories.
     """
     warnings: list[str] = []
-    if pair_ids:
-        wanted = set(pair_ids)
-        selected_pairs = [p for p in report.pairs if p.pair_id in wanted][:max_episodes]
+    if pair_ids is not None:
+        by_id = {p.pair_id: p for p in report.pairs}
+        selected_pairs = [by_id[key] for key in dict.fromkeys(pair_ids) if key in by_id][:max_episodes]
     else:
         selected_pairs = list(report.pairs[:max_episodes])
 

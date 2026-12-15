@@ -1,0 +1,101 @@
+﻿id,condition,lane,success,seconds,signal_rank,duration_rank,events_s,interventions_s,findings,source,video,offset_s
+1821,公开样本 · 不同摆位,priority,True,23.7,1,1,3.050 5.450 10.050 12.900,unknown,,armnet/so101/v0.1/1821,eye-1821.mp4,0.0
+1782,公开样本 · 不同摆位,priority,True,23.2,2,2,3.600 11.500,unknown,,armnet/so101/v0.1/1782,eye-1782.mp4,0.0
+1731,公开样本 · 不同摆位,priority,True,21.05,3,3,2.800 8.500 10.800,unknown,,armnet/so101/v0.1/1731,eye-1731.mp4,0.0
+1736,公开样本 · 不同摆位,priority,True,19.6,4,4,3.450 7.950 12.250 17.000,unknown,,armnet/so101/v0.1/1736,eye-1736.mp4,0.0
+1775,公开样本 · 不同摆位,priority,True,19.1,5,5,4.450 5.550 6.300 7.100 8.000 10.350 11.200 13.500,unknown,,armnet/so101/v0.1/1775,eye-1775.mp4,0.0
+1769,公开样本 · 不同摆位,priority,True,18.3,6,6,3.050 4.650 7.250 10.100 11.650,unknown,,armnet/so101/v0.1/1769,eye-1769.mp4,0.0
+1767,公开样本 · 不同摆位,priority,True,15.0,7,8,3.800 7.200,unknown,,armnet/so101/v0.1/1767,eye-1767.mp4,0.0
+1781,公开样本 · 不同摆位,priority,True,14.8,8,9,3.400 5.400 7.650,unknown,,armnet/so101/v0.1/1781,eye-1781.mp4,0.0
+1786,公开样本 · 不同摆位,priority,True,13.9,9,10,3.850 6.500,unknown,,armnet/so101/v0.1/1786,eye-1786.mp4,0.0
+1637,公开样本 · 不同摆位,priority,True,13.0,10,11,2.900 3.700 6.650 11.650,unknown,,armnet/so101/v0.1/1637,eye-1637.mp4,0.0
+1785,公开样本 · 不同摆位,priority,True,12.85,11,12,3.800 6.550,unknown,,armnet/so101/v0.1/1785,eye-1785.mp4,0.0
+1679,公开样本 · 不同摆位,priority,True,12.55,12,13,3.200 5.500,unknown,,armnet/so101/v0.1/1679,eye-1679.mp4,0.0
+1631,公开样本 · 不同摆位,priority,True,9.7,13,20,2.800 3.950 8.600,unknown,,armnet/so101/v0.1/1631,eye-1631.mp4,0.0
+1641,公开样本 · 不同摆位,priority,True,9.25,14,23,2.900 3.450,unknown,,armnet/so101/v0.1/1641,eye-1641.mp4,0.0
+1642,公开样本 · 不同摆位,priority,True,9.4,15,22,3.400 6.350,unknown,,armnet/so101/v0.1/1642,eye-1642.mp4,0.0
+1695,公开样本 · 不同摆位,priority,True,12.0,16,14,2.900,unknown,,armnet/so101/v0.1/1695,eye-1695.mp4,0.0
+1743,公开样本 · 不同摆位,priority,True,11.85,17,15,3.000,unknown,,armnet/so101/v0.1/1743,eye-1743.mp4,0.0
+1808,公开样本 · 不同摆位,priority,True,11.1,18,17,3.800,unknown,,armnet/so101/v0.1/1808,eye-1808.mp4,0.0
+1770,公开样本 · 不同摆位,priority,True,8.5,19,31,3.250,unknown,,armnet/so101/v0.1/1770,eye-1770.mp4,0.0
+1664,公开样本 · 不同摆位,priority,True,15.2,20,7,3.550,unknown,,armnet/so101/v0.1/1664,eye-1664.mp4,0.0
+1787,公开样本 · 不同摆位,priority,True,11.6,21,16,3.950,unknown,,armnet/so101/v0.1/1787,eye-1787.mp4,0.0
+1661,公开样本 · 不同摆位,priority,True,10.5,22,18,5.250,unknown,,armnet/so101/v0.1/1661,eye-1661.mp4,0.0
+1635,公开样本 · 不同摆位,priority,True,9.6,23,21,5.850,unknown,,armnet/so101/v0.1/1635,eye-1635.mp4,0.0
+1772,公开样本 · 不同摆位,priority,True,9.15,24,24,3.200,unknown,,armnet/so101/v0.1/1772,eye-1772.mp4,0.0
+1791,公开样本 · 不同摆位,priority,True,8.0,25,40,3.600,unknown,,armnet/so101/v0.1/1791,eye-1791.mp4,0.0
+1806,公开样本 · 不同摆位,audit,True,10.2,40,19,,unknown,,armnet/so101/v0.1/1806,eye-1806.mp4,0.0
+1719,公开样本 · 不同摆位,audit,True,9.05,41,25,,unknown,,armnet/so101/v0.1/1719,eye-1719.mp4,0.0
+1771,公开样本 · 不同摆位,audit,True,7.0,86,83,,unknown,,armnet/so101/v0.1/1771,eye-1771.mp4,0.0
+1653,公开样本 · 不同摆位,remaining,True,7.8,26,45,5.800,unknown,,armnet/so101/v0.1/1653,eye-1653.mp4,0.0
+1739,公开样本 · 不同摆位,remaining,True,7.75,27,48,3.050,unknown,,armnet/so101/v0.1/1739,eye-1739.mp4,0.0
+1639,公开样本 · 不同摆位,remaining,True,7.65,28,50,5.750,unknown,,armnet/so101/v0.1/1639,eye-1639.mp4,0.0
+1744,公开样本 · 不同摆位,remaining,True,7.55,29,53,5.400,unknown,,armnet/so101/v0.1/1744,eye-1744.mp4,0.0
+1759,公开样本 · 不同摆位,remaining,True,7.5,30,58,5.650,unknown,,armnet/so101/v0.1/1759,eye-1759.mp4,0.0
+1763,公开样本 · 不同摆位,remaining,True,7.45,31,60,5.650,unknown,,armnet/so101/v0.1/1763,eye-1763.mp4,0.0
+1753,公开样本 · 不同摆位,remaining,True,7.15,32,75,5.600,unknown,,armnet/so101/v0.1/1753,eye-1753.mp4,0.0
+1649,公开样本 · 不同摆位,remaining,True,7.1,33,77,3.400,unknown,,armnet/so101/v0.1/1649,eye-1649.mp4,0.0
+1656,公开样本 · 不同摆位,remaining,True,7.05,34,78,5.550,unknown,,armnet/so101/v0.1/1656,eye-1656.mp4,0.0
+1678,公开样本 · 不同摆位,remaining,True,7.0,35,79,3.200,unknown,,armnet/so101/v0.1/1678,eye-1678.mp4,0.0
+1760,公开样本 · 不同摆位,remaining,True,7.0,36,82,5.500,unknown,,armnet/so101/v0.1/1760,eye-1760.mp4,0.0
+1652,公开样本 · 不同摆位,remaining,True,6.8,37,86,5.500,unknown,,armnet/so101/v0.1/1652,eye-1652.mp4,0.0
+1634,公开样本 · 不同摆位,remaining,True,6.4,38,92,5.550,unknown,,armnet/so101/v0.1/1634,eye-1634.mp4,0.0
+1658,公开样本 · 不同摆位,remaining,True,4.5,39,100,2.550,unknown,,armnet/so101/v0.1/1658,eye-1658.mp4,0.0
+1789,公开样本 · 不同摆位,remaining,True,8.95,42,26,,unknown,,armnet/so101/v0.1/1789,eye-1789.mp4,0.0
+1815,公开样本 · 不同摆位,remaining,True,8.8,43,27,,unknown,,armnet/so101/v0.1/1815,eye-1815.mp4,0.0
+1728,公开样本 · 不同摆位,remaining,True,8.65,44,28,,unknown,,armnet/so101/v0.1/1728,eye-1728.mp4,0.0
+1797,公开样本 · 不同摆位,remaining,True,8.6,45,29,,unknown,,armnet/so101/v0.1/1797,eye-1797.mp4,0.0
+1800,公开样本 · 不同摆位,remaining,True,8.55,46,30,,unknown,,armnet/so101/v0.1/1800,eye-1800.mp4,0.0
+1807,公开样本 · 不同摆位,remaining,True,8.5,47,32,,unknown,,armnet/so101/v0.1/1807,eye-1807.mp4,0.0
+1788,公开样本 · 不同摆位,remaining,True,8.35,48,33,,unknown,,armnet/so101/v0.1/1788,eye-1788.mp4,0.0
+1727,公开样本 · 不同摆位,remaining,True,8.15,49,34,,unknown,,armnet/so101/v0.1/1727,eye-1727.mp4,0.0
+1805,公开样本 · 不同摆位,remaining,True,8.1,50,35,,unknown,,armnet/so101/v0.1/1805,eye-1805.mp4,0.0
+1810,公开样本 · 不同摆位,remaining,True,8.1,51,36,,unknown,,armnet/so101/v0.1/1810,eye-1810.mp4,0.0
+1817,公开样本 · 不同摆位,remaining,True,8.05,52,37,,unknown,,armnet/so101/v0.1/1817,eye-1817.mp4,0.0
+1754,公开样本 · 不同摆位,remaining,True,8.0,53,38,,unknown,,armnet/so101/v0.1/1754,eye-1754.mp4,0.0
+1756,公开样本 · 不同摆位,remaining,True,8.0,54,39,,unknown,,armnet/so101/v0.1/1756,eye-1756.mp4,0.0
+1814,公开样本 · 不同摆位,remaining,True,8.0,55,41,,unknown,,armnet/so101/v0.1/1814,eye-1814.mp4,0.0
+1818,公开样本 · 不同摆位,remaining,True,8.0,56,42,,unknown,,armnet/so101/v0.1/1818,eye-1818.mp4,0.0
+1822,公开样本 · 不同摆位,remaining,True,8.0,57,43,,unknown,,armnet/so101/v0.1/1822,eye-1822.mp4,0.0
+1780,公开样本 · 不同摆位,remaining,True,7.95,58,44,,unknown,,armnet/so101/v0.1/1780,eye-1780.mp4,0.0
+1790,公开样本 · 不同摆位,remaining,True,7.8,59,46,,unknown,,armnet/so101/v0.1/1790,eye-1790.mp4,0.0
+1820,公开样本 · 不同摆位,remaining,True,7.8,60,47,,unknown,,armnet/so101/v0.1/1820,eye-1820.mp4,0.0
+1724,公开样本 · 不同摆位,remaining,True,7.7,61,49,,unknown,,armnet/so101/v0.1/1724,eye-1724.mp4,0.0
+1647,公开样本 · 不同摆位,remaining,True,7.6,62,51,,unknown,,armnet/so101/v0.1/1647,eye-1647.mp4,0.0
+1721,公开样本 · 不同摆位,remaining,True,7.55,63,52,,unknown,,armnet/so101/v0.1/1721,eye-1721.mp4,0.0
+1758,公开样本 · 不同摆位,remaining,True,7.55,64,54,,unknown,,armnet/so101/v0.1/1758,eye-1758.mp4,0.0
+1804,公开样本 · 不同摆位,remaining,True,7.55,65,55,,unknown,,armnet/so101/v0.1/1804,eye-1804.mp4,0.0
+1812,公开样本 · 不同摆位,remaining,True,7.55,66,56,,unknown,,armnet/so101/v0.1/1812,eye-1812.mp4,0.0
+1726,公开样本 · 不同摆位,remaining,True,7.5,67,57,,unknown,,armnet/so101/v0.1/1726,eye-1726.mp4,0.0
+1746,公开样本 · 不同摆位,remaining,True,7.45,68,59,,unknown,,armnet/so101/v0.1/1746,eye-1746.mp4,0.0
+1783,公开样本 · 不同摆位,remaining,True,7.45,69,61,,unknown,,armnet/so101/v0.1/1783,eye-1783.mp4,0.0
+1725,公开样本 · 不同摆位,remaining,True,7.4,70,62,,unknown,,armnet/so101/v0.1/1725,eye-1725.mp4,0.0
+1741,公开样本 · 不同摆位,remaining,True,7.4,71,63,,unknown,,armnet/so101/v0.1/1741,eye-1741.mp4,0.0
+1762,公开样本 · 不同摆位,remaining,True,7.4,72,64,,unknown,,armnet/so101/v0.1/1762,eye-1762.mp4,0.0
+1794,公开样本 · 不同摆位,remaining,True,7.4,73,65,,unknown,,armnet/so101/v0.1/1794,eye-1794.mp4,0.0
+1819,公开样本 · 不同摆位,remaining,True,7.35,74,66,,unknown,,armnet/so101/v0.1/1819,eye-1819.mp4,0.0
+1674,公开样本 · 不同摆位,remaining,True,7.3,75,67,,unknown,,armnet/so101/v0.1/1674,eye-1674.mp4,0.0
+1749,公开样本 · 不同摆位,remaining,True,7.25,76,68,,unknown,,armnet/so101/v0.1/1749,eye-1749.mp4,0.0
+1778,公开样本 · 不同摆位,remaining,True,7.25,77,69,,unknown,,armnet/so101/v0.1/1778,eye-1778.mp4,0.0
+1798,公开样本 · 不同摆位,remaining,True,7.25,78,70,,unknown,,armnet/so101/v0.1/1798,eye-1798.mp4,0.0
+1730,公开样本 · 不同摆位,remaining,True,7.2,79,71,,unknown,,armnet/so101/v0.1/1730,eye-1730.mp4,0.0
+1811,公开样本 · 不同摆位,remaining,True,7.2,80,72,,unknown,,armnet/so101/v0.1/1811,eye-1811.mp4,0.0
+1816,公开样本 · 不同摆位,remaining,True,7.2,81,73,,unknown,,armnet/so101/v0.1/1816,eye-1816.mp4,0.0
+1747,公开样本 · 不同摆位,remaining,True,7.15,82,74,,unknown,,armnet/so101/v0.1/1747,eye-1747.mp4,0.0
+1779,公开样本 · 不同摆位,remaining,True,7.15,83,76,,unknown,,armnet/so101/v0.1/1779,eye-1779.mp4,0.0
+1751,公开样本 · 不同摆位,remaining,True,7.0,84,80,,unknown,,armnet/so101/v0.1/1751,eye-1751.mp4,0.0
+1757,公开样本 · 不同摆位,remaining,True,7.0,85,81,,unknown,,armnet/so101/v0.1/1757,eye-1757.mp4,0.0
+1732,公开样本 · 不同摆位,remaining,True,6.85,87,84,,unknown,,armnet/so101/v0.1/1732,eye-1732.mp4,0.0
+1809,公开样本 · 不同摆位,remaining,True,6.85,88,85,,unknown,,armnet/so101/v0.1/1809,eye-1809.mp4,0.0
+1733,公开样本 · 不同摆位,remaining,True,6.75,89,87,,unknown,,armnet/so101/v0.1/1733,eye-1733.mp4,0.0
+1657,公开样本 · 不同摆位,remaining,True,6.65,90,88,,unknown,,armnet/so101/v0.1/1657,eye-1657.mp4,0.0
+1755,公开样本 · 不同摆位,remaining,True,6.55,91,89,,unknown,,armnet/so101/v0.1/1755,eye-1755.mp4,0.0
+1750,公开样本 · 不同摆位,remaining,True,6.5,92,90,,unknown,,armnet/so101/v0.1/1750,eye-1750.mp4,0.0
+1643,公开样本 · 不同摆位,remaining,True,6.45,93,91,,unknown,,armnet/so101/v0.1/1643,eye-1643.mp4,0.0
+1720,公开样本 · 不同摆位,remaining,True,6.4,94,93,,unknown,,armnet/so101/v0.1/1720,eye-1720.mp4,0.0
+1632,公开样本 · 不同摆位,remaining,True,5.95,95,94,,unknown,,armnet/so101/v0.1/1632,eye-1632.mp4,0.0
+1633,公开样本 · 不同摆位,remaining,True,5.9,96,95,,unknown,,armnet/so101/v0.1/1633,eye-1633.mp4,0.0
+1630,公开样本 · 不同摆位,remaining,True,5.75,97,96,,unknown,,armnet/so101/v0.1/1630,eye-1630.mp4,0.0
+1686,公开样本 · 不同摆位,remaining,True,5.75,98,97,,unknown,,armnet/so101/v0.1/1686,eye-1686.mp4,0.0
+1638,公开样本 · 不同摆位,remaining,True,5.55,99,98,,unknown,,armnet/so101/v0.1/1638,eye-1638.mp4,0.0
+1676,公开样本 · 不同摆位,remaining,True,5.5,100,99,,unknown,,armnet/so101/v0.1/1676,eye-1676.mp4,0.0

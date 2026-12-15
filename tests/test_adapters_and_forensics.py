@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from vlarux.adapters.checkpoint import inspect_checkpoint, read_safetensors_numpy
 from vlarux.adapters.detect import load_run_auto
+from vlarux.adapters.lerobot import load_lerobot_dataset
 from vlarux.bundle.exporter import export_static_html_bundle
 from vlarux.forensics.engine import build_comparison_report
 from vlarux.ir.models import AlertCategory, IngestionTier, PairCategory, RunFormat
@@ -254,6 +255,27 @@ def test_tier0a_bare_mp4_rgb_bgr_and_server_and_bundle(tmp_path: Path) -> None:
     assert bres.output_path.exists()
     assert bres.videos_embedded == 2
     assert "__VLARUX_BUNDLE__" in out_html.read_text(encoding="utf-8")
+
+
+def test_v3_episode_labels_preserve_failure_unknown_and_conflicts(tmp_path: Path) -> None:
+    meta = tmp_path / "meta" / "episodes" / "chunk-000"
+    data = tmp_path / "data" / "chunk-000"
+    meta.mkdir(parents=True)
+    data.mkdir(parents=True)
+    (tmp_path / "meta" / "info.json").write_text('{"codebase_version":"v3.0","fps":30}')
+    labels = ["success", "failure", "maybe", "false", None, "success", "failure", None]
+    pq.write_table(pa.table({
+        "episode_index": list(range(len(labels))), "length": [1] * len(labels),
+        "episode_success": labels,
+    }), meta / "file-000.parquet")
+    pq.write_table(pa.table({
+        "episode_index": list(range(len(labels))),
+        "next.success": [None, None, None, None, None, False, False, True],
+    }), data / "file-000.parquet")
+    run, _ = load_lerobot_dataset(tmp_path, "batch", "test")
+    assert [ep.success for ep in run.episodes] == [True, False, None, None, None, None, False, True]
+    assert all(ep.seed is None for ep in run.episodes)
+    assert any("episode_success" in msg and "conflict" in msg for msg in run.warnings)
 
 
 def test_lerobot_v3_concat_mp4_and_eval_info_nan(tmp_path: Path) -> None:

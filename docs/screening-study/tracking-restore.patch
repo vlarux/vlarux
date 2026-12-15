@@ -1,0 +1,96 @@
+--- a/scripts/tracking_bench.py
++++ b/scripts/tracking_bench.py
+@@ -159,7 +159,7 @@
+ def run(task: str, setup: bool) -> None:
+     ref = lot(task, True)
+     camera = "cam1" if task in DEV else "above"
+-    profile = calibrate(ref, camera, sensor_max=100.0 if sys.argv[1] == "so100" else None)
++    profile = calibrate(ref, camera)
+     index, obj, jaw = TASKS[task]
+     rgb: dict[int, np.ndarray] = {}
+     read_views(LAB, [(ref.trials[0], {index})], consume=lambda _, frames: rgb.update(frames))
+--- a/src/vlarux/acceptance/adaptive_cli.py
++++ b/src/vlarux/acceptance/adaptive_cli.py
+@@ -65,11 +65,7 @@
+             raise ValueError(f"{trial.uid}: gripper trace missing")
+         low, high = np.percentile(trial.gripper, [5, 95])
+         if (
+-            (
+-                high > profile.high + 2 * width
+-                if profile.sensor_max is None
+-                else profile.sensor_max < profile.high or max(trial.gripper) > profile.sensor_max
+-            )
++            high > profile.high + 2 * width
+             or low < profile.low - 2 * width
+             or (high - low < width / 10 and high < profile.grip.closed)
+         ):
+@@ -294,17 +290,13 @@
+         batch: Path,
+         camera: Annotated[str, typer.Option("--camera")],
+         out: Output,
+-        sensor_max: Annotated[
+-            float | None,
+-            typer.Option(help="Documented maximum physical aperture reading in sensor units."),
+-        ] = None,
+         lerobot: Path | None = None,
+         origins: Path | None = None,
+     ) -> None:
+         """Estimate thresholds from a separate, same-station reference batch."""
+         try:
+             data = load_batch(batch, lerobot, origins, camera)
+-            result = calibrate(data, camera, sensor_max=sensor_max)
++            result = calibrate(data, camera)
+             save(result, out)
+             typer.echo(
+                 f"closed <= {result.grip.closed:.5g} | open >= {result.grip.opened:.5g} | narrow={result.narrow}"
+--- a/src/vlarux/acceptance/adaptive.py
++++ b/src/vlarux/acceptance/adaptive.py
+@@ -8,7 +8,6 @@
+ from typing import Literal
+ 
+ import numpy as np
+-from pydantic import SerializerFunctionWrapHandler, model_serializer
+ 
+ from .models import Batch, Model, Text, Trial, digest
+ from .signals import Grip, priority, retry_events, spans
+@@ -36,14 +35,6 @@
+     high: float
+     typical_seconds: float
+     grip: Grip
+-    sensor_max: float | None = None
+-
+-    @model_serializer(mode="wrap")
+-    def serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
+-        data: dict[str, object] = handler(self)
+-        if self.sensor_max is None:
+-            data.pop("sensor_max", None)
+-        return data
+ 
+ 
+ class Attempt(Model):
+@@ -99,7 +90,7 @@
+         raise ValueError("Independent batches required: batch, source or action trace reused")
+ 
+ 
+-def calibrate(batch: Batch, camera: str, *, sensor_max: float | None = None) -> Profile:
++def calibrate(batch: Batch, camera: str) -> Profile:
+     """Equal weight per recording. Assumes increasing physical aperture."""
+     origin = provenance(batch)
+     if len(set(origin.sources)) != len(origin.sources) or len(set(origin.traces)) != len(
+@@ -111,8 +102,6 @@
+     ranges = []
+     times = []
+     for t in batch.trials:
+-        if sensor_max is not None and t.gripper and max(t.gripper) > sensor_max:
+-            raise ValueError(f"{t.uid}: readings exceed the specified sensor maximum")
+         if t.frames < 2 * t.fps or t.success is not True or not t.gripper:
+             continue
+         lo, hi = np.percentile(t.gripper, [5, 95])
+@@ -151,7 +140,6 @@
+         raise ValueError("Insufficient opening and closing cycles in reference")
+     p = batch.protocol
+     return Profile(
+-        sensor_max=sensor_max,
+         station=p.station,
+         task=p.task,
+         procedure=p.procedure,

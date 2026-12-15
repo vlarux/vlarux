@@ -1,0 +1,11 @@
+﻿task,episodes,with_human,events,returned,at_end,frames,human,full,short,verified
+clean_stains_off_tabletop,384,372,628,515,112,551566,99328,142669,47094,3
+fold_and_stack_scattered_clothes_neatly,321,321,515,512,1,552574,55015,93143,38410,3
+hang_clothes_on_drying_rack,291,291,1515,1486,1,567146,83586,192352,112997,3
+install_spray_nozzle_onto_bottle,424,424,915,915,0,573993,56274,122411,67746,3
+line_trash_can_with_trash_bag,461,450,701,687,0,553296,85264,135954,52481,3
+plug_charger_into_power_strip,275,275,422,421,0,222848,32826,64457,31646,3
+pour_water_from_kettle_to_make_tea,177,177,597,585,0,543730,43309,87012,44559,3
+replace_tissue_box_and_pull_out_first_tissue,509,350,525,505,0,325038,28327,66044,37940,3
+scoop_cat_litter_into_trash_can,505,408,590,583,0,549964,22903,66459,44004,3
+total,3347,3068,6408,6209,114,4440155,506832,970501,476877,27

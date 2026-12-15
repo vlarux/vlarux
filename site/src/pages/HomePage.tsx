@@ -1,316 +1,100 @@
-import React, { useState } from "react";
-import { CheckpointAuditor } from "../components/CheckpointAuditor";
-import { ChronoSplitShowcase } from "../components/ChronoSplitShowcase";
-import { FluidRibbonHero } from "../components/FluidRibbonHero";
-import { VENDOR_MATRIX } from "../data/metrics";
-import type { Dict } from "../i18n/en";
-import sample from "../data/so100.json";
+import {useEffect,useRef,useState} from "react"
+import {ArrowDown,ArrowRight,ArrowUpRight,Pause,Play} from "lucide-react"
+import {CubeCase} from "../components/CubeCase"
+import {Wordmark} from "../components/VlaruxMark"
+import {archive,screenCube} from "../lib/cube"
+import {archiveBytes} from "../data/cube.json"
+import {Command} from "../components/PortalModal"
 
-interface HomePageProps {
-  dict: Dict;
-  onOpenCli: () => void;
-  onNavigate: (to: string) => void;
+function Cover({zh}:{zh:boolean}){
+  const host=useRef<HTMLDivElement>(null)
+  const [paused,setPaused]=useState(false)
+  const [failed,setFailed]=useState(false)
+  const stop=useRef(false)
+  const [started,start]=useState(false)
+  function change(value:boolean){
+    stop.current=value
+    setPaused(value)
+    if(!value){start(true);host.current?.dispatchEvent(new Event("resume"))}
+  }
+  useEffect(()=>{
+    const media=matchMedia("(prefers-reduced-motion: reduce)")
+    const update=()=>change(media.matches)
+    update()
+    media.addEventListener("change",update)
+    return ()=>media.removeEventListener("change",update)
+  },[])
+  useEffect(()=>{
+    if(!started)return
+    const controller=new AbortController()
+    const {signal}=controller
+    const node=host.current!
+    const load=async()=>{
+      try{
+        const {mountGlobe}=await import("../lib/orbit")
+        if(signal.aborted)return
+        await mountGlobe(node,"c",signal,()=>stop.current,name=>"/assets/night/"+name)
+      }catch(e){
+        if(!signal.aborted){setFailed(true);console.warn("Earth rendering unavailable",e)}
+      }
+    }
+    const id=requestAnimationFrame(()=>void load())
+    return ()=>{cancelAnimationFrame(id);controller.abort()}
+  },[started])
+  return <section className="hero" id="cover">
+    <div className="artwork" aria-hidden="true">
+      <div className="night-plate">
+        <img src="/assets/night/night.png" alt="" width="1672" height="941" fetchPriority="high"/>
+        <div className="planet" ref={host}/>
+      </div>
+    </div>
+    <div className="pitch" lang={zh?"zh-CN":"en"}>
+      <h1>{zh?"记忆，升华机器人":"Memory elevates robots"}</h1>
+      <p>{zh?<><span>VLARUX 在本地复查真机录像和夹爪记录。</span><span>它逐条标出可能抓空、掉落或重抓的时刻，</span><span>帮你决定哪些测试值得重跑。</span></>:"Give VLARUX your robot videos and gripper logs. It flags possible misses, drops and retries on your computer so your team can decide what to retest."}</p>
+      <a className="action" href="#case">{zh?"看方块掉落的那一刻":"See how it found a drop"}<ArrowDown/></a>
+    </div>
+    <div className="poster"><Wordmark/></div>
+    {!failed&&<button className="motion" aria-label={paused?(zh?"播放地球自转":"Play rotation"):(zh?"暂停地球自转":"Pause rotation")} onClick={()=>change(!paused)}>{paused?<Play/>:<Pause/>}</button>}
+  </section>
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ dict, onOpenCli, onNavigate }) => {
-  const [selectedVendor, setSelectedVendor] = useState(0);
-  const prefix = dict.locale === "zh" ? "/zh" : "/en";
-  const activeVendor = VENDOR_MATRIX[selectedVendor] ?? VENDOR_MATRIX[0];
-
-  const proofValues = [sample.pairs, sample.delta, sample.p];
-  const subject = encodeURIComponent(dict.home.pilotSubject);
-  const message = encodeURIComponent(dict.home.pilotMessage);
-
-  return (
-    <main className="vx-main">
-      {/* Fixed WebGL2 Midnight Klein Fluid Kinematic Ribbon backdrop for Act 1 */}
-      <div className="vx-hero-stage-bg" aria-hidden="true">
-        <FluidRibbonHero />
+export function HomePage({zh,openCli}:{zh:boolean;openCli:()=>void}){
+  const subject=zh?"预约交付前真机复核":"Robot test review"
+  const body=zh?"机器人要完成的任务\n\n希望查清的动作或失误\n\n目前使用的测试工具\n":"Task we test\n\nThe motion or failure we want to understand\n\nCurrent evaluation tools\n"
+  return <>
+    <Cover zh={zh}/>
+    <CubeCase zh={zh}/>
+    <section className="local" id="local">
+      <div className="measure split">
+        <div>
+          <span className="label">{zh?"开源软件 · Apache 2.0":"Open source · Apache 2.0"}</span>
+          <h2>{zh?"带走这 74 次测试。":"Take all 74 runs with you."}</h2>
+          <p>{zh?"下载并解压，打开 review.html。点「掉落」，选第 27 条，直接看到 4.40 秒。样例里还有 6 条参考录像、夹爪记录和工位设置，可以在自己的电脑上重跑。":"Unzip the sample and open review.html. Switch to English, select Drops, then 27 to jump to 4.40 seconds. The package includes six reference recordings, gripper logs and the station settings for a local rerun."}</p>
+          <a href={archive} download className="text-link">{zh?"下载完整样例":"Download sample"} · {Math.ceil(archiveBytes/1e6)} MB <ArrowRight/></a>
+          <a className="text-link" href={"/examples/cube-reference.html"+(zh?"":"?lang=en")} target="_blank" rel="noreferrer">{zh?"试试框选目标":"Try marking a target"}<ArrowUpRight/></a>
+        </div>
+        <div className="install">
+          <Command code={screenCube} label={zh?"复制筛查命令":"Copy screening command"} done={zh?"已复制":"Copied"} fail={zh?"请手动复制所选命令":"Copy the selected command manually"}/>
+          <button className="text-link" onClick={openCli}>{zh?"查看运行方法":"Run locally"}<ArrowUpRight/></button>
+          <a className="text-link" href="https://github.com/vlarux/vlarux">{zh?"阅读源代码":"Source code"}<ArrowRight/></a>
+        </div>
       </div>
-
-      {/* ACT 1 · Midnight Klein Fluid Kinematic Ribbon Hero */}
-      <section id="top" className="vx-hero">
-        <div className="vx-hero-grid">
-          <div className="vx-hero-copy">
-            <p className="vx-kicker">{dict.home.heroKicker}</p>
-            <h1 className="vx-hero-title">
-              {dict.home.heroLine1}
-              <br />
-              {dict.home.heroLine2}
-            </h1>
-            <p className="vx-hero-lead">{dict.home.heroLead}</p>
-
-            <div className="vx-hero-actions">
-              <a className="vx-btn-primary" href="#pilot">
-                {dict.home.heroCtaPrimary}
-              </a>
-              <a href={`${prefix}/demo`} className="vx-btn-outline">
-                {dict.home.heroCtaSecondary}
-              </a>
-            </div>
+    </section>
+    <section id="pilot">
+      <div className="measure">
+        <span className="label">{zh?"付费服务 · 机器人测试分析":"Paid service · Pre-release review"}</span>
+        <h2>{zh?<>交付前，<br/>哪些测试值得再跑一次？</>:"We help you decide what to retest before delivery."}</h2>
+        <div className="split">
+          <div>
+            <p>{zh?"如果方块没到盒口就掉了，再跑一百次也未必知道原因。下一轮得同时记录夹爪什么时候收到松开的指令。我们帮你把这样的疑问，变成一次能查明白的测试。":"Repeating a failed transfer a hundred times may still leave one question unanswered. Did the robot get a command to let go? We help your team decide what to record on the next run."}</p>
+            <p>{zh?"我们在你的环境里复查一批测试。你拿到一份带时间点的录像清单、一张写明摆位和通过条件的复测单。你们再跑一轮，我们跟进结果，列清哪些问题又出现了。":"We review a batch in your environment. You get a shortlist with timestamps and a retest plan with setup and pass criteria. After one more round, we check which problems came back."}</p>
           </div>
-
-          <aside className="vx-telemetry-panel" aria-label="SO100 · MuJoCo">
-            <div className="vx-metric-row">
-              <span>{dict.home.telemetry.shearLabel}</span>
-              <strong>{sample.pairs}</strong>
-            </div>
-            <div className="vx-metric-row">
-              <span>{dict.home.telemetry.divergenceLabel}</span>
-              <strong className="accent">{sample.flips}</strong>
-            </div>
-            <div className="vx-metric-row">
-              <span>{dict.home.telemetry.tapLabel}</span>
-              <strong>{sample.p}</strong>
-            </div>
-            <div className="vx-metric-row">
-              <span>{dict.home.telemetry.driftLabel}</span>
-              <strong className="accent">{sample.replays}</strong>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      {/* ACT 2 · Interactive Chrono-Split Bifurcation Showcase */}
-      <section id="bifurcation" className="vx-band vx-band-deep">
-        <div className="vx-container">
-          <div className="vx-section-head">
-            <div>
-              <p className="vx-kicker">{dict.home.chronoKicker}</p>
-              <h2 className="vx-h2">{dict.home.chronoTitle}</h2>
-            </div>
-            <p className="vx-section-lead">{dict.home.chronoBody}</p>
-          </div>
-          <ChronoSplitShowcase dict={dict} />
-        </div>
-      </section>
-
-      {/* ACT 3 · Real Browser-Side Checkpoint Contract Auditor */}
-      <section id="auditor" className="vx-band vx-band-surface">
-        <div className="vx-container">
-          <div className="vx-section-head">
-            <div>
-              <p className="vx-kicker">{dict.home.auditorKicker}</p>
-              <h2 className="vx-h2">{dict.home.auditorTitle}</h2>
-            </div>
-            <p className="vx-section-lead">{dict.home.auditorLead}</p>
-          </div>
-          <CheckpointAuditor dict={dict} />
-        </div>
-      </section>
-
-      {/* ACT 4 · Verified Embodiment Archive (6 Real-Hardware & Sim Ecosystems) */}
-      <section id="archive" className="vx-band vx-band-void">
-        <div className="vx-container">
-          <div className="vx-section-head">
-            <div>
-              <p className="vx-kicker">{dict.home.archiveKicker}</p>
-              <h2 className="vx-h2">{dict.home.archiveTitle}</h2>
-            </div>
-            <p className="vx-section-lead">{dict.home.archiveLead}</p>
-          </div>
-
-          <div className="vx-archive-grid">
-            <div className="vx-archive-list" role="tablist" aria-label="Replay examples">
-              {VENDOR_MATRIX.map((v, idx) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedVendor === idx}
-                  className={selectedVendor === idx ? "vx-archive-row active" : "vx-archive-row"}
-                  onClick={() => setSelectedVendor(idx)}
-                  onMouseEnter={() => setSelectedVendor(idx)}
-                >
-                  <div>
-                    <strong>{v.vendor}</strong>
-                    <span>{v.robot}</span>
-                  </div>
-                  <div className="vx-archive-meta">
-                    <span>{v.dof} DoF · {v.fps} Hz</span>
-                    <small>{dict.demo.sourceBadges[v.sourceKind]}</small>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            <div className="vx-archive-stage">
-              <div className="vx-specimen-frame">
-                <img
-                  src={activeVendor.previewImg}
-                  alt={`${activeVendor.vendor} example frame`}
-                  loading="lazy"
-                />
-                <span className="vx-specimen-badge" data-kind={activeVendor.sourceKind}>
-                  {dict.demo.sourceBadges[activeVendor.sourceKind]}
-                </span>
-              </div>
-
-              <div className="vx-specimen-body">
-                <h3>{activeVendor.vendor}</h3>
-                <p>{dict.locale==="zh" ? activeVendor.findingZh : activeVendor.finding}</p>
-                <div className="vx-specimen-specs">
-                  <span>{activeVendor.format}</span>
-                  <span>{activeVendor.cameras.join(" · ")}</span>
-                  <span>{activeVendor.bundleMb} MiB</span>
-                </div>
-                <div className="vx-btn-row">
-                  <a
-                    href={activeVendor.demoHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="vx-btn-primary"
-                  >
-                    {dict.home.archiveOpenAction} ↗
-                  </a>
-                  <button
-                    type="button"
-                    className="vx-btn-outline"
-                    onClick={() => onNavigate(`${prefix}/demo`)}
-                  >
-                    {dict.home.archiveInspectAction}
-                  </button>
-                </div>
-              </div>
-            </div>
+          <div>
+            <a className="contact" href={"mailto:hello@vlarux.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body)}>hello@vlarux.com <ArrowUpRight/></a>
+            <p>{zh?"告诉我们机器人要做什么、哪一步经常出错。用文字描述就够了。我们会先确认工作范围和报价。":"Tell us the task and the failure you are worried about. We agree on scope and price before starting. A short description is enough for the first email."}</p>
           </div>
         </div>
-      </section>
-
-      {/* ACT 5 · Measured CPU Benchmarks + Three-Tier Adapter Architecture */}
-      <section id="benchmarks" className="vx-band vx-band-surface">
-        <div className="vx-container">
-          <div className="vx-section-head">
-            <div>
-              <p className="vx-kicker">{dict.home.proofKicker}</p>
-              <h2 className="vx-h2">{dict.home.proofTitle}</h2>
-            </div>
-          </div>
-
-          <div className="vx-bench-grid">
-            {dict.home.proofCards.map((card, i) => (
-              <div key={card.label} className="vx-bench-cell">
-                <span className="vx-bench-label">{card.label}</span>
-                <div className="vx-bench-num">
-                  {proofValues[i]}
-                  <small>{card.unit}</small>
-                </div>
-                <p>{card.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="vx-tiers-strip">
-            <h3 className="vx-tiers-title">{dict.home.tiersHeading}</h3>
-            <div className="vx-tiers-grid">
-              {dict.standard.tiers.map((t) => (
-                <div key={t.tier} className="vx-tier-cell">
-                  <span className="vx-tier-tag">{t.tier}</span>
-                  <strong>{t.formats}</strong>
-                  <p>{t.summary}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ACT 6 · Alabaster Gallery Exhibition Band (Porcelain Arm × Klein-Blue Action Field) */}
-      <section id="architecture" className="vx-band vx-band-alabaster">
-        <div className="vx-container vx-exhibit-grid">
-          <div className="vx-exhibit-copy">
-            <p className="vx-kicker-light">{dict.home.benchKicker}</p>
-            <h2 className="vx-h2-dark">{dict.home.benchTitle}</h2>
-            <p className="vx-exhibit-lead">{dict.home.benchBody}</p>
-            <div className="vx-btn-row">
-              <button type="button" className="vx-btn-dark" onClick={onOpenCli}>
-                {dict.home.benchCtaCli}
-              </button>
-              <button
-                type="button"
-                className="vx-btn-outline-dark"
-                onClick={() => onNavigate(`${prefix}/standard`)}
-              >
-                {dict.home.benchCtaSpec}
-              </button>
-              <button
-                type="button"
-                className="vx-btn-outline-dark"
-                onClick={() => onNavigate(`${prefix}/brand`)}
-              >
-                {dict.home.benchCtaBrand}
-              </button>
-            </div>
-          </div>
-
-          <div className="vx-exhibit-media">
-            <img src="/assets/hero/aero-field.jpg" alt={dict.home.benchAlt} loading="lazy" />
-          </div>
-        </div>
-      </section>
-
-      {/* Local review pilot */}
-      <section id="pilot" className="vx-band vx-band-void">
-        <div className="vx-container">
-          <div className="vx-waitlist-grid">
-            <div>
-              <p className="vx-kicker">{dict.home.waitlistKicker}</p>
-              <h2 className="vx-h2">{dict.home.waitlistTitle}</h2>
-              <p className="vx-section-lead">{dict.home.waitlistLead}</p>
-            </div>
-
-            <div className="vx-waitlist-form">
-              <a href={`mailto:hello@vlarux.com?subject=${subject}&body=${message}`} className="vx-btn-primary">
-                {dict.home.pilotAction} ↗
-              </a>
-              <a href="https://github.com/vlarux/vlarux/issues/2" className="vx-btn-outline">
-                {dict.home.pilotGithub} ↗
-              </a>
-              <p className="vx-form-msg">hello@vlarux.com</p>
-            </div>
-          </div>
-
-          <footer className="vx-footer">
-            <span>{dict.home.footerLeft}</span>
-            <div className="vx-footer-links">
-              <a
-                href={`${prefix}/demo`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(`${prefix}/demo`);
-                }}
-              >
-                {dict.nav.archive}
-              </a>
-              <a
-                href={`${prefix}/standard`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(`${prefix}/standard`);
-                }}
-              >
-                {dict.nav.standard}
-              </a>
-              <a
-                href={`${prefix}/brand`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(`${prefix}/brand`);
-                }}
-              >
-                {dict.nav.brand}
-              </a>
-              <a href="https://github.com/vlarux/vlarux" target="_blank" rel="noreferrer">
-                GitHub ↗
-              </a>
-              <a href="https://pypi.org/project/vlarux/" target="_blank" rel="noreferrer">
-                PyPI ↗
-              </a>
-            </div>
-            <span>{dict.home.footerRight}</span>
-          </footer>
-        </div>
-      </section>
-    </main>
-  );
-};
+      </div>
+    </section>
+  </>
+}

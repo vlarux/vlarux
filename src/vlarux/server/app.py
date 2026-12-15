@@ -234,9 +234,15 @@ def create_app(session: ComparisonSession) -> FastAPI:
 
     @app.post("/api/bundle")
     def generate_downloadable_bundle(req: BundleRequest) -> HTMLResponse:
+        ids = req.pair_ids
+        if ids is not None:
+            if not ids or len(set(ids)) != len(ids) or not set(ids).issubset(pair_lookup):
+                raise HTTPException(422, "Select distinct trials from this comparison.")
+            if len(ids) > req.max_episodes:
+                raise HTTPException(422, f"Select at most {req.max_episodes} trials for this export.")
         with tempfile.TemporaryDirectory(prefix="vlarux_bundle_") as td:
             out_file = Path(td) / "vlarux_regression_report.html"
-            export_static_html_bundle(
+            result = export_static_html_bundle(
                 report=session.report,
                 telemetry_cache=session.telemetry_cache,
                 media_mgr=session.media_mgr,
@@ -247,6 +253,12 @@ def create_app(session: ComparisonSession) -> FastAPI:
                 crf=req.crf,
                 max_size_mb=req.max_size_mb,
             )
+            if result.size_bytes > req.max_size_mb * 1024 * 1024 or (
+                ids is not None and result.episodes_included != len(ids)
+            ):
+                raise HTTPException(413, "Report exceeds the size limit. Select fewer trials or smaller clips.")
+            if result.warnings:
+                raise HTTPException(422, "Incomplete evidence. Check the selected videos and report size.")
             html_content = out_file.read_text(encoding="utf-8")
         return HTMLResponse(
             content=html_content,

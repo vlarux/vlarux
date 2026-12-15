@@ -1,6 +1,41 @@
 # VLARUX
 
-Review a robot policy change locally. Start with two LeRobot evaluation directories and find the episodes that went from success to failure. Check which trials are comparable before drawing conclusions.
+Review robot pick-and-place tests locally. VLARUX lines up gripper readings and video, flags possible missed picks, retries or drops, and lets two reviewers inspect the same moment. A lead resolves disagreements and checks which issues return on the next run.
+
+[Watch a real block drop at 4.40 s](https://vlarux.com/en#recordings) · [Download 74 runs and an offline review desk](site/public/examples/cube-74.zip) · [中文指南](docs/tracking.zh.md)
+
+Open the extracted `review.html` in a browser. Six clips are embedded. To inspect the rest, select their local MP4 files. To reproduce the results with Python 3.11–3.13, run `python -m pip install ".[tracking]"` from the checkout, then run this in the extracted sample directory.
+
+```sh
+vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json -o rerun
+```
+
+For a new fixed camera, mark the object and one finger in a reference frame with the offline mouse or touch picker. Keep the longest-first queue until a fresh comparison shows a benefit. On 42 successful runs from another setup, the combined ranking surfaced 3 of 5 known retries in ten slots. Duration found 4. [Study and per-run results](docs/screening-study/transfer-results.zh.md)
+
+## Batch acceptance in the development build
+
+Use Python 3.11–3.13 and install this checkout with `python -m pip install .`. The commands below require the development build. Download the [100-run example](site/public/examples/basket-100.zip) and extract it into its own folder. From that folder run
+
+```sh
+vlarux screen batch.json -o first
+# Open first/review.html. Two reviewers export their judgments independently.
+# A lead imports both, rules on conflicts and downloads panel.json.
+vlarux decide first/report.json panel.json -o before
+# Review a fresh batch under the same protocol and save its decision in after/.
+vlarux retest before/decision.json after/decision.json -o followup --check
+```
+
+The example uses gripper motion calibrated for that task. For new stations the default is longest first. Compare equal review budgets before switching. A flag is a cue to inspect evidence. Unreviewed records remain unreviewed. Use `vlarux lineage` on combined recordings to detect exact copies and subclips before splitting training and evaluation data.
+
+Use `vlarux calibrate` with a separate reference batch. Passing `--profile` to `screen` selects calibrated ranking. Add `--video-root` to inspect time-aligned camera evidence. With complete team decisions, `learn` fits a local candidate, `challenge` measures it on a separate batch, and `approve` lets the decision owner save a versioned policy. Only an explicit `--policy` applies that policy. Keep the old file to roll back.
+
+[中文接入与验收指南](docs/acceptance.zh.md) · [标定、影像与反馈](docs/adaptive.zh.md) · [Evidence and limits](docs/screening-study/adaptive-results.zh.md)
+
+The 0.3.0.dev2 development build adds opt-in fixed-camera tracking. Install the `tracking` extra, mark the target and jaw on one reference frame with `vlarux target`, then pass `--tracker` and `--video-root` to `screen`. A side view can flag a rapid descent after lifting. The cue cannot establish grip force or the cause of a release. [Setup and replay](docs/tracking.zh.md) · [Real recordings, comparisons and negative results](docs/screening-study/tracking-results.zh.md)
+
+## Compare two policy evaluations
+
+Start with two LeRobot evaluation directories and find the episodes that went from success to failure. Check which trials are comparable before drawing conclusions.
 
 [Sample report](https://vlarux.com/en/demo) · [中文样例](https://vlarux.com/zh/demo) · [Input formats](https://github.com/vlarux/vlarux/blob/main/docs/adapters.md) · [CI rules](https://github.com/vlarux/vlarux/blob/main/docs/ci-integration.md)
 

@@ -1,0 +1,4 @@
+# A single space marks an unchanged empty line in unified diffs.
+docs/screening-study/*.patch text eol=lf whitespace=-blank-at-eol
+# Preserve hashes of the locally locked scores on every platform.
+docs/screening-study/transfer/*.csv text eol=lf

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const files = ["src/i18n/en.ts", "src/i18n/zh.ts"];
+const files = ["src/i18n/en.ts", "src/i18n/zh.ts", "src/App.tsx", ...await Promise.all(["pages","components"].map(async dir => (await readdir(path.join(root,"src",dir))).filter(name=>name.endsWith(".tsx")).map(name=>"src/"+dir+"/"+name))).then(list=>list.flat())];
 
 const BANNED = [
   /全球首个/,

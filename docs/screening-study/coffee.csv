@@ -1,0 +1,151 @@
+﻿run,cycle,step,episodes,labels,first_success,final_success,recovered,nonadjacent_recovery,frames
+coffee_new01,1,1,0,success,True,True,False,False,239
+coffee_new01,1,2,1,success,True,True,False,False,225
+coffee_new01,1,3,2 3 4,fail fail success,False,True,True,False,918
+coffee_new01,1,4,5,success,True,True,False,False,181
+coffee_new01,1,5,6,success,True,True,False,False,240
+coffee_new01,1,6,7 8 9,fail fail success,False,True,True,False,891
+coffee_new01,1,7,10,success,True,True,False,False,257
+coffee_new01,1,8,11,success,True,True,False,False,260
+coffee_new01,1,9,12,success,True,True,False,False,222
+coffee_new01,1,10,13,success,True,True,False,False,238
+coffee_new02,1,1,14,success,True,True,False,False,402
+coffee_new02,1,2,15,success,True,True,False,False,237
+coffee_new02,1,3,16,success,True,True,False,False,267
+coffee_new02,1,4,17,success,True,True,False,False,200
+coffee_new02,1,5,18 19,fail success,False,True,True,False,383
+coffee_new02,1,6,20,success,True,True,False,False,188
+coffee_new02,1,7,21,success,True,True,False,False,188
+coffee_new02,1,8,22,success,True,True,False,False,156
+coffee_new02,1,9,23,success,True,True,False,False,185
+coffee_new02,1,10,24,success,True,True,False,False,206
+coffee_new03,1,1,25,success,True,True,False,False,162
+coffee_new03,1,2,26,success,True,True,False,False,212
+coffee_new03,1,3,27,success,True,True,False,False,214
+coffee_new03,1,4,28 29 30,fail fail success,False,True,True,False,617
+coffee_new03,1,5,31,success,True,True,False,False,189
+coffee_new03,1,6,32,success,True,True,False,False,192
+coffee_new03,1,7,33,success,True,True,False,False,198
+coffee_new03,1,8,34,success,True,True,False,False,188
+coffee_new03,1,9,35,success,True,True,False,False,215
+coffee_new03,1,10,36,success,True,True,False,False,226
+coffee_new04,1,1,37,success,True,True,False,False,176
+coffee_new04,1,2,38,success,True,True,False,False,193
+coffee_new04,1,3,39,success,True,True,False,False,165
+coffee_new04,1,4,40,success,True,True,False,False,122
+coffee_new04,1,5,41,success,True,True,False,False,155
+coffee_new04,1,6,42 43 44 45,fail fail fail success,False,True,True,False,1110
+coffee_new04,1,7,46,success,True,True,False,False,139
+coffee_new04,1,8,47,success,True,True,False,False,205
+coffee_new04,1,9,48,success,True,True,False,False,220
+coffee_new04,1,10,49,success,True,True,False,False,234
+coffee_new05,1,1,50,success,True,True,False,False,143
+coffee_new05,1,2,51,success,True,True,False,False,207
+coffee_new05,1,3,52,unstable,False,False,False,False,347
+coffee_new05,1,4,53,success,True,True,False,False,177
+coffee_new05,1,5,54,success,True,True,False,False,193
+coffee_new05,1,6,55 56,fail success,False,True,True,False,714
+coffee_new05,1,7,57 59 61,success success success,True,True,False,False,541
+coffee_new05,1,8,58 60 62,fail fail success,False,True,True,True,703
+coffee_new05,1,9,63,success,True,True,False,False,188
+coffee_new05,1,10,64,success,True,True,False,False,290
+coffee_new06,1,1,65 66,fail success,False,True,True,False,372
+coffee_new06,1,2,67,success,True,True,False,False,169
+coffee_new06,1,3,68,success,True,True,False,False,176
+coffee_new06,1,4,69,success,True,True,False,False,157
+coffee_new06,1,5,70,success,True,True,False,False,158
+coffee_new06,1,6,71 72,fail success,False,True,True,False,523
+coffee_new06,1,7,73 74,fail success,False,True,True,False,323
+coffee_new06,1,8,75,success,True,True,False,False,310
+coffee_new06,1,9,76,success,True,True,False,False,174
+coffee_new06,1,10,77,success,True,True,False,False,248
+coffee_new07,1,1,78,success,True,True,False,False,120
+coffee_new07,1,2,79,success,True,True,False,False,222
+coffee_new07,1,3,80,success,True,True,False,False,179
+coffee_new07,1,4,81,success,True,True,False,False,178
+coffee_new07,1,5,82,success,True,True,False,False,410
+coffee_new07,1,6,83 84,fail success,False,True,True,False,408
+coffee_new07,1,7,85,success,True,True,False,False,190
+coffee_new07,1,8,86,success,True,True,False,False,184
+coffee_new07,1,9,87,success,True,True,False,False,222
+coffee_new07,1,10,88,success,True,True,False,False,227
+coffee_new08,1,1,89,success,True,True,False,False,140
+coffee_new08,1,2,90,success,True,True,False,False,194
+coffee_new08,1,3,91 92,fail success,False,True,True,False,465
+coffee_new08,1,4,93 94,fail success,False,True,True,False,413
+coffee_new08,1,5,95,success,True,True,False,False,158
+coffee_new08,1,6,96 97,fail success,False,True,True,False,429
+coffee_new08,1,7,98,success,True,True,False,False,201
+coffee_new08,1,8,99,success,True,True,False,False,203
+coffee_new08,1,9,100,success,True,True,False,False,223
+coffee_new08,1,10,101,success,True,True,False,False,214
+coffee_new09,1,1,102,success,True,True,False,False,169
+coffee_new09,1,2,103,success,True,True,False,False,178
+coffee_new09,1,3,104,success,True,True,False,False,290
+coffee_new09,1,4,105,success,True,True,False,False,155
+coffee_new09,1,5,106,success,True,True,False,False,173
+coffee_new09,1,6,107 108,fail success,False,True,True,False,497
+coffee_new09,1,7,109,success,True,True,False,False,200
+coffee_new09,1,8,110,success,True,True,False,False,266
+coffee_new09,1,9,111,success,True,True,False,False,246
+coffee_new09,1,10,112,success,True,True,False,False,227
+coffee_new10,1,1,113,success,True,True,False,False,151
+coffee_new10,1,2,114,success,True,True,False,False,163
+coffee_new10,1,3,115,success,True,True,False,False,214
+coffee_new10,1,4,116,success,True,True,False,False,182
+coffee_new10,1,5,117,success,True,True,False,False,177
+coffee_new10,1,6,118 119 120,fail fail success,False,True,True,False,517
+coffee_new10,1,7,121,success,True,True,False,False,178
+coffee_new10,1,8,122,success,True,True,False,False,220
+coffee_new10,1,9,123,success,True,True,False,False,158
+coffee_new10,1,10,124,unstable,False,False,False,False,299
+coffee_new11,1,1,125,success,True,True,False,False,118
+coffee_new11,1,2,126,success,True,True,False,False,177
+coffee_new11,1,3,127,unstable,False,False,False,False,395
+coffee_new11,1,4,128,success,True,True,False,False,120
+coffee_new11,1,5,129,success,True,True,False,False,177
+coffee_new11,1,6,130 131,fail success,False,True,True,False,526
+coffee_new11,1,7,132,success,True,True,False,False,292
+coffee_new11,1,8,133,success,True,True,False,False,200
+coffee_new11,1,9,134,success,True,True,False,False,128
+coffee_new11,1,10,135,success,True,True,False,False,196
+coffee_new12,1,1,136,success,True,True,False,False,147
+coffee_new12,1,2,137,success,True,True,False,False,199
+coffee_new12,1,3,138,success,True,True,False,False,179
+coffee_new12,1,4,139,success,True,True,False,False,133
+coffee_new12,1,5,140,success,True,True,False,False,146
+coffee_new12,1,6,141 142 143,fail fail success,False,True,True,False,528
+coffee_new12,1,7,144,success,True,True,False,False,191
+coffee_new12,1,8,145,success,True,True,False,False,213
+coffee_new12,1,9,146 148,success success,True,True,False,False,302
+coffee_new12,1,10,147 149,fail success,False,True,True,True,492
+coffee_new13,1,1,150,success,True,True,False,False,154
+coffee_new13,1,2,151,success,True,True,False,False,269
+coffee_new13,1,3,152,success,True,True,False,False,207
+coffee_new13,1,4,153,success,True,True,False,False,172
+coffee_new13,1,5,154,success,True,True,False,False,136
+coffee_new13,1,6,155 156 157,fail fail success,False,True,True,False,497
+coffee_new13,1,7,158,success,True,True,False,False,170
+coffee_new13,1,8,159,success,True,True,False,False,196
+coffee_new13,1,9,160,success,True,True,False,False,186
+coffee_new13,1,10,161,success,True,True,False,False,241
+coffee_new14,1,1,162,success,True,True,False,False,297
+coffee_new14,1,2,163,success,True,True,False,False,315
+coffee_new14,1,3,164 165,fail success,False,True,True,False,478
+coffee_new14,1,4,166,success,True,True,False,False,368
+coffee_new14,1,5,167,success,True,True,False,False,219
+coffee_new14,1,6,168,success,True,True,False,False,154
+coffee_new14,1,7,169,success,True,True,False,False,166
+coffee_new14,1,8,170,success,True,True,False,False,185
+coffee_new14,1,9,171,success,True,True,False,False,157
+coffee_new14,1,10,172,success,True,True,False,False,301
+coffee_new15,1,1,173,success,True,True,False,False,116
+coffee_new15,1,2,174,success,True,True,False,False,222
+coffee_new15,1,3,175,success,True,True,False,False,202
+coffee_new15,1,4,176,success,True,True,False,False,197
+coffee_new15,1,5,177,success,True,True,False,False,206
+coffee_new15,1,6,178 179,fail unstable,False,False,False,False,355
+coffee_new15,1,7,180,success,True,True,False,False,159
+coffee_new15,1,8,181,success,True,True,False,False,190
+coffee_new15,1,9,182,success,True,True,False,False,181
+coffee_new15,1,10,183,success,True,True,False,False,195
