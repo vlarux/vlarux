@@ -50,6 +50,7 @@ def adaptive_screen(
     tracker: Tracker | None = None,
     *,
     timing_frames: int | None = None,
+    keep_duration: bool = False,
 ) -> tuple[Report, Evidence]:
     p = batch.protocol
     if (p.station, p.task, p.procedure) != (profile.station, profile.task, profile.procedure):
@@ -84,9 +85,10 @@ def adaptive_screen(
             or (high - low < width / 10 and high < profile.grip.closed)
         ):
             raise ValueError(f"{trial.uid}: aperture outside calibrated range, check sensor units")
-    # Passing --profile explicitly selects calibrated ranking. A plain screen
-    # retains its original mode. All generations share the same acceptance rules.
-    protocol = p.model_copy(update={"grip": profile.grip, "mode": "signals"})
+    # Scores are available for comparison even when the active queue stays longest first.
+    protocol = p.model_copy(
+        update={"grip": profile.grip, "mode": "duration" if keep_duration else "signals"}
+    )
     events = {t.uid: attempts(t, profile) for t in batch.trials}
     views = (
         read_views(root, ((t, {i for e in events[t.uid] for i in e.samples}) for t in batch.trials))
@@ -119,7 +121,7 @@ def adaptive_screen(
         features=features,
     )
     if policy:
-        validate_policy(policy, e)
+        validate_policy(policy, e, protocol=protocol)
     scores = {
         k: score(policy.candidate.weights, e.vector(k))
         if policy
@@ -155,6 +157,7 @@ def export_evidence(e: Evidence, r: Report, out: Path) -> None:
         "approved_policy": e.policy,
         "successes": len(successes),
         "complete_cycle": cycles,
+        "priority_order": r.protocol.mode,
         "camera_requested": any(f.view_hash for f in e.features.values()),
         "nonzero_visual_feature": changed,
         "no_complete_cycle": [
@@ -490,6 +493,24 @@ def register_adaptive(app: typer.Typer) -> None:
                 f"eligible={test.accepted} | proposed={test.against_duration.hits} | duration={test.against_duration.baseline_hits} | current={test.against_current.baseline_hits}"
             )
             if not test.accepted:
+                if len(test.validation.rows) < 30:
+                    typer.echo("Need 30 eligible successes after mandatory reviews.")
+                for name, result in [
+                    ("duration", test.against_duration),
+                    ("current", test.against_current),
+                ]:
+                    if not result.passes():
+                        typer.echo(
+                            f"Against {name}: p={result.p_value:.4g}, "
+                            f"conditions with fewer hits={len(result.degraded)}"
+                        )
+                        tie = result.tie_check
+                        if tie:
+                            typer.echo(
+                                f"Reordering ties: minimum gain={tie.minimum_gain}, "
+                                f"p upper bound={tie.p_upper:.4g}, "
+                                f"possible regressions={len(tie.possible_regression)}"
+                            )
                 raise typer.Exit(1)
         except (ValueError, OSError) as exc:
             raise typer.BadParameter(str(exc)) from exc

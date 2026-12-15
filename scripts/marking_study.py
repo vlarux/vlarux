@@ -129,7 +129,9 @@ def measure(
                 ]
             )
             f.flush()
-            (folder / f"{key}-{label}.json").write_text(json.dumps(current), encoding="utf8")
+            (folder / f"{key}-{label}.json").write_text(
+                json.dumps(current, sort_keys=True), encoding="utf8"
+            )
             print(key, label, changed, unknown, len(memo), flush=True)
 
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from rich.text import Text
 from typer.testing import CliRunner
 
 from vlarux.acceptance.adaptive import attempts, calibrate
@@ -462,3 +463,54 @@ def test_cli_owner_only_approval_then_explicit_rollback(tmp_path: Path) -> None:
     assert read(Path(file("next.json")), Candidate).parent == digest(
         read(Path(candidate), Candidate)
     )
+
+
+def test_already_logged_retry_is_not_an_extra_hit_in_the_challenge() -> None:
+    p = calibrate(lot("a", 6), "wrist")
+    train = lot("b")
+    train.trials[0].attempts = 2
+    r, e = adaptive_screen(train, p, None, None)
+    c = learn(e, adjudicate(r))
+    assert {row.uid for row in c.history[0].rows} == {str(i) for i in range(1, 40)}
+    test = lot("c")
+    for t in test.trials[:11]:
+        t.attempts = 2
+    rr, ee = adaptive_screen(test, p, None, None)
+    result = challenge(c, ee, adjudicate(rr))
+    assert len(result.validation.rows) == 29 and result.against_duration.budget == 7
+    assert not result.accepted
+
+
+def test_duration_first_retains_evidence_but_keeps_approval_separate() -> None:
+    p = calibrate(lot("a", 6), "wrist")
+    b = lot("b")
+    active, e = adaptive_screen(b, p, None, None)
+    report, ev = adaptive_screen(b, p, None, None, keep_duration=True)
+    assert report.protocol.mode == "duration" and active.protocol.mode == "signals"
+    assert ev.protocol_hash == digest(report.protocol)
+    assert active.input_sha256 != report.input_sha256
+    assert all(e.vector(uid) == ev.vector(uid) for uid in ev.features)
+    with pytest.raises(ValueError, match="same review"):
+        learn(ev, adjudicate(active))
+    c = learn(ev, adjudicate(report))
+    v, data = adaptive_screen(lot("c"), p, None, None, keep_duration=True)
+    verdict = adjudicate(v)
+    trial = challenge(c, data, verdict)
+    assert trial.accepted
+    policy = approve(c, data, verdict, trial, "lead")
+    default, _ = adaptive_screen(lot("d"), p, None, policy)
+    unchanged, _ = adaptive_screen(lot("d"), p, None, policy, keep_duration=True)
+    assert int(default.records[0].uid) < 20 <= int(unchanged.records[0].uid)
+    assert {r.uid: r.score for r in default.records} == {r.uid: r.score for r in unchanged.records}
+    altered = lot("e")
+    altered.protocol.audit += 1
+    with pytest.raises(ValueError, match="protocol"):
+        adaptive_screen(altered, p, None, policy, keep_duration=True)
+
+
+def test_keep_duration_requires_a_profile(tmp_path: Path) -> None:
+    result = CliRunner().invoke(
+        app, ["screen", "batch.json", "--keep-duration", "-o", str(tmp_path / "out")]
+    )
+    assert result.exit_code == 2 and "requires --profile" in Text.from_ansi(result.output).plain
+    assert not (tmp_path / "out").exists()

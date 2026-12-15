@@ -56,22 +56,29 @@ export function StandardPage({dict,onOpenCli}:{dict:Dict;onOpenCli:()=>void}){
     <section className="chap split">
       <div><h2>{zh?"从筛查到复测":"From screening to retest"}</h2>
         <p>{zh?"两位同事各自打开 rerun/review.html，独立导出判断。负责人在同一份报告里导入两人的意见，裁决分歧，把导出的 panel.json 放进 rerun 文件夹。":"Two reviewers each open rerun/review.html and export their judgments independently. A lead imports both into the same report, resolves differences and saves panel.json inside rerun."}</p>
-        <p>{zh?"首轮裁决后，按 before/retest.csv 里的要求重新测试。用新采集的记录准备 next.json，保持工位和通过条件不变，使用新的批次名和来源编号。":"After the first decision, follow before/retest.csv. Prepare next.json from new recordings with the same station and pass criteria, a new batch name and distinct source IDs."}</p>
+        <p>{zh?"打开 before/summary.txt，看哪些需要复测，哪些还缺证据。按 before/retest.csv 里的工况和次数重测。用新记录准备 next.json，保持工位和通过条件不变，使用新的批次名和来源编号。":"Read before/summary.txt to see what needs another test and where evidence is missing. Follow before/retest.csv. Prepare next.json from new recordings with the same station and pass criteria, a new batch name and distinct source IDs."}</p>
         <p>{zh?"再用 second/review.html 复核，把新的 panel.json 放进 second 文件夹。最后打开 followup/followup.csv，看哪些问题还在、哪些没测够。":"Review second/review.html the same way. Save the new panel.json inside second. Open followup/followup.csv to see what recurred and which tests are incomplete."}</p>
       </div>
       <div className="review-steps">
         {[
-          [zh?"首轮裁决":"Record the first decision","vlarux decide rerun/report.json rerun/panel.json -o before"],
+          [zh?"首轮裁决":"Record the first decision","vlarux decide rerun/report.json rerun/panel.json -o before --lang "+dict.locale],
           [zh?"筛查新录的复测批次":"Screen the new recordings","vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json -o second"],
-          [zh?"复测裁决":"Record the second decision","vlarux decide second/report.json second/panel.json -o after"],
+          [zh?"复测裁决":"Record the second decision","vlarux decide second/report.json second/panel.json -o after --lang "+dict.locale],
           [zh?"核对两次结果":"Compare both decisions","vlarux retest before/decision.json after/decision.json -o followup --check"]
         ].map(([label,code])=><div key={code}><span className="label">{label}</span><Command code={code} label={dict.modal.copyLabel} done={dict.modal.copiedLabel} fail={dict.modal.failedLabel}/></div>)}
       </div>
     </section>
     <section className="chap split">
-      <div><h2>{zh?"先用自己的工位做对照":"Check the ranking at your station"}</h2></div>
+      <div>
+        <h2>{zh?"先用自己的工位做对照":"Check the ranking at your station"}</h2>
+        <p>{zh?"习惯先看最长的录像，可以保留这个顺序。软件会另外列出信号排序选中的记录，交给同一组人复核。":"If you start with the longest runs, keep that order. VLARUX will also ask the same reviewers to check the runs selected only by signals."}</p>
+        <div className="comparison-command"><Command code="vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json --keep-duration -o compare" label={dict.modal.copyLabel} done={dict.modal.copiedLabel} fail={dict.modal.failedLabel}/></div>
+        <p>{zh?"请两位同事各自在 compare/review.html 里复核。负责人合并意见后，把导出的 panel.json 放进 compare 文件夹。":"Have both reviewers open compare/review.html independently. The lead combines their reviews and saves panel.json inside compare."}</p>
+        <div className="comparison-command"><Command code={"vlarux decide compare/report.json compare/panel.json -o compared --lang "+dict.locale} label={dict.modal.copyLabel} done={dict.modal.copiedLabel} fail={dict.modal.failedLabel}/></div>
+        <p>{zh?"打开 compared/summary.txt，对比两份名单各找到了几次失手。两边看的录像一样多。日志里已经记下的重试单独必查。下一轮复测也要保留 --keep-duration。":"Open compared/summary.txt to see which list found more issues in the same number of runs. Logged retries are reviewed separately. Keep --keep-duration for the retest as well."}</p>
+      </div>
       <div><p>{zh?"两批螺栓插孔记录，每批只看 10 条。第一批按夹爪信号排序看到 8 条疑似重抓，按时长看到了 6 条。第二批分别是 10 条和 8 条。":"Reviewing ten recordings from each of two bolt insertion batches, gripper ranking surfaced 8 then 10 possible retries. Duration surfaced 6 then 8."}</p>
-      <p>{zh?"在另一项套环任务里，只看 10 条时，时长排序找到了 8 条，夹爪排序只找到 5 条。以上均为单次 AI 抽帧复核。默认按时长，先用本地复核结果比较，再开启信号排序。":"On ring placement the longest ten contained 8 possible retries, the signal ranking only 5. These counts use one AI review of sampled frames. Start with duration and check local evidence before switching."}</p>
+      <p>{zh?"在另一项套环任务里，只看 10 条时，时长排序找到了 8 条，夹爪排序只找到 5 条。以上均为单次 AI 抽帧复核。等本地复核结果显示信号排序确实更好，再换顺序。":"On ring placement the longest ten contained 8 possible retries, the signal ranking only 5. These counts use one AI review of sampled frames. Start with duration and check local evidence before switching."}</p>
       <p>{zh?"在一批俯拍的真机测试中，42 次任务最后都成功了，其中 5 次抓了不止一遍。只看 10 条，优先看最长的能找到 4 次，综合排序找到 3 次。夹爪挡住了目标，跟踪没能补上这个差距。":"In an overhead test, 5 of 42 successful runs took multiple attempts. With ten slots, the longest runs revealed four retries. The combined ranking found three. The gripper obscured the target, so tracking could not close the gap."}</p>
       <div className="exports">
       <a className="text-link" href="https://github.com/vlarux/vlarux/blob/main/docs/screening-study/holdouts.zh.md">{zh?"两批新录像的定位测试":"Two more timing studies (Chinese)"}<ArrowUpRight/></a>

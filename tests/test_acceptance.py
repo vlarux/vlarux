@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import pyarrow.parquet as pq
 import pytest
 from typer.testing import CliRunner
 
-from vlarux.acceptance.commands import export_review, read
+from vlarux.acceptance.commands import export_review, export_verdict, read
 from vlarux.acceptance.engine import decide, followup, screen
 from vlarux.acceptance.lerobot import Selection, from_lerobot
 from vlarux.acceptance.lineage import Origins, audit_sources, exact_parents
@@ -18,6 +19,7 @@ from vlarux.acceptance.models import (
     Panel,
     Protocol,
     Report,
+    Transfer,
     Trial,
     Verdict,
     digest,
@@ -378,8 +380,6 @@ def test_no_relabelling_same_motion_or_substituting_unreviewed_trials(tmp_path: 
 
 
 def test_tracked_reviews_cannot_mistake_no_retry_for_a_clean_transfer(tmp_path: Path) -> None:
-    from vlarux.acceptance.commands import export_verdict
-    from vlarux.acceptance.models import Transfer
 
     report = screen(batch(trial(1)))
     report.format = "vlarux.review/2"
@@ -411,8 +411,6 @@ def test_tracked_reviews_cannot_mistake_no_retry_for_a_clean_transfer(tmp_path: 
 
 
 def test_transfer_followup_requires_same_review_and_distinguishes_recurrence() -> None:
-    from vlarux.acceptance.models import Transfer
-
     def assessed(i: int, t: Transfer) -> Verdict:
         report = screen(batch(trial(i), name=f"run-{i}"))
         report.format = "vlarux.review/2"
@@ -435,8 +433,6 @@ def test_transfer_followup_requires_same_review_and_distinguishes_recurrence() -
 
 
 def test_transport_frames_and_legacy_decisions() -> None:
-    from vlarux.acceptance.models import Transfer
-
     for invalid in (
         {"state": "held", "frame": 1},
         {"state": "drop"},
@@ -453,3 +449,147 @@ def test_transport_frames_and_legacy_decisions() -> None:
     group[0].votes["1"].transfer = Transfer(state="miss", frame=1)
     with pytest.raises(ValueError, match="transport"):
         decide(old, group, "lead", {})
+
+
+def comparable_report() -> Report:
+    # The longest "success" was known to need a second attempt before the ranking.
+    logged = trial(0, [12.0] * 140 + CLEAN)
+    logged.attempts = 2
+    rules = RULES.model_copy(update={"audit": 0})
+    data = batch(logged, *[trial(i, [12.0] * (8 * i) + CLEAN) for i in range(1, 5)], protocol=rules)
+    r = screen(data, scores={"0": 100, "1": 90, "2": 60, "3": 20, "4": 10})
+    r.format = "vlarux.review/2"
+    return r
+
+
+def compared_votes(r: Report) -> list[Ballot]:
+    group = votes(r)
+    for b in group:
+        for uid, v in b.votes.items():
+            if uid in {"0", "1", "3"}:
+                v.result = "retry"
+            v.transfer = Transfer(state="drop", frame=20) if uid == "4" else Transfer(state="held")
+    return group
+
+
+def csv_rows(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def test_even_comparison_excludes_known_exceptions_and_audits_both_queues(tmp_path: Path) -> None:
+    r = comparable_report()
+    assert {x.uid: x.lane for x in r.records} == {
+        "0": "required",
+        "1": "priority",
+        "2": "remaining",
+        "3": "remaining",
+        "4": "audit",
+    }
+    b = compared_votes(r)
+    v = decide(r, b, "lead", {})
+    export_verdict(v, tmp_path / "case")
+    (retry,) = csv_rows(tmp_path / "case/benchmark.csv")
+    (transfer,) = csv_rows(tmp_path / "case/transport_benchmark.csv")
+    assert (retry["budget"], retry["eligible_successes"], retry["required_successes"]) == (
+        "1",
+        "4",
+        "1",
+    )
+    assert (retry["signal_hits"], retry["duration_hits"], retry["winner"]) == ("1", "0", "signals")
+    assert (transfer["signal_hits"], transfer["duration_hits"], transfer["winner"]) == (
+        "0",
+        "1",
+        "duration",
+    )
+    assert (retry["shared_slots"], retry["outside_confirmed"], retry["outside_unclear"]) == (
+        "0",
+        "1",
+        "0",
+    )
+    assert float(retry["signal_seconds"]) == 65 / 20 and float(retry["duration_seconds"]) == 89 / 20
+    outcomes = csv_rows(tmp_path / "case/decisions.csv")
+    assert {o["id"]: o["comparison"] for o in outcomes} == {
+        "0": "excluded",
+        "1": "signals",
+        "2": "neither",
+        "3": "neither",
+        "4": "duration",
+    }
+    for ballot in b:
+        ballot.votes.pop("2")
+        ballot.votes.pop("3")
+        ballot.votes["4"].transfer = Transfer(state="unclear")
+    export_verdict(decide(r, b, "lead", {}), tmp_path / "partial")
+    (retry,) = csv_rows(tmp_path / "partial/benchmark.csv")
+    (transfer,) = csv_rows(tmp_path / "partial/transport_benchmark.csv")
+    assert retry["outside_confirmed"] == "0" and retry["outside_unclear"] == "2"
+    assert retry["winner"] == "signals"
+    assert transfer["winner"] == "unverified" and transfer["unjudged_or_unclear"] == "1"
+
+
+def test_logged_retries_cannot_be_sold_as_new_discoveries(tmp_path: Path) -> None:
+    known = trial(8)
+    known.attempts = 2
+    report = screen(batch(known))
+    b = votes(report)
+    for ballot in b:
+        ballot.votes["8"].result = "retry"
+    export_verdict(decide(report, b, "lead", {}), tmp_path / "empty")
+    (row,) = csv_rows(tmp_path / "empty/benchmark.csv")
+    assert row["budget"] == row["signal_hits"] == row["duration_hits"] == "0"
+    assert row["winner"] == "unverified" and row["required_successes"] == "1"
+    assert not (tmp_path / "empty/transport_benchmark.csv").exists()
+
+
+def test_tied_duration_cannot_make_a_convincing_winner(tmp_path: Path) -> None:
+    r = screen(batch(*(trial(i) for i in range(1, 5))), scores={str(i): i for i in range(1, 5)})
+    b = votes(r)
+    for ballot in b:
+        ballot.votes["4"].result = "retry"
+    export_verdict(decide(r, b, "lead", {}), tmp_path / "tied")
+    (row,) = csv_rows(tmp_path / "tied/benchmark.csv")
+    assert (row["duration_min_hits"], row["duration_max_hits"]) == ("0", "1")
+    assert row["winner"] == "unverified"
+
+
+def test_local_lead_summary_distinguishes_outcomes_and_files(tmp_path: Path) -> None:
+    r = comparable_report()
+    ballots = compared_votes(r)
+    panel = Panel(reviewers=ballots, owner="qa", rulings={})
+    reports = tmp_path / "report.json"
+    decisions = tmp_path / "panel.json"
+    reports.write_text(r.model_dump_json(), encoding="utf8")
+    decisions.write_text(panel.model_dump_json(), encoding="utf8")
+    for lang in ["zh", "en", "wrong"]:
+        out = tmp_path / lang
+        result = CliRunner().invoke(
+            app, ["decide", str(reports), str(decisions), "--lang", lang, "-o", str(out)]
+        )
+        if lang == "wrong":
+            assert result.exit_code == 2 and not out.exists()
+            continue
+        assert result.exit_code == 0, result.output
+        body = (out / "summary.txt").read_text(encoding="utf-8-sig")
+        assert "retest.csv" in body and "3.25" in body and "4.45" in body
+        assert "A" in body and "left" in body
+        assert "4 / 5" not in body
+        if lang == "zh":
+            assert "两种方法各看 1 条" in body and "已列为必查的 1 条" in body
+            assert "重试" in body and "抓空或掉落" in body
+            assert "两边都没选中" in body
+            assert "节省" not in body
+        else:
+            assert "Missed pickup or drop" in body and "Retry" in body
+            assert "reviewer time" in body
+
+
+def test_no_comparison_without_calibration_and_no_double_counting(tmp_path: Path) -> None:
+    p = RULES.model_copy(update={"grip": None, "mode": "duration"})
+    single = trial(1)
+    single.attempts = 1
+    v = clear(batch(single, protocol=p))
+    export_verdict(v, tmp_path / "out", zh=True)
+    text = (tmp_path / "out/summary.txt").read_text(encoding="utf-8-sig")
+    assert "没有标定" in text and "各看" not in text and "抓空或掉落" not in text
+    assert "需复测 0 条" in text

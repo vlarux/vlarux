@@ -141,12 +141,14 @@ body:has(dialog[open]) {overflow:hidden}
 .command {display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 12px;align-items:center;padding:12px 10px 12px 18px;background:var(--color-graphite)}
 .command+.command {margin-top:8px}
 .chap .command+p {margin-top:16px}
+.comparison-command {margin-block:20px}
 .review-steps {display:grid;align-content:start;gap:26px}
 .review-steps .label {margin-bottom:9px}
 .chap .command code {word-break:keep-all}
 .command button {display:grid;place-items:center;min-height:44px}
 .command code {white-space:pre-wrap;user-select:all}
-.command span {grid-column:span 2;font-size:14px}
+.command code span {white-space:nowrap}
+.command>span {grid-column:span 2;font-size:14px}
 .vx-auditor {margin-top:36px}
 .vx-auditor-bar,.vx-preset-group,.vx-dropzone,.vx-drop-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
 .vx-preset-group,.vx-drop-actions {justify-content:flex-start}
