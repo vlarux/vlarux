@@ -64,6 +64,52 @@ def test_cube_report_compares_only_the_fifteen_apparent_successes() -> None:
     assert sample.selections[0] == sample.selections[1]
 
 
+def test_production_exports_are_identical_when_recordings_finish_out_of_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from collections.abc import Callable, Iterable
+
+    from vlarux.acceptance import tracking
+    from vlarux.acceptance.adaptive_cli import adaptive_screen, export_evidence
+    from vlarux.acceptance.commands import export_review
+    from vlarux.acceptance.models import Trial
+    from vlarux.acceptance.visual import Frames, read_views
+
+    # Use a deliberate non-numeric order. All workers see the same pixels.
+    ids = ["27", "1", "65", "49"]
+    with ZipFile(EXAMPLES / "cube-74.zip") as z:
+        batch = Batch.model_validate_json(z.read("batch.json"))
+        profile = Profile.model_validate_json(z.read("profile.json"))
+        tracker = Tracker.model_validate_json(z.read("tracker.json"))
+        lookup = {t.uid: t for t in batch.trials}
+        batch.trials = [lookup[uid] for uid in ids]
+        for uid in ids:
+            name = f"cube-{uid}.mp4"
+            (tmp_path / name).write_bytes(z.read(name))
+
+    def sequential(
+        root: Path,
+        requests: Iterable[tuple[Trial, set[int]]],
+        *,
+        consume: Callable[[str, Frames], None],
+    ) -> None:
+        ordered = list(requests)
+        for item in reversed(ordered) if reverse else ordered:
+            read_views(root, [item], consume=consume)
+
+    monkeypatch.setattr(tracking, "read_views", sequential)
+    results = []
+    for reverse in (False, True):
+        report, e = adaptive_screen(batch, profile, tmp_path, None, tracker, timing_frames=3)
+        dest = tmp_path / str(reverse)
+        export_review(report, dest, e)
+        export_evidence(e, report, dest)
+        results.append({p.name: p.read_bytes() for p in dest.iterdir()})
+    assert results[0]["report.json"] == results[1]["report.json"]
+    assert [k for k in results[0] if results[0][k] != results[1][k]] == []
+    assert list(json.loads(results[1]["evidence.json"])["tracks"]) == ids
+
+
 def test_study_output_is_independent_of_video_worker_completion_order(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
