@@ -11,6 +11,21 @@ for(const lang of ["en","zh"]){
     for(const target of ["#recordings","/"+lang+"/standard","mailto:hello@vlarux.com","/"+lang+"/brand"]){
       assert.ok(home.includes('href="'+target),"Missing "+target)
     }
+    const guide=await source(lang+"/standard/")
+    const checkLink="/examples/cube-view-"+lang+".html"
+    assert.ok(home.includes(checkLink)&&guide.includes(checkLink),"Local camera check not linked")
+    assert.ok(guide.includes("vlarux check-view reference.json profile.json tracker.json --video-root . --jitter-px 2 --lang "+lang+" -o view.html"))
+    assert.ok(guide.includes("vlarux screen batch.json --profile profile.json --video-root . --tracker tracker.json --timing-frames 3 -o sync"),"Missing timing check command")
+    assert.ok(guide.includes("station.zh.md"),"Missing timing evaluation")
+    assert.ok(guide.includes("/examples/cube-timing.html?lang="+lang+"&amp;event=timing#49"),"Missing direct timing example")
+    for(const cmd of ["vlarux decide rerun/report.json rerun/panel.json -o before","vlarux screen next.json --profile profile.json --video-root . --tracker tracker.json -o second","vlarux decide second/report.json second/panel.json -o after","vlarux retest before/decision.json after/decision.json -o followup --check"]){
+      assert.ok(guide.includes(cmd),"Missing retest step "+cmd)
+    }
+    const report=await readFile(new URL("../dist"+checkLink,import.meta.url),"utf8")
+    assert.equal((report.match(/<details/g)||[]).length,6)
+    assert.equal((report.match(/data:image\/jpeg;base64,/g)||[]).length,19)
+    assert.ok(report.includes("5 / 5")&&!report.includes("<script"))
+    assert.ok(report.includes("cube-sources.txt"))
     for(const route of ["","demo/","standard/","brand/"]){
       const html=await source(lang+"/"+route)
       assert.equal(html.match(/<h1\b/g)?.length,1)
@@ -105,6 +120,22 @@ test("the case uses the report marker and the recorded right gripper on every fr
     assert.ok(states.every((state,j)=>Math.abs(state[1]-record.right[i][j])<=0.000051))
   }
 })
+test("the offline timing example preserves all official ranks and shows the release boundary",async()=>{
+ const payload=async name=>{
+   const s=await readFile(new URL("../dist/examples/cube-"+name+".html",import.meta.url),"utf8")
+   return JSON.parse(s.split('id="data">')[1].split("</script>")[0])
+ }
+ const original=await payload("review"),test=await payload("timing")
+ assert.deepEqual(original.report.records,test.report.records)
+ assert.notEqual(test.hash,original.hash)
+ assert.deepEqual(Object.keys(test.timing),["18","22","48","49","52"])
+ assert.deepEqual(Object.keys(test.previews),["18","22","27","48","49","52"])
+ assert.equal(test.timing["49"].delay_frames,3)
+ assert.equal(test.timing["49"].events[0].focus,178)
+ assert.equal(test.timing["49"].events[0].reason,"descent_near_open")
+ assert.equal(test.previews["27"],original.previews["27"])
+})
+
 test("screening ranks and evidence agree with the downloadable report",async()=>{
  const rows=JSON.parse(await readFile(new URL("../src/data/basket.json",import.meta.url),"utf8"))
  const html=await readFile(new URL("../dist/examples/basket-review.html",import.meta.url),"utf8")

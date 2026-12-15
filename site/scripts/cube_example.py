@@ -94,6 +94,18 @@ Media re-encoding and different library builds may shift detections.
 """
 
 
+def embed_clips(html: str, clips: dict[str, bytes]) -> str:
+    """Only licensed public demos embed recordings. Local review exports have no previews."""
+    first, rest = html.split('id="data">', 1)
+    data, last = rest.split("</script>", 1)
+    payload = json.loads(data)
+    if not clips.keys() <= {row["uid"] for row in payload["report"]["records"]}:
+        raise ValueError("A preview is missing its report row")
+    payload["previews"] = {uid: base64.b64encode(raw).decode("ascii") for uid, raw in clips.items()}
+    packed = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    return first + 'id="data">' + packed + "</script>" + last
+
+
 def source_hashes() -> dict[str, str]:
     manifest = json.loads((LAB / ("sixpigs1--" + TASK + ".json")).read_bytes())
     assert manifest["sha"] == SO_REV
@@ -252,18 +264,7 @@ def main() -> None:
             writer.writeheader()
             writer.writerows(info)
         html = (dest / "review.html").read_text(encoding="utf8")
-        first, rest = html.split('id="data">', 1)
-        data, last = rest.split("</script>", 1)
-        payload = json.loads(data)
-        # This public example explicitly bundles the six licensed clips. User exports do not.
-        payload["previews"] = {
-            uid: base64.b64encode((CACHE / f"cube-{uid}.mp4").read_bytes()).decode("ascii")
-            for uid in drops
-        }
-        packed = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace(
-            "<", r"\u003c"
-        )
-        page = first + 'id="data">' + packed + "</script>" + last
+        page = embed_clips(html, {uid: (CACHE / f"cube-{uid}.mp4").read_bytes() for uid in drops})
         (dest / "review.html").write_text(page, encoding="utf8")
         shutil.copyfile(dest / "review.html", OUT / "cube-review.html")
         (dest / "README.txt").write_text(README, encoding="utf8")

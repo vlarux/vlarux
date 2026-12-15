@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from "react"
 import {ArrowDown,ArrowRight,ArrowUpRight,Pause,Play} from "lucide-react"
 import {CubeCase} from "../components/CubeCase"
 import {Wordmark} from "../components/VlaruxMark"
-import {archive,screenCube} from "../lib/cube"
+import {archive,cameraReport,screenCube} from "../lib/cube"
 import {archiveBytes} from "../data/cube.json"
 import {Command} from "../components/PortalModal"
 
@@ -74,6 +74,8 @@ export function HomePage({zh,openCli}:{zh:boolean;openCli:()=>void}){
           <a className="text-link" href={"/examples/cube-reference.html"+(zh?"":"?lang=en")} target="_blank" rel="noreferrer">{zh?"试试框选目标":"Try marking a target"}<ArrowUpRight/></a>
         </div>
         <div className="install">
+          <p>{zh?"换到自己的工位，先确认镜头能拍清什么。比如这 6 条参考录像里，5 次搬运成功，5 次都能看到方块跟着夹爪移动。":"Before screening a new station, check the view. Of six reference runs here, five succeeded. The block visibly moved with the gripper in all five."}</p>
+          <a className="text-link" href={cameraReport(zh)} target="_blank" rel="noreferrer">{zh?"看这 6 条的机位检查":"See the camera check"}<ArrowUpRight/></a>
           <Command code={screenCube} label={zh?"复制筛查命令":"Copy screening command"} done={zh?"已复制":"Copied"} fail={zh?"请手动复制所选命令":"Copy the selected command manually"}/>
           <button className="text-link" onClick={openCli}>{zh?"查看运行方法":"Run locally"}<ArrowUpRight/></button>
           <a className="text-link" href="https://github.com/vlarux/vlarux">{zh?"阅读源代码":"Source code"}<ArrowRight/></a>
@@ -86,12 +88,12 @@ export function HomePage({zh,openCli}:{zh:boolean;openCli:()=>void}){
         <h2>{zh?<>交付前，<br/>哪些测试值得再跑一次？</>:"We help you decide what to retest before delivery."}</h2>
         <div className="split">
           <div>
-            <p>{zh?"如果方块没到盒口就掉了，再跑一百次也未必知道原因。下一轮得同时记录夹爪什么时候收到松开的指令。我们帮你把这样的疑问，变成一次能查明白的测试。":"Repeating a failed transfer a hundred times may still leave one question unanswered. Did the robot get a command to let go? We help your team decide what to record on the next run."}</p>
-            <p>{zh?"我们在你的环境里复查一批测试。你拿到一份带时间点的录像清单、一张写明摆位和通过条件的复测单。你们再跑一轮，我们跟进结果，列清哪些问题又出现了。":"We review a batch in your environment. You get a shortlist with timestamps and a retest plan with setup and pass criteria. After one more round, we check which problems came back."}</p>
+            <p>{zh?"如果方块没到盒口就掉了，再跑一百次也未必知道原因。下一轮得同时记录夹爪什么时候收到松开的指令。我们会把需要记录的信号和拍摄角度写进复测单。":"Repeating a failed transfer a hundred times may still leave one question unanswered. Did the robot get a command to let go? We help your team decide what to record on the next run."}</p>
+            <p>{zh?"我们在您的环境里复查一批测试，交付一份带时间点的录像清单和一张写明摆位、通过条件的复测单。团队再跑一轮后，我们会跟进结果，列清哪些问题再次出现。":"We review a batch in your environment. You get a shortlist with timestamps and a retest plan with setup and pass criteria. After one more round, we check which problems came back."}</p>
           </div>
           <div>
             <a className="contact" href={"mailto:hello@vlarux.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body)}>hello@vlarux.com <ArrowUpRight/></a>
-            <p>{zh?"告诉我们机器人要做什么、哪一步经常出错。用文字描述就够了。我们会先确认工作范围和报价。":"Tell us the task and the failure you are worried about. We agree on scope and price before starting. A short description is enough for the first email."}</p>
+            <p>{zh?"如果您也在准备验收，欢迎来信简单说说机器人的任务和您最关心的一步。初次联系无需提供录像。我们会先说明能帮上什么忙，以及费用。":"If a review would help, a brief note about the task and the step you’re concerned about is plenty. There’s no need to send footage. We’ll outline what we can check and what it would cost."}</p>
           </div>
         </div>
       </div>
